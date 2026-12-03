@@ -31,7 +31,7 @@ const base = (slug, name, brand, category, seoTitle, seoDescription, summary, bu
 export const experiencedProducts = [
   base(
     'sonoff-zbdongle-p', 'SONOFF ZBDongle-P CC2652P', 'SONOFF', 'Coordinateur Zigbee',
-    'SONOFF ZBDongle-P : avis et Zigbee2MQTT · DomoKlub',
+    'ZBDongle-P : avis après 18 mois sous Zigbee2MQTT · DomoKlub',
     'Avis personnel sur le SONOFF ZBDongle-P utilisé avec Zigbee2MQTT depuis juin 2025 : installation, limites et caractéristiques vérifiées avant achat.',
     'Clé USB Zigbee 3.0 avec puce CC2652P et antenne externe. Gérald l’utilise avec Zigbee2MQTT depuis juin 2025.',
     'Un choix concret pour créer un réseau Zigbee sous Zigbee2MQTT. Vérifiez que vous achetez le modèle P, à distinguer du ZBDongle-E.',
@@ -226,6 +226,10 @@ const editorialSections = {
     ] },
     { title: 'Le bon usage dans Home Assistant', paragraphs: [
       'Ce dongle sert de coordinateur Zigbee relié au serveur. Il ne remplace ni Home Assistant lui-même ni un routeur Thread. Le placement de la clé et les interférences USB ou Wi-Fi peuvent compter davantage que la portée annoncée sur une fiche commerciale.'
+    ] },
+    { title: 'Ce qui peut coincer', paragraphs: [
+      'Chez Gérald, le dongle n’a posé aucun problème. Deux pièges reviennent pourtant souvent sur le forum Home Assistant. Le premier est le port USB 3 : ses signaux brouillent la bande des 2,4 GHz qu’utilise le Zigbee. Branchez la clé sur un port USB 2, ou au bout d’une rallonge USB 2 blindée, loin des disques et des autres clés. La rallonge aide aussi parce que la prise du dongle est courte et rentre mal dans certains boîtiers.',
+      'Le second est le firmware. SONOFF propose un outil de mise à jour en ligne, mais les utilisateurs ne s’accordent pas sur la version la plus stable. Si votre réseau fonctionne, rien ne vous oblige à le mettre à jour. Sinon, suivez la page firmware de Zigbee2MQTT et sauvegardez le coordinateur avant de flasher.'
     ] }
   ],
   'sonoff-zbminil2-e': [
