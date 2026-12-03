@@ -90,10 +90,11 @@ try {
   await links.first().click({ button: 'right' }) // menu contextuel : pas un clic de sortie
   const sent = await events(s.page)
   assert.equal(sent.length, count + 1, `un événement par clic gauche ou molette (${sent.length} pour ${count + 1})`)
-  const allowed = new Set(['merchant', 'link_location', 'page_path', 'product_slug', 'transport_type'])
+  const allowed = new Set(['merchant', 'link_location', 'page_path', 'page_location', 'page_referrer', 'product_slug', 'transport_type'])
   for (const e of sent) {
     assert.deepEqual(Object.keys(e).filter(k => !allowed.has(k)), [], 'aucun paramètre hors liste')
-    assert.ok(!JSON.stringify(e).includes('http'), 'aucune URL transmise')
+    assert.equal(e.page_location, on.base + product, 'page_location = fiche courante, sans paramètres')
+    assert.ok(!JSON.stringify({ ...e, page_location: '', page_referrer: '' }).includes('http'), 'aucune autre URL transmise')
     assert.ok(!/@|tag=|domid=/.test(JSON.stringify(e)), 'ni e-mail ni identifiant partenaire transmis')
   }
   assert.deepEqual(await links.evaluateAll(list => list.map(a => a.getAttribute('href'))), hrefsBefore, 'URL marchandes inchangées')
@@ -180,6 +181,46 @@ try {
   assert.equal((await ctx.cookies()).filter(c => c.name.startsWith('_ga')).length, 0, 'aucun cookie _ga')
   console.log('Deux onglets : retrait dans A → B rechargé sans mesure — OK')
   await ctx.close()
+
+  // 8. Clic après navigation interne : l'événement porte la fiche courante et son référent, pas ceux du chargement.
+  s = await newPage(browser, on.base)
+  await s.page.goto(on.base + product, { waitUntil: 'networkidle' })
+  await s.page.getByRole('button', { name: 'Accepter' }).click()
+  const other = await s.page.locator('main a[href^="/produits/"]:not([rel~="sponsored"])').evaluateAll(l => l.map(a => a.getAttribute('href')).find(h => h !== location.pathname))
+  const n8 = await s.page.evaluate(() => (window.dataLayer || []).filter(a => a[1] === 'page_view').length)
+  await s.page.locator(`main a[href="${other}"]`).first().click()
+  await s.page.waitForFunction(n => (window.dataLayer || []).filter(a => a[1] === 'page_view').length > n, n8)
+  await s.page.locator('a[rel~="sponsored"]').first().click()
+  const ev8 = (await events(s.page)).at(-1)
+  assert.equal(ev8.page_location, on.base + other, 'clic après navigation : page_location = nouvelle fiche')
+  assert.equal(ev8.page_referrer, on.base + product, 'clic après navigation : référent = fiche précédente')
+  assert.equal(ev8.page_path, other, 'clic après navigation : page_path cohérent')
+  console.log(`Clic après navigation : ${ev8.page_location} (réf. ${ev8.page_referrer}) — OK`)
+  await s.context.close()
+
+  // 9. Refus avec écriture refusée (stockage plein) et accord préexistant : l'accord ne revient pas au rechargement.
+  s = await newPage(browser, on.base)
+  await s.page.goto(on.base + product, { waitUntil: 'networkidle' })
+  await s.page.getByRole('button', { name: 'Accepter' }).click()
+  await s.page.goto(on.base + '/cookies', { waitUntil: 'networkidle' })
+  assert.equal(await s.page.evaluate(() => window.__gaLoads), 1, 'accord préexistant actif')
+  await s.page.evaluate(() => { Storage.prototype.setItem = function () { throw new DOMException('plein', 'QuotaExceededError') } })
+  await s.page.getByRole('button', { name: 'Modifier mon choix' }).click()
+  // Au déchargement, on relève si la collecte a été coupée (consent update denied) avant le rechargement.
+  let cut = false
+  s.page.on('console', m => { if (m.text() === 'collecte coupée') cut = true })
+  await s.page.evaluate(() => addEventListener('beforeunload', () => { if (dataLayer.some(a => a[0] === 'consent' && a[1] === 'update' && a[2]?.analytics_storage === 'denied')) console.log('collecte coupée') }))
+  await Promise.all([s.page.waitForEvent('load'), s.page.getByRole('button', { name: 'Refuser' }).click()])
+  await s.page.waitForLoadState('networkidle')
+  assert.ok(cut, 'collecte coupée (consent denied) avant le rechargement')
+  assert.equal(await s.page.evaluate(() => localStorage.getItem('domoklub-consent')), null, 'ancien accord effacé malgré l’écriture refusée')
+  assert.equal(await s.page.evaluate(() => window.__gaLoads || 0), 0, 'après rechargement : GA non réactivé')
+  await s.page.goto(on.base + product, { waitUntil: 'networkidle' })
+  await s.page.locator('a[rel~="sponsored"]').first().click()
+  assert.equal((await events(s.page)).length, 0, 'aucun événement après le refus')
+  assert.equal((await s.context.cookies()).filter(c => c.name.startsWith('_ga')).length, 0, 'aucun cookie _ga')
+  console.log('Refus avec écriture refusée et accord préexistant : accord effacé, GA non réactivé — OK')
+  await s.context.close()
   console.log('Mesure des clics marchands : contrôles OK.')
 } finally {
   await browser.close()

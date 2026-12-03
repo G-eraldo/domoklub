@@ -21,8 +21,12 @@ function locationOf(link) {
 // GA4 envoie sinon l’URL complète et le référent (paramètres, ancres) : on n’envoie que l’origine et le chemin.
 const cleanUrl = url => { try { const u = new URL(url); return u.origin === location.origin ? u.origin + u.pathname : u.origin } catch { return '' } }
 
+// Référent de la page vue en cours, repris par affiliate_click (sinon GA4 garde celui du premier chargement).
+let currentReferrer = ''
+
 function sendPageView(referrer) {
-  window.gtag('event', 'page_view', { page_location: location.origin + location.pathname, page_referrer: cleanUrl(referrer), page_title: document.title })
+  currentReferrer = cleanUrl(referrer)
+  window.gtag('event', 'page_view', { page_location: location.origin + location.pathname, page_referrer: currentReferrer, page_title: document.title })
 }
 
 function loadGa4(id) {
@@ -65,7 +69,8 @@ export default defineNuxtPlugin(nuxtApp => {
     if (value === choice.value) return
     choice.value = value
     bannerOpen.value = value === null
-    if (value === false) { clearAnalyticsCookies(); if (window.__domoklubGaLoaded) location.reload() }
+    // Refus ou accord effacé ailleurs : la mesure s’arrête aussi ici.
+    if (value !== true) { clearAnalyticsCookies(); if (window.__domoklubGaLoaded) location.reload() }
   })
 
   // Un seul écouteur délégué pour tout le site (garde contre un double enregistrement).
@@ -80,6 +85,8 @@ export default defineNuxtPlugin(nuxtApp => {
       merchant: merchantOf(link.href),
       link_location: locationOf(link),
       page_path: location.pathname,
+      page_location: location.origin + location.pathname,
+      page_referrer: currentReferrer,
       ...(product ? { product_slug: product } : {}),
       transport_type: 'beacon'
     })

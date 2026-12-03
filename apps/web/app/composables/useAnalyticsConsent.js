@@ -34,6 +34,12 @@ export function useAnalyticsConsent() {
   function save(analytics) {
     choice.value = analytics
     bannerOpen.value = false
+    if (!analytics) {
+      // Collecte coupée tout de suite, et ancien accord effacé AVANT d’écrire le refus :
+      // si l’écriture échoue (stockage plein), aucun accord ne peut revenir au rechargement.
+      if (typeof window.gtag === 'function') window.gtag('consent', 'update', { analytics_storage: 'denied' })
+      try { localStorage.removeItem(STORAGE_KEY) } catch { /* rien à effacer */ }
+    }
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ analytics, at: Date.now() })) } catch { /* stockage indisponible : choix valable pour la page */ }
     if (!analytics) {
       clearAnalyticsCookies()
