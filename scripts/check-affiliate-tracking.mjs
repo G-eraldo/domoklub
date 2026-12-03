@@ -1,0 +1,123 @@
+// Contrôle de la mesure des clics marchands (sans réseau externe) :
+//  - sans identifiant GA4 : ni bandeau ni script Google ;
+//  - avec identifiant : rien n'est chargé avant le choix, rien après un refus ;
+//  - après acceptation : un clic sur un lien sponsorisé = exactement un événement
+//    `affiliate_click`, sans URL marchande ni donnée personnelle, et le lien est intact.
+// Google et les marchands sont interceptés : aucun appel réel n'est émis.
+// Usage : node scripts/check-affiliate-tracking.mjs  (après npm run build ; nécessite playwright)
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { createServer } from 'node:net'
+import { fileURLToPath } from 'node:url'
+import { dirname, resolve } from 'node:path'
+import { chromium } from 'playwright'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const serverFile = resolve(root, 'apps/web/.output/server/index.mjs')
+const freePort = () => new Promise((ok, ko) => { const s = createServer(); s.once('error', ko); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => ok(p)) }) })
+
+async function startServer(env) {
+  const port = await freePort()
+  const child = spawn(process.execPath, [serverFile], { cwd: root, env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', NUXT_PUBLIC_SITE_LIVE: 'true', ...env }, stdio: 'ignore' })
+  for (let i = 0; i < 60; i++) {
+    try { if ((await fetch(`http://127.0.0.1:${port}/api/health`)).ok) return { base: `http://127.0.0.1:${port}`, child } } catch { /* démarrage */ }
+    await new Promise(r => setTimeout(r, 250))
+  }
+  child.kill(); throw new Error('serveur Nuxt indisponible')
+}
+
+// Faux gtag.js : enregistre ce que la page pousse dans dataLayer.
+const fakeGtag = 'window.__gaLoads=(window.__gaLoads||0)+1;'
+
+async function newPage(browser, base) {
+  const context = await browser.newContext()
+  const page = await context.newPage()
+  const external = []
+  await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => {
+    const url = route.request().url()
+    external.push(url)
+    if (url.startsWith('https://www.googletagmanager.com/gtag/js')) return route.fulfill({ contentType: 'text/javascript', body: fakeGtag })
+    return route.fulfill({ status: 204, body: '' }) // marchands, polices… : jamais contactés
+  })
+  context.on('page', p => { if (p !== page) p.close().catch(() => {}) }) // onglets marchands ouverts par target=_blank
+  return { context, page, external, gaRequests: () => external.filter(u => u.includes('googletagmanager.com')) }
+}
+
+const events = page => page.evaluate(() => (window.dataLayer || []).map(a => Array.from(a)).filter(a => a[0] === 'event' && a[1] === 'affiliate_click').map(a => a[2]))
+
+const product = process.env.CHECK_PRODUCT || '/produits/sonoff-zbdongle-p'
+const browser = await chromium.launch()
+const servers = []
+try {
+  // 1. Sans identifiant GA4 : rien.
+  const off = await startServer({ NUXT_PUBLIC_GA4_ID: '' }); servers.push(off.child)
+  let s = await newPage(browser, off.base)
+  await s.page.goto(off.base + product, { waitUntil: 'networkidle' })
+  assert.equal(await s.page.locator('.consent-banner').count(), 0, 'sans GA4 : aucun bandeau')
+  await s.page.locator('a[rel~="sponsored"]').first().click()
+  assert.equal(s.gaRequests().length, 0, 'sans GA4 : aucun appel Google')
+  console.log('Sans identifiant GA4 : ni bandeau ni appel Google — OK')
+  await s.context.close()
+
+  const on = await startServer({ NUXT_PUBLIC_GA4_ID: 'G-TEST000000' }); servers.push(on.child)
+
+  // 2. Avant choix puis refus : rien n'est chargé, aucun événement, aucun cookie.
+  s = await newPage(browser, on.base)
+  await s.page.goto(on.base + product, { waitUntil: 'networkidle' })
+  assert.equal(await s.page.locator('.consent-banner').count(), 1, 'bandeau affiché au premier passage')
+  assert.equal(s.gaRequests().length, 0, 'avant choix : aucun appel Google')
+  await s.page.getByRole('button', { name: 'Refuser' }).click()
+  await s.page.locator('a[rel~="sponsored"]').first().click()
+  await s.page.reload({ waitUntil: 'networkidle' })
+  assert.equal(await s.page.locator('.consent-banner').count(), 0, 'refus mémorisé')
+  assert.equal(s.gaRequests().length, 0, 'après refus : aucun appel Google')
+  assert.equal((await s.context.cookies()).filter(c => c.name.startsWith('_ga')).length, 0, 'après refus : aucun cookie _ga')
+  console.log('Avant choix et après refus : aucun chargement, aucun cookie — OK')
+  await s.context.close()
+
+  // 3. Acceptation : un clic = un événement, lien inchangé, aucune donnée personnelle.
+  s = await newPage(browser, on.base)
+  await s.page.goto(on.base + product, { waitUntil: 'networkidle' })
+  await s.page.getByRole('button', { name: 'Accepter' }).click()
+  await s.page.waitForFunction(() => window.__gaLoads === 1)
+  const links = s.page.locator('a[rel~="sponsored"]')
+  const count = await links.count()
+  assert.ok(count >= 1, 'au moins un lien sponsorisé sur la fiche')
+  const hrefsBefore = await links.evaluateAll(list => list.map(a => a.getAttribute('href')))
+  for (let i = 0; i < count; i++) await links.nth(i).click()
+  await links.first().click({ button: 'middle' })
+  await links.first().click({ button: 'right' }) // menu contextuel : pas un clic de sortie
+  const sent = await events(s.page)
+  assert.equal(sent.length, count + 1, `un événement par clic gauche ou molette (${sent.length} pour ${count + 1})`)
+  const allowed = new Set(['merchant', 'link_location', 'page_path', 'product_slug', 'transport_type'])
+  for (const e of sent) {
+    assert.deepEqual(Object.keys(e).filter(k => !allowed.has(k)), [], 'aucun paramètre hors liste')
+    assert.ok(!JSON.stringify(e).includes('http'), 'aucune URL transmise')
+    assert.ok(!/@|tag=|domid=/.test(JSON.stringify(e)), 'ni e-mail ni identifiant partenaire transmis')
+  }
+  assert.deepEqual(await links.evaluateAll(list => list.map(a => a.getAttribute('href'))), hrefsBefore, 'URL marchandes inchangées')
+  // Nouveau chargement de la fiche : toujours un seul écouteur et un seul gtag.js.
+  await s.page.goto(on.base + '/produits', { waitUntil: 'networkidle' })
+  await s.page.goto(on.base + product, { waitUntil: 'networkidle' })
+  await s.page.locator('a[rel~="sponsored"]').first().click()
+  const after = await events(s.page)
+  assert.equal(after.length, 1, 'après rechargement : un seul événement pour un clic')
+  assert.equal(await s.page.evaluate(() => window.__gaLoads), 1, 'gtag.js chargé une seule fois')
+  console.log(`Après acceptation : ${count + 1} clics → ${sent.length} événements ; exemple ${JSON.stringify(sent[0])} — OK`)
+
+  // 4. Retrait du consentement depuis la page Cookies.
+  await s.page.goto(on.base + '/cookies', { waitUntil: 'networkidle' })
+  await s.page.getByRole('button', { name: 'Modifier mon choix' }).click()
+  await Promise.all([s.page.waitForEvent('load'), s.page.getByRole('button', { name: 'Refuser' }).click()])
+  const before = s.gaRequests().length
+  await s.page.goto(on.base + product, { waitUntil: 'networkidle' })
+  await s.page.locator('a[rel~="sponsored"]').first().click()
+  assert.equal(s.gaRequests().length, before, 'après retrait : plus aucun chargement Google')
+  assert.equal((await events(s.page)).length, 0, 'après retrait : aucun événement')
+  console.log('Retrait du consentement : arrêt de la mesure — OK')
+  await s.context.close()
+  console.log('Mesure des clics marchands : contrôles OK.')
+} finally {
+  await browser.close()
+  for (const c of servers) c.kill()
+}

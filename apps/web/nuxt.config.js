@@ -9,7 +9,9 @@ export default defineNuxtConfig({
     strapiToken: '',
     public: {
       siteUrl: 'https://domoklub.fr',
-      siteLive: false
+      siteLive: false,
+      // Identifiant de flux GA4 (G-XXXXXXXXXX). Vide : aucun bandeau, aucun chargement Google.
+      ga4Id: ''
     }
   },
   app: {

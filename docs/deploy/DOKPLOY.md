@@ -110,3 +110,23 @@ dans le compte Partenaires Amazon (Compte > Sites web et applications).
    puis e-mail de bienvenue.
 4. Tant qu'une variable manque, le formulaire affiche « Les inscriptions ouvrent très bientôt ».
 5. Envoyer les newsletters depuis Resend (Broadcasts) : le lien de désinscription y est ajouté par Resend.
+
+## Mesure d'audience GA4 (clics marchands)
+
+Désactivée tant que la variable n'est pas renseignée : ni bandeau, ni script Google.
+
+1. Créer la propriété GA4 et un flux Web pour `https://domoklub.fr`. Dans
+   « Mesure améliorée », garder les pages vues (y compris les changements
+   d'historique du navigateur) ; laisser les signaux Google désactivés.
+2. Dans Dokploy, ajouter `NUXT_PUBLIC_GA4_ID=G-XXXXXXXXXX` (identifiant de mesure
+   du flux), puis redéployer. Cet identifiant est public (visible dans la page).
+3. Dans GA4, déclarer comme dimensions personnalisées de niveau événement :
+   `merchant`, `link_location`, `product_slug`, puis marquer `affiliate_click`
+   comme événement clé si souhaité.
+4. Recette : `pnpm run check:tracking` (Playwright) vérifie le consentement,
+   l'absence de chargement avant accord et la règle « un clic = un événement ».
+
+L'événement `affiliate_click` ne transmet ni URL marchande ni identifiant
+partenaire : `merchant` (amazon, domadoo…), `link_location` (en_tete_fiche,
+liste_offres, autre), `page_path` et `product_slug`. Les liens eux-mêmes ne
+sont pas modifiés (aucun UTM ajouté).

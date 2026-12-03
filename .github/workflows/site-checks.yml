@@ -28,3 +28,9 @@ jobs:
         run: pnpm run build
       - name: Vérifier le HTML SEO rendu
         run: pnpm run check:seo
+      - name: Installer Chromium pour le contrôle de mesure
+        run: |
+          npm install --no-save --no-package-lock playwright@1.65.2
+          npx playwright install --with-deps chromium
+      - name: Vérifier la mesure des clics marchands (consentement, un clic = un événement)
+        run: pnpm run check:tracking
