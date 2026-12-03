@@ -114,8 +114,7 @@ export const launchArticles = [
     title: 'Zigbee, Thread et Matter : ce que l’étiquette change',
     seoTitle: 'Zigbee, Thread, Matter : quelles différences · DomoKlub',
     excerpt: 'Deux réseaux radio, une norme d’interopérabilité : ce que chaque étiquette autorise vraiment, et ce qu’elle ne garantit pas au moment d’acheter.',
-    // Date de la réécriture du 3/12/2026 (lot SEO 1) : à aligner sur le jour réel de mise en ligne.
-    updatedAt: '2026-12-03T12:00:00+01:00',
+    updatedAt: contentUpdatedAt,
     intro: 'Zigbee et Thread sont deux réseaux radio ; Matter est une norme d’interopérabilité qui peut passer par Thread, par Wi-Fi ou par Ethernet. Une étiquette « Matter » ne garantit donc ni Thread, ni toutes les fonctions : vérifiez le transport et les capacités annoncées avant d’acheter.',
     decisionTable: { title: 'Lire l’étiquette avant d’acheter', columns: ['Mention sur le produit', 'Réseau', 'À vérifier chez vous'], rows: [
       ['Matter sur Wi-Fi', 'Wi-Fi', 'Contrôleur Matter et compatibilité du modèle'],
