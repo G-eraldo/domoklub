@@ -115,16 +115,26 @@ dans le compte Partenaires Amazon (Compte > Sites web et applications).
 
 Désactivée tant que la variable n'est pas renseignée : ni bandeau, ni script Google.
 
-1. Créer la propriété GA4 et un flux Web pour `https://domoklub.fr`. Dans
-   « Mesure améliorée », garder les pages vues (y compris les changements
-   d'historique du navigateur) ; laisser les signaux Google désactivés.
+1. Créer la propriété GA4 et un flux Web pour `https://domoklub.fr`.
+   **Prérequis d'activation** (réglages GA4, non pilotables par le code) : dans
+   « Mesure améliorée », **désactiver « Clics sortants »** (sinon GA4 envoie
+   `link_url`, l'URL marchande complète avec l'identifiant partenaire) et
+   **désactiver « Pages vues basées sur l'historique du navigateur »** (le site
+   envoie lui-même ses pages vues, avec une URL et un référent sans paramètres).
+   Laisser les signaux Google désactivés.
 2. Dans Dokploy, ajouter `NUXT_PUBLIC_GA4_ID=G-XXXXXXXXXX` (identifiant de mesure
    du flux), puis redéployer. Cet identifiant est public (visible dans la page).
 3. Dans GA4, déclarer comme dimensions personnalisées de niveau événement :
    `merchant`, `link_location`, `product_slug`, puis marquer `affiliate_click`
    comme événement clé si souhaité.
 4. Recette : `pnpm run check:tracking` (Playwright) vérifie le consentement,
-   l'absence de chargement avant accord et la règle « un clic = un événement ».
+   l'absence de chargement avant accord, la règle « un clic = un événement », les
+   URL nettoyées et le retrait entre onglets.
+5. Vérification du prérequis, dans DebugView après accord : un clic sur un lien
+   marchand ne produit **que** `affiliate_click` (aucun événement `click` avec
+   `link_url`), et une navigation interne ne produit **qu'un** `page_view`, dont
+   `page_location` n'a ni paramètres ni ancre. Si ce n'est pas le cas, ne pas
+   laisser la mesure active.
 
 L'événement `affiliate_click` ne transmet ni URL marchande ni identifiant
 partenaire : `merchant` (amazon, domadoo…), `link_location` (en_tete_fiche,

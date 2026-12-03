@@ -1,7 +1,7 @@
 // Mesure des clics vers les marchands (liens rel="sponsored"), uniquement après
 // consentement. Un clic = un événement GA4 `affiliate_click`. Les URL marchandes
 // ne sont ni lues en entier ni modifiées : seul le domaine du marchand est envoyé.
-import { readStoredConsent, useAnalyticsConsent } from '~/composables/useAnalyticsConsent.js'
+import { readStoredConsent, useAnalyticsConsent, STORAGE_KEY, clearAnalyticsCookies } from '~/composables/useAnalyticsConsent.js'
 
 const MERCHANTS = { 'amazon.fr': 'amazon', 'domadoo.fr': 'domadoo' }
 
@@ -18,6 +18,13 @@ function locationOf(link) {
   return 'autre'
 }
 
+// GA4 envoie sinon l’URL complète et le référent (paramètres, ancres) : on n’envoie que l’origine et le chemin.
+const cleanUrl = url => { try { const u = new URL(url); return u.origin === location.origin ? u.origin + u.pathname : u.origin } catch { return '' } }
+
+function sendPageView(referrer) {
+  window.gtag('event', 'page_view', { page_location: location.origin + location.pathname, page_referrer: cleanUrl(referrer), page_title: document.title })
+}
+
 function loadGa4(id) {
   if (window.__domoklubGaLoaded) return
   window.__domoklubGaLoaded = true
@@ -25,14 +32,16 @@ function loadGa4(id) {
   window.gtag = function gtag() { window.dataLayer.push(arguments) }
   window.gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' })
   window.gtag('js', new Date())
-  window.gtag('config', id, { allow_google_signals: false, allow_ad_personalization_signals: false })
+  // send_page_view: false + page_view manuel : aucune page vue automatique avec l’URL brute.
+  window.gtag('config', id, { allow_google_signals: false, allow_ad_personalization_signals: false, send_page_view: false, page_location: location.origin + location.pathname, page_referrer: cleanUrl(document.referrer) })
+  sendPageView(document.referrer)
   const script = document.createElement('script')
   script.async = true
   script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`
   document.head.appendChild(script)
 }
 
-export default defineNuxtPlugin(() => {
+export default defineNuxtPlugin(nuxtApp => {
   const { enabled, choice, bannerOpen } = useAnalyticsConsent()
   if (!enabled) return
   const id = useRuntimeConfig().public.ga4Id
@@ -40,6 +49,24 @@ export default defineNuxtPlugin(() => {
   bannerOpen.value = choice.value === null
   if (choice.value === true) loadGa4(id)
   watch(choice, value => { if (value === true) loadGa4(id) })
+  // Navigation interne : page vue propre, référent = page précédente sans paramètres.
+  let pendingReferrer = null
+  useRouter().afterEach((to, from) => { if (from.matched.length && to.path !== from.path) pendingReferrer = location.origin + from.path })
+  // Après l’affichage de la nouvelle page (titre à jour), jamais pendant la transition.
+  nuxtApp.hook('page:finish', () => {
+    const referrer = pendingReferrer
+    pendingReferrer = null
+    if (referrer && window.__domoklubGaLoaded && choice.value === true) setTimeout(() => sendPageView(referrer), 0)
+  })
+  // Choix fait dans un autre onglet : on l’applique ici aussi (retrait = arrêt de la mesure).
+  window.addEventListener('storage', event => {
+    if (event.key !== STORAGE_KEY) return
+    const value = readStoredConsent()
+    if (value === choice.value) return
+    choice.value = value
+    bannerOpen.value = value === null
+    if (value === false) { clearAnalyticsCookies(); if (window.__domoklubGaLoaded) location.reload() }
+  })
 
   // Un seul écouteur délégué pour tout le site (garde contre un double enregistrement).
   if (window.__domoklubAffiliateListener) return

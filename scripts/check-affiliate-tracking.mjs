@@ -18,7 +18,7 @@ const freePort = () => new Promise((ok, ko) => { const s = createServer(); s.onc
 
 async function startServer(env) {
   const port = await freePort()
-  const child = spawn(process.execPath, [serverFile], { cwd: root, env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', NUXT_PUBLIC_SITE_LIVE: 'true', ...env }, stdio: 'ignore' })
+  const child = spawn(process.execPath, [serverFile], { cwd: root, env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', NUXT_PUBLIC_SITE_LIVE: 'true', AMAZON_PARTNER_TAG: 'test-21', ...env }, stdio: 'ignore' })
   for (let i = 0; i < 60; i++) {
     try { if ((await fetch(`http://127.0.0.1:${port}/api/health`)).ok) return { base: `http://127.0.0.1:${port}`, child } } catch { /* démarrage */ }
     await new Promise(r => setTimeout(r, 250))
@@ -116,6 +116,69 @@ try {
   assert.equal((await events(s.page)).length, 0, 'après retrait : aucun événement')
   console.log('Retrait du consentement : arrêt de la mesure — OK')
   await s.context.close()
+
+  // 5. Ventilation exacte sur la fiche : 3 liens (Domadoo en-tête, Domadoo offres, Amazon offres) + molette = 3 Domadoo, 1 Amazon ; clic droit 0.
+  s = await newPage(browser, on.base)
+  await s.page.goto(on.base + product, { waitUntil: 'networkidle' })
+  await s.page.getByRole('button', { name: 'Accepter' }).click()
+  const all = s.page.locator('a[rel~="sponsored"]')
+  const before5 = await all.evaluateAll(list => list.map(a => a.getAttribute('href')))
+  for (let i = 0; i < await all.count(); i++) await all.nth(i).click()
+  await all.first().click({ button: 'middle' })
+  await all.first().click({ button: 'right' })
+  const tally = {}
+  for (const e of await events(s.page)) tally[`${e.merchant}/${e.link_location}`] = (tally[`${e.merchant}/${e.link_location}`] || 0) + 1
+  assert.deepEqual(tally, { 'domadoo/en_tete_fiche': 2, 'domadoo/liste_offres': 1, 'amazon/liste_offres': 1 }, `ventilation ${JSON.stringify(tally)}`)
+  const after5 = await all.evaluateAll(list => list.map(a => a.getAttribute('href')))
+  assert.deepEqual(after5, before5, 'liens marchands identiques')
+  assert.ok(after5.some(h => h.includes('?domid=')) && after5.some(h => h.includes('?tag=test-21')), 'identifiants partenaires intacts')
+  console.log(`Ventilation : ${JSON.stringify(tally)} (3 Domadoo, 1 Amazon, clic droit 0) ; liens intacts — OK`)
+  await s.context.close()
+
+  // 6. URL envoyées à GA4 : ni paramètres, ni ancre, référent externe réduit à son origine, navigation interne propre.
+  s = await newPage(browser, on.base)
+  await s.page.goto(on.base + '/', { waitUntil: 'networkidle' })
+  await s.page.getByRole('button', { name: 'Accepter' }).click()
+  await s.page.goto(on.base + product + '?utm_source=test&email=a%40b.fr#offres', { waitUntil: 'networkidle', referer: 'https://www.google.com/search?q=secret' })
+  const views = () => s.page.evaluate(() => (window.dataLayer || []).map(a => Array.from(a)).filter(a => a[1] === 'page_view' || a[0] === 'config').map(a => a[2] || {}))
+  let pv = await views()
+  for (const v of pv) assert.ok(!/[?#]|utm|email|secret/.test(JSON.stringify(v)), `paramètres ou ancre transmis : ${JSON.stringify(v)}`)
+  const first = pv.find(v => v.page_location)
+  assert.equal(first.page_location, on.base + product, 'page_location sans paramètres')
+  assert.equal(first.page_referrer, 'https://www.google.com', 'référent externe réduit à son origine')
+  assert.ok(pv.some(v => v.send_page_view === false), 'page vue automatique désactivée')
+  const pageViews = () => s.page.evaluate(() => (window.dataLayer || []).filter(a => a[1] === 'page_view').length)
+  const n6 = await pageViews()
+  await s.page.locator('main a[href^="/"]:not([rel~="sponsored"])').first().click()
+  await s.page.waitForFunction(n => (window.dataLayer || []).filter(a => a[1] === 'page_view').length > n, n6)
+  pv = await views()
+  const last = pv.filter(v => v.page_location).at(-1)
+  assert.equal(last.page_referrer, on.base + product, 'navigation interne : référent = page précédente, sans paramètres')
+  assert.ok(!/[?#]/.test(last.page_location), 'navigation interne : page_location propre')
+  assert.equal(last.page_title, await s.page.title(), 'navigation interne : titre de la nouvelle page')
+  console.log(`URL transmises : ${first.page_location} (réf. ${first.page_referrer}) puis ${last.page_location} (réf. ${last.page_referrer}) — OK`)
+  await s.context.close()
+
+  // 7. Deux onglets du même navigateur : un retrait dans A arrête la mesure dans B.
+  const ctx = await browser.newContext()
+  await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.request().url().startsWith('https://www.googletagmanager.com/gtag/js') ? route.fulfill({ contentType: 'text/javascript', body: fakeGtag }) : route.fulfill({ status: 204, body: '' }))
+  const a = await ctx.newPage()
+  await a.goto(on.base + product, { waitUntil: 'networkidle' })
+  await a.getByRole('button', { name: 'Accepter' }).click()
+  const b = await ctx.newPage()
+  ctx.on('page', p => { if (p !== a && p !== b) p.close().catch(() => {}) })
+  await b.goto(on.base + product, { waitUntil: 'networkidle' })
+  assert.equal(await b.evaluate(() => window.__gaLoads), 1, 'onglet B : mesure active avant retrait')
+  await a.goto(on.base + '/cookies', { waitUntil: 'networkidle' })
+  await a.getByRole('button', { name: 'Modifier mon choix' }).click()
+  await Promise.all([b.waitForEvent('load'), a.getByRole('button', { name: 'Refuser' }).click()])
+  await b.waitForLoadState('networkidle')
+  assert.equal(await b.evaluate(() => window.__gaLoads || 0), 0, 'onglet B : gtag.js non rechargé après retrait')
+  await b.locator('a[rel~="sponsored"]').first().click()
+  assert.equal((await events(b)).length, 0, 'onglet B : aucun événement après retrait')
+  assert.equal((await ctx.cookies()).filter(c => c.name.startsWith('_ga')).length, 0, 'aucun cookie _ga')
+  console.log('Deux onglets : retrait dans A → B rechargé sans mesure — OK')
+  await ctx.close()
   console.log('Mesure des clics marchands : contrôles OK.')
 } finally {
   await browser.close()

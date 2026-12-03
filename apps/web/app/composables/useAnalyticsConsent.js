@@ -1,7 +1,7 @@
 // Consentement à la mesure d'audience (GA4). Le choix est gardé dans le navigateur
 // (localStorage, pas de cookie) et redemandé après 6 mois. Sans identifiant GA4
 // configuré, rien n'est demandé ni chargé.
-const STORAGE_KEY = 'domoklub-consent'
+export const STORAGE_KEY = 'domoklub-consent'
 const MAX_AGE_MS = 182 * 24 * 60 * 60 * 1000
 
 export function readStoredConsent() {
@@ -13,7 +13,7 @@ export function readStoredConsent() {
   } catch { return null }
 }
 
-function clearAnalyticsCookies() {
+export function clearAnalyticsCookies() {
   // Retrait du consentement : supprime les cookies _ga* posés par GA4 sur le domaine.
   const host = location.hostname
   const domains = ['', host, `.${host}`, `.${host.split('.').slice(-2).join('.')}`]
