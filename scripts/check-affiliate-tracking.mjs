@@ -46,7 +46,8 @@ async function newPage(browser, base) {
 const events = page => page.evaluate(() => (window.dataLayer || []).map(a => Array.from(a)).filter(a => a[0] === 'event' && a[1] === 'affiliate_click').map(a => a[2]))
 
 const product = process.env.CHECK_PRODUCT || '/produits/sonoff-zbdongle-p'
-const browser = await chromium.launch()
+// En CI : Chrome déjà installé sur le runner (PLAYWRIGHT_CHANNEL=chrome), sans téléchargement ni apt.
+const browser = await chromium.launch(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {})
 const servers = []
 try {
   // 1. Sans identifiant GA4 : rien.
