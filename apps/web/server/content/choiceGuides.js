@@ -218,7 +218,7 @@ export const choiceGuides = [
       ] }
     ],
     relatedProducts: ['home-assistant-connect-zbt-2', 'sonoff-zbdongle-p', 'sonoff-dongle-pp10'],
-    relatedArticles: ['installer-zigbee2mqtt', 'choisir-coordinateur-zigbee-home-assistant', 'ameliorer-portee-reseau-zigbee'],
+    relatedArticles: ['installer-zigbee2mqtt', 'choisir-coordinateur-zigbee-home-assistant', 'ameliorer-portee-reseau-zigbee', 'matter-thread-zigbee-differences'],
     sources: [
       { label: 'Home Assistant — intégration ZHA', url: haZha },
       { label: 'Zigbee2MQTT — prise en main', url: z2mStart },
