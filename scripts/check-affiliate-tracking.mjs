@@ -153,6 +153,8 @@ try {
   const n6 = await pageViews()
   await s.page.locator('main a[href^="/"]:not([rel~="sponsored"])').first().click()
   await s.page.waitForFunction(n => (window.dataLayer || []).filter(a => a[1] === 'page_view').length > n, n6)
+  await s.page.waitForTimeout(500)
+  assert.equal(await pageViews(), n6 + 1, 'navigation interne : exactement une page vue de plus')
   pv = await views()
   const last = pv.filter(v => v.page_location).at(-1)
   assert.equal(last.page_referrer, on.base + product, 'navigation interne : référent = page précédente, sans paramètres')
@@ -190,6 +192,8 @@ try {
   const n8 = await s.page.evaluate(() => (window.dataLayer || []).filter(a => a[1] === 'page_view').length)
   await s.page.locator(`main a[href="${other}"]`).first().click()
   await s.page.waitForFunction(n => (window.dataLayer || []).filter(a => a[1] === 'page_view').length > n, n8)
+  await s.page.waitForTimeout(500)
+  assert.equal(await s.page.evaluate(() => (window.dataLayer || []).filter(a => a[1] === 'page_view').length), n8 + 1, 'exactement une page vue de plus')
   await s.page.locator('a[rel~="sponsored"]').first().click()
   const ev8 = (await events(s.page)).at(-1)
   assert.equal(ev8.page_location, on.base + other, 'clic après navigation : page_location = nouvelle fiche')
@@ -221,6 +225,100 @@ try {
   assert.equal((await s.context.cookies()).filter(c => c.name.startsWith('_ga')).length, 0, 'aucun cookie _ga')
   console.log('Refus avec écriture refusée et accord préexistant : accord effacé, GA non réactivé — OK')
   await s.context.close()
+
+  // 10. Horodatages invalides : accord sans date, date non numérique, date future, accord de plus de 6 mois => refusés.
+  for (const [label, at] of [['sans date', undefined], ['date non numérique', '"abc"'], ['date future', 'Date.now() + 86400000'], ['plus de 6 mois', 'Date.now() - 200 * 86400000']]) {
+    s = await newPage(browser, on.base)
+    await s.page.goto(on.base + product, { waitUntil: 'networkidle' })
+    await s.page.evaluate(at => localStorage.setItem('domoklub-consent', at === undefined ? '{"analytics":true}' : `{"analytics":true,"at":${eval(at)}}`), at)
+    await s.page.reload({ waitUntil: 'networkidle' })
+    assert.equal(await s.page.evaluate(() => window.__gaLoads || 0), 0, `accord ${label} : GA non chargé`)
+    assert.equal(await s.page.locator('.consent-banner').count(), 1, `accord ${label} : choix redemandé`)
+    await s.context.close()
+  }
+  console.log('Horodatages invalides (absent, non numérique, futur, > 6 mois) : accord refusé, choix redemandé — OK')
+
+  // Accord actif puis rendu invalide dans le même onglet (aucun événement storage dans cet onglet).
+  async function acceptedThen(change) {
+    const t = await newPage(browser, on.base)
+    await t.page.goto(on.base + product, { waitUntil: 'networkidle' })
+    await t.page.getByRole('button', { name: 'Accepter' }).click()
+    await t.page.waitForFunction(() => window.__gaLoads === 1)
+    let cut = false
+    t.page.on('console', m => { if (m.text() === 'collecte coupée') cut = true })
+    await t.page.evaluate(() => addEventListener('beforeunload', () => { if (dataLayer.some(a => a[0] === 'consent' && a[1] === 'update' && a[2]?.analytics_storage === 'denied')) console.log('collecte coupée') }))
+    const before = (await events(t.page)).length
+    const pvBefore = await t.page.evaluate(() => dataLayer.filter(a => a[1] === 'page_view').length)
+    let sentAtUnload = null
+    t.page.on('console', m => { if (m.text().startsWith('envois:')) sentAtUnload = m.text() })
+    await t.page.evaluate(([b, p]) => addEventListener('beforeunload', () => console.log(`envois:${dataLayer.filter(a => a[1] === 'affiliate_click').length - b}/${dataLayer.filter(a => a[1] === 'page_view').length - p}`)), [before, pvBefore])
+    await Promise.all([t.page.waitForEvent('load'), change(t.page)])
+    await t.page.waitForLoadState('networkidle')
+    return { t, cut, sentAtUnload }
+  }
+
+  // 11. Accord expiré dans un onglet ouvert : le clic marchand ne part pas, la collecte est coupée.
+  let r = await acceptedThen(async p => { await p.evaluate(() => localStorage.setItem('domoklub-consent', JSON.stringify({ analytics: true, at: Date.now() - 200 * 86400000 }))); await p.locator('a[rel~="sponsored"]').first().click() })
+  assert.ok(r.cut, 'expiration : collecte coupée avant rechargement'); assert.equal(r.sentAtUnload, 'envois:0/0', 'expiration : aucun clic ni page vue envoyés')
+  assert.equal(await r.t.page.evaluate(() => window.__gaLoads || 0), 0, 'expiration : GA non rechargé')
+  console.log('Accord expiré dans un onglet ouvert : clic non envoyé, collecte coupée, GA non rechargé — OK')
+  await r.t.context.close()
+
+  // 12. Envoi différé revérifié : accord expiré entre la navigation et l'envoi de la page vue.
+  r = await acceptedThen(async p => { await p.evaluate(() => localStorage.setItem('domoklub-consent', JSON.stringify({ analytics: true, at: Date.now() - 200 * 86400000 }))); await p.locator('main a[href^="/"]:not([rel~="sponsored"])').first().click() })
+  assert.ok(r.cut, 'envoi différé : collecte coupée'); assert.equal(r.sentAtUnload, 'envois:0/0', 'envoi différé : aucune page vue envoyée')
+  console.log('Envoi différé : accord revérifié, aucune page vue après expiration — OK')
+  await r.t.context.close()
+
+  // 13. localStorage.clear() dans un autre onglet (événement storage avec key = null) : la mesure s'arrête ici aussi.
+  {
+    const ctx = await browser.newContext()
+    await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.request().url().startsWith('https://www.googletagmanager.com/gtag/js') ? route.fulfill({ contentType: 'text/javascript', body: fakeGtag }) : route.fulfill({ status: 204, body: '' }))
+    const a = await ctx.newPage(); await a.goto(on.base + product, { waitUntil: 'networkidle' }); await a.getByRole('button', { name: 'Accepter' }).click()
+    const b = await ctx.newPage(); await b.goto(on.base + '/', { waitUntil: 'networkidle' })
+    await Promise.all([a.waitForEvent('load'), b.evaluate(() => localStorage.clear())])
+    await a.waitForLoadState('networkidle')
+    assert.equal(await a.evaluate(() => window.__gaLoads || 0), 0, 'clear() ailleurs : GA déchargé')
+    assert.equal(await a.locator('.consent-banner').count(), 1, 'clear() ailleurs : choix redemandé')
+    console.log('localStorage.clear() dans un autre onglet : mesure coupée, choix redemandé — OK')
+    await ctx.close()
+  }
+
+  // 14. Chemins non éditoriaux : jamais transmis, ni comme page, ni comme référent, ni comme titre.
+  s = await newPage(browser, on.base)
+  await s.page.goto(on.base + '/', { waitUntil: 'networkidle' })
+  await s.page.getByRole('button', { name: 'Accepter' }).click()
+  for (const path of ['/produits/Jean.Dupont@exemple.fr', '/produits/jean-dupont-0612345678']) {
+    const resp = await s.page.goto(on.base + path, { waitUntil: 'networkidle' })
+    // Slug bien formé mais inconnu : 404 (pageError). Chemin non conforme (majuscules, point, @) : rejeté par le filtre, quel que soit le statut.
+    if (!/[A-Z@.]/.test(path)) assert.equal(resp.status(), 404, `${path} : 404`)
+    const pv14 = (await s.page.evaluate(() => (window.dataLayer || []).filter(a => a[1] === 'page_view').map(a => a[2]))).at(-1)
+    assert.equal(pv14.page_location, on.base + '/404', `${path} : chemin généralisé`)
+    assert.equal(pv14.page_title, 'Page introuvable', `${path} : titre généralisé`)
+    assert.ok(!/jean|dupont|0612|@/i.test(JSON.stringify(await s.page.evaluate(() => window.dataLayer))), `${path} : rien de personnel transmis`)
+  }
+  const n14 = await s.page.evaluate(() => dataLayer.filter(a => a[1] === 'page_view').length)
+  await s.page.locator('a[href="/"]').first().click()
+  await s.page.waitForFunction(n => dataLayer.filter(a => a[1] === 'page_view').length > n, n14)
+  const after14 = (await s.page.evaluate(() => dataLayer.filter(a => a[1] === 'page_view').map(a => a[2]))).at(-1)
+  assert.equal(after14.page_referrer, on.base + '/404', 'référent interne généralisé')
+  console.log('Chemins non éditoriaux (e-mail, téléphone, 404) : page, titre et référent généralisés — OK')
+  await s.context.close()
+
+  // 15. Retrait par removeItem dans un autre onglet (valeur null) : gtag.js et cookies déchargés ici aussi.
+  {
+    const ctx = await browser.newContext()
+    await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.request().url().startsWith('https://www.googletagmanager.com/gtag/js') ? route.fulfill({ contentType: 'text/javascript', body: fakeGtag }) : route.fulfill({ status: 204, body: '' }))
+    const a = await ctx.newPage(); await a.goto(on.base + product, { waitUntil: 'networkidle' }); await a.getByRole('button', { name: 'Accepter' }).click()
+    await a.waitForFunction(() => window.__gaLoads === 1)
+    const b = await ctx.newPage(); await b.goto(on.base + '/', { waitUntil: 'networkidle' })
+    await Promise.all([a.waitForEvent('load'), b.evaluate(() => localStorage.removeItem('domoklub-consent'))])
+    await a.waitForLoadState('networkidle')
+    assert.equal(await a.evaluate(() => window.__gaLoads || 0), 0, 'removeItem ailleurs : gtag.js déchargé')
+    assert.equal((await ctx.cookies()).filter(c => c.name.startsWith('_ga')).length, 0, 'removeItem ailleurs : aucun cookie _ga')
+    console.log('Retrait par removeItem dans un autre onglet : gtag.js déchargé, cookies effacés — OK')
+    await ctx.close()
+  }
   console.log('Mesure des clics marchands : contrôles OK.')
 } finally {
   await browser.close()

@@ -8,7 +8,9 @@ export function readStoredConsent() {
   if (!import.meta.client) return null
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')
-    if (!saved || typeof saved.analytics !== 'boolean' || Date.now() - Number(saved.at) > MAX_AGE_MS) return null
+    // Horodatage obligatoire : nombre fini, ni futur, ni plus vieux que 6 mois. Sinon, choix à refaire.
+    const at = saved?.at
+    if (!saved || typeof saved.analytics !== 'boolean' || typeof at !== 'number' || !Number.isFinite(at) || at > Date.now() || Date.now() - at > MAX_AGE_MS) return null
     return saved.analytics
   } catch { return null }
 }
