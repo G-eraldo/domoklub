@@ -127,16 +127,62 @@ Désactivée tant que la variable n'est pas renseignée : ni bandeau, ni script 
 3. Dans GA4, déclarer comme dimensions personnalisées de niveau événement :
    `merchant`, `link_location`, `product_slug`, puis marquer `affiliate_click`
    comme événement clé si souhaité.
-4. Recette : `pnpm run check:tracking` (Playwright) vérifie le consentement,
-   l'absence de chargement avant accord, la règle « un clic = un événement », les
-   URL nettoyées et le retrait entre onglets.
+4. Recette : `pnpm run check:tracking` (Playwright, 15 contrôles) doit être vert.
+   Il vérifie notamment :
+   - 1–2 : rien sans identifiant GA4, rien avant accord ni après refus ;
+   - 3 et 5 : un clic = un événement, lien inchangé, ventilation par marchand ;
+   - 4, 7, 13 et 15 : retrait depuis la page Cookies, depuis un autre onglet,
+     par `localStorage.clear()` ou par suppression de la clé (gtag.js et
+     cookies `_ga` déchargés) ;
+   - 6 : URL et référent envoyés sans paramètres ni ancre ;
+   - **8 : clic après navigation interne** : `affiliate_click` porte la page
+     courante (`page_location`) et son référent (`page_referrer`), pas ceux du
+     premier chargement ;
+   - **9 : refus avec écriture refusée** (stockage plein) et accord préexistant :
+     l'accord ne revient pas au rechargement ;
+   - 10–12 : accord sans date, à date invalide ou future, ou de plus de 6 mois
+     refusé, y compris dans un onglet resté ouvert et avant l'envoi différé de
+     la page vue ;
+   - 14 : page courante dont le chemin n'a pas la forme d'une route (majuscules,
+     point, `@`…) ou qui répond en erreur (slug inconnu) : `page_location` et
+     `page_referrer` de la navigation interne suivante passent en `/404`, avec un
+     titre générique. Ce contrôle ne couvre **pas** le référent initial de même
+     origine (voir `page_referrer` ci-dessous).
 5. Vérification du prérequis, dans DebugView après accord : un clic sur un lien
    marchand ne produit **que** `affiliate_click` (aucun événement `click` avec
    `link_url`), et une navigation interne ne produit **qu'un** `page_view`, dont
-   `page_location` n'a ni paramètres ni ancre. Si ce n'est pas le cas, ne pas
-   laisser la mesure active.
+   `page_location` n'a ni paramètres ni ancre. Après une navigation interne, le
+   `affiliate_click` suivant doit porter la nouvelle page en `page_location` et
+   la page précédente en `page_referrer`. Si ce n'est pas le cas, ne pas laisser
+   la mesure active.
 
-L'événement `affiliate_click` ne transmet ni URL marchande ni identifiant
-partenaire : `merchant` (amazon, domadoo…), `link_location` (en_tete_fiche,
-liste_offres, autre), `page_path` et `product_slug`. Les liens eux-mêmes ne
-sont pas modifiés (aucun UTM ajouté).
+Ce qui est réellement envoyé sur `affiliate_click` (ni URL marchande ni
+identifiant partenaire) :
+
+- `merchant` : domaine du marchand (amazon, domadoo…) ;
+- `link_location` : en_tete_fiche, liste_offres ou autre ;
+- `page_path` : chemin de la page, seulement s'il correspond à une route connue
+  rendue sans erreur, sinon `/404` ;
+- `page_location` : origine du site + ce même chemin, sans paramètres ni ancre ;
+- `page_referrer` :
+  - après une navigation interne : la page précédente, déjà nettoyée selon la
+    règle de `page_location` (route connue sans erreur, sinon `/404`) ;
+  - au premier chargement, référent externe : son origine seule ;
+  - au premier chargement, référent de même origine (`document.referrer`) :
+    paramètres et ancre retirés, et chemin remplacé par `/404` s'il n'a pas la
+    forme d'une route (1 à 3 segments en minuscules, chiffres et tirets). En
+    revanche, **rien ne vérifie que ce chemin correspond à une route existante** :
+    un chemin bien formé mais inconnu (par exemple
+    `/produits/un-slug-inexistant`) est transmis tel quel ;
+- `product_slug` : seulement sur une fiche `/produits/…` ;
+- `transport_type: beacon` (réglage technique d'envoi).
+
+Les liens eux-mêmes ne sont pas modifiés (aucun UTM ajouté). L'accord est relu
+dans le navigateur à chaque envoi : expiré, effacé ou refusé, rien ne part.
+
+Cas non standard, non couvert par un test : si le navigateur refuse **à la fois**
+l'écriture du refus et la suppression de l'ancien accord, cet accord reste
+stocké et GA4 revient au rechargement suivant. Un stockage plein ne bloque pas la
+suppression (elle libère de la place, cas couvert par le contrôle 9), et un
+stockage entièrement inaccessible empêche aussi la lecture, donc aucun accord
+n'est lu. Le cas suppose un stockage modifié (extension, mode de test).
