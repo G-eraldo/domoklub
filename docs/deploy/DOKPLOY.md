@@ -143,7 +143,11 @@ Désactivée tant que la variable n'est pas renseignée : ni bandeau, ni script 
    - 10–12 : accord sans date, à date invalide ou future, ou de plus de 6 mois
      refusé, y compris dans un onglet resté ouvert et avant l'envoi différé de
      la page vue ;
-   - 14 : chemins hors routes connues jamais transmis (remplacés par `/404`).
+   - 14 : page courante dont le chemin n'a pas la forme d'une route (majuscules,
+     point, `@`…) ou qui répond en erreur (slug inconnu) : `page_location` et
+     `page_referrer` de la navigation interne suivante passent en `/404`, avec un
+     titre générique. Ce contrôle ne couvre **pas** le référent initial de même
+     origine (voir `page_referrer` ci-dessous).
 5. Vérification du prérequis, dans DebugView après accord : un clic sur un lien
    marchand ne produit **que** `affiliate_click` (aucun événement `click` avec
    `link_url`), et une navigation interne ne produit **qu'un** `page_view`, dont
@@ -160,8 +164,16 @@ identifiant partenaire) :
 - `page_path` : chemin de la page, seulement s'il correspond à une route connue
   rendue sans erreur, sinon `/404` ;
 - `page_location` : origine du site + ce même chemin, sans paramètres ni ancre ;
-- `page_referrer` : page précédente du site (même règle), ou origine seule
-  pour un référent externe ;
+- `page_referrer` :
+  - après une navigation interne : la page précédente, déjà nettoyée selon la
+    règle de `page_location` (route connue sans erreur, sinon `/404`) ;
+  - au premier chargement, référent externe : son origine seule ;
+  - au premier chargement, référent de même origine (`document.referrer`) :
+    paramètres et ancre retirés, et chemin remplacé par `/404` s'il n'a pas la
+    forme d'une route (1 à 3 segments en minuscules, chiffres et tirets). En
+    revanche, **rien ne vérifie que ce chemin correspond à une route existante** :
+    un chemin bien formé mais inconnu (par exemple
+    `/produits/un-slug-inexistant`) est transmis tel quel ;
 - `product_slug` : seulement sur une fiche `/produits/…` ;
 - `transport_type: beacon` (réglage technique d'envoi).
 
