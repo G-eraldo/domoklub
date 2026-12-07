@@ -76,6 +76,8 @@ function asPublicArticle(item, detail = false) {
     article.decisionTable = table && Array.isArray(table.columns) && Array.isArray(table.rows) ? {
       title: cleanText(table.title, 120),
       columns: table.columns.slice(0, 5).map(value => cleanText(value, 80)),
+      // Fiche produit dont les offres vérifiées s'affichent sous le tableau (slug seulement).
+      offerProduct: /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(table.offerProduct || '') ? table.offerProduct : '',
       // Cellule texte, ou { prefix?, text, to } pour un lien interne (chemin du site uniquement).
       rows: table.rows.slice(0, 12).map(row => Array.isArray(row) ? row.slice(0, 5).map(value => value?.to && /^\/[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(value.to) ? { prefix: cleanText(value.prefix, 200), text: cleanText(value.text, 200), to: value.to } : cleanText(value, 200)) : [])
     } : null
