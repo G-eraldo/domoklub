@@ -231,15 +231,18 @@ export const choiceGuides = [
   {
     ...base,
     documentId: 'local-guide-machine-home-assistant', type: 'guide', topic: 'home-assistant', slug: 'home-assistant-green-raspberry-pi-ou-mini-pc',
+    // Titre et tableau d’achat du 07/12/2026 ; documentations Home Assistant (Green, Raspberry Pi, x86-64, machine virtuelle) relues ce jour.
+    updatedAt: '2026-12-07T12:00:00+01:00',
     title: 'Home Assistant Green, Raspberry Pi ou mini PC : quelle machine choisir ?',
-    seoTitle: 'Green, Raspberry Pi ou mini PC ? · DomoKlub',
+    seoTitle: 'Home Assistant Green, Raspberry Pi ou mini-PC ? · DomoKlub',
     excerpt: 'Box prête à l’emploi, Raspberry Pi à préparer ou mini PC plus puissant : comment choisir la machine qui fera tourner Home Assistant OS chez vous.',
     intro: 'Pour la plupart des foyers, Home Assistant Green est le choix le plus simple : le système est préinstallé et le matériel est conçu pour lui. Un Raspberry Pi 4 ou 5 convient si vous en avez déjà un. Un mini PC x86-64 se justifie si vous prévoyez des usages lourds, comme l’analyse vidéo locale ou de nombreuses applications.',
-    decisionTable: { title: 'Quelle machine pour Home Assistant OS ?', columns: ['Votre priorité', 'Machine', 'À prévoir'], rows: [
-      ['Démarrer sans bricoler', 'Home Assistant Green', 'Câble Ethernet ; dongle séparé pour Zigbee ou Thread'],
-      ['Réutiliser du matériel existant', 'Raspberry Pi 4 ou 5 (2 Go de RAM minimum)', 'Carte microSD A2 ou SSD, alimentation, flashage'],
-      ['Puissance et évolutivité', 'Mini PC x86-64 avec démarrage UEFI', 'Installation du système, éviter les SSD 4Kn'],
-      ['Déjà un ordinateur allumé en permanence', 'Machine virtuelle', 'Ressources réservées et passage du dongle USB à la VM']
+    // Tableau d'achat (lot ChatSEO du 07/12/2026, GO Nestor) : aucun prix ; liens vers les fiches existantes seulement.
+    decisionTable: { title: 'Ce que chaque machine oblige à acheter en plus', columns: ['Machine', 'Ce qui est prévu', 'Ce qu’il reste à acheter', 'Pour qui c’est bloquant'], rows: [
+      [{ text: 'Home Assistant Green', to: '/produits/home-assistant-green' }, 'Hub, câble Ethernet, alimentation 12 V 1 A avec adaptateurs, guide de démarrage', { prefix: 'Rien pour démarrer en filaire ; pour Zigbee ou Thread, un dongle USB comme le ', text: 'Home Assistant Connect ZBT-2', to: '/produits/home-assistant-connect-zbt-2' }, 'Ceux qui veulent du Zigbee sans dongle'],
+      ['Raspberry Pi 4 ou 5 (2 Go de RAM minimum)', 'La carte seule', 'Alimentation adaptée, microSD 32 Go A2, lecteur de carte, câble Ethernet', 'Ceux qui comptent sur le Wi-Fi pendant l’installation : le câble est obligatoire'],
+      ['Mini PC x86-64', 'La machine', 'Une clé USB d’au moins 8 Go pour l’installation', 'Ceux qui ne veulent pas toucher au BIOS (UEFI, Secure Boot désactivé) ; ceux dont le disque est en 4Kn'],
+      ['Machine virtuelle', 'L’hôte déjà allumé et l’hyperviseur', 'Rien, si l’hôte réserve 2 Go de RAM et 2 processeurs virtuels', 'Ceux dont l’hôte ne transmet pas le port USB du dongle, ou s’éteint la nuit']
     ] },
     sections: [
       { id: 'green', title: 'Home Assistant Green : la voie la plus directe', paragraphs: [
@@ -268,7 +271,8 @@ export const choiceGuides = [
       { label: 'Home Assistant — choisir son installation', url: haInstall },
       { label: 'Home Assistant — Green : caractéristiques', url: haGreen },
       { label: 'Home Assistant — installation sur Raspberry Pi', url: haRpi },
-      { label: 'Home Assistant — installation sur x86-64', url: haX86 }
+      { label: 'Home Assistant — installation sur x86-64', url: haX86 },
+      { label: 'Home Assistant — installation dans une machine virtuelle', url: 'https://www.home-assistant.io/installation/linux/' }
     ]
   },
   {
