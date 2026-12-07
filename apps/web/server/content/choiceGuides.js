@@ -178,10 +178,12 @@ export const choiceGuides = [
   {
     ...base,
     documentId: 'local-guide-zha-ou-zigbee2mqtt', type: 'guide', topic: 'zigbee', slug: 'zha-ou-zigbee2mqtt',
+    // Title, meta et chapeau réécrits le 07/12/2026 (lot SEO mois 1, GO Blaise) ; sources ZHA et Zigbee2MQTT relues le même jour.
+    updatedAt: '2026-12-07T12:00:00+01:00',
     title: 'ZHA ou Zigbee2MQTT : lequel choisir pour Home Assistant ?',
-    seoTitle: 'ZHA ou Zigbee2MQTT : que choisir ? · DomoKlub',
-    excerpt: 'ZHA est intégré à Home Assistant, Zigbee2MQTT passe par MQTT et son interface. Les différences qui comptent vraiment avant d’acheter un dongle Zigbee.',
-    intro: 'Pour débuter simplement, ZHA suffit souvent : il est intégré à Home Assistant et se configure depuis l’interface, sans autre logiciel. Zigbee2MQTT demande un broker MQTT en plus, mais offre une interface dédiée, une large base d’appareils documentés et peut fonctionner indépendamment de Home Assistant. Décidez avant d’acheter votre dongle : changer de logiciel plus tard impose en général de réassocier les appareils.',
+    seoTitle: 'ZHA ou Zigbee2MQTT : lequel choisir ? · DomoKlub',
+    excerpt: 'ZHA est intégré à Home Assistant ; Zigbee2MQTT ajoute MQTT et une interface dédiée. Lequel choisir avant d’acheter votre dongle Zigbee.',
+    intro: 'ZHA est intégré à Home Assistant : rien à installer, et c’est le choix le plus simple pour un premier réseau. Zigbee2MQTT ajoute un broker MQTT, une interface dédiée et davantage de réglages par appareil. La décision se prend avant l’achat du dongle : changer de logiciel ensuite oblige en général à réassocier tous les appareils.',
     decisionTable: { title: 'ZHA ou Zigbee2MQTT selon votre profil', columns: ['Votre situation', 'Logiciel conseillé', 'Pourquoi'], rows: [
       ['Première installation, peu d’appareils', 'ZHA', 'Intégré, aucun broker MQTT à installer'],
       ['Appareils Tuya, Aqara ou peu courants', 'Zigbee2MQTT', 'Base d’appareils et convertisseurs très fournie, à vérifier modèle par modèle'],
