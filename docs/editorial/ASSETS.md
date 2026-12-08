@@ -30,6 +30,14 @@ fond d’origine conservé), WebP 800 × 800 (Orb Socket : 335 × 335, résoluti
 `home-assistant-green`, `sonoff-zbdongle-p`, `sonoff-orb-socket`, `sonoff-zbmini-r2`,
 `philips-hue-motion-sensor`, `philips-hue-dimmer-switch`. Crédit affiché : « Photo : Gérald François, DomoKlub ».
 
+Second lot (8 décembre 2026), même crédit, métadonnées retirées (pixels seuls) :
+
+| Fiche | Original | Recadrage | Rattachement |
+| --- | --- | --- | --- |
+| `aqara-g410-select` | IMG_3252 | 800 × 800, sonnette, carillon et câble ; barre d’état iPhone retirée | Confirmé par Gérald ; logo Aqara visible |
+| `sonoff-snzb-04p` | IMG_3254 | 800 × 800, capteur, aimant et adhésifs ; barre d’état iPhone retirée | Confirmé par Gérald ; aucune inscription de modèle lisible |
+| `sonoff-mini-zbrbs` | IMG_3256 | 440 × 440 (résolution de la source), module seul ; boîte et notice ZBMINIR2 exclues | Confirmé par Gérald ; bornier N, L, L out1, L out2, Up S1, Down S2 |
+
 ## Historique
 
 Les photos ci-dessous (retirées le 27 novembre 2026) avaient été prises sur les fiches Domadoo envoyées
