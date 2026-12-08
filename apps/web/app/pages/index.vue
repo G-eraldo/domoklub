@@ -1,5 +1,6 @@
 <script setup>
 import { topics, canonicalPath, publicRobots } from '~/data/site.js'
+import { showProductPhotos } from '~/data/productImages.js'
 
 definePageMeta({ layout: 'default' })
 
@@ -42,7 +43,7 @@ const formats = [
         <div class="hero-visual">
           <div class="visual-glow" aria-hidden="true" />
           <div class="visual-ring" aria-hidden="true" />
-          <NuxtLink class="house-card hero-product-card" to="/produits/home-assistant-green" aria-label="Voir la fiche Home Assistant Green">
+          <NuxtLink v-if="showProductPhotos" class="house-card hero-product-card" to="/produits/home-assistant-green" aria-label="Voir la fiche Home Assistant Green">
             <img src="/products/illustrations/hub.webp" alt="Visuel générique d’une box domotique compacte" width="800" height="800" fetchpriority="high">
           </NuxtLink>
           <div class="scene-chip top" aria-hidden="true"><span class="chip-icon">✳</span><span>Éclairage<small>Une ambiance à votre rythme</small></span></div>
