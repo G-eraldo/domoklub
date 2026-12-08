@@ -31,7 +31,7 @@ export const productImages = {
   'lixee-zlinky-tic': visual('module-tic', 'Visuel générique d’un module pour la prise TIC d’un compteur électrique'),
   'nous-a7z': visual('plug', 'Visuel générique d’une prise connectée avec mesure de consommation'),
   'philips-hue-motion-sensor': scene('philips-hue-motion-sensor', 'Détecteur de mouvement Philips Hue Motion Sensor posé sur un meuble en bois'),
-  'philips-hue-dimmer-switch': scene('philips-hue-dimmer-switch', 'Télécommande Philips Hue Dimmer Switch sur son support mural'),
+  'philips-hue-dimmer-switch': ownPhoto('philips-hue-dimmer-switch', 'Télécommande Philips Hue Dimmer Switch sur son support mural'),
   'philips-hue-white-color-e27': visual('bulb', 'Visuel générique d’une ampoule connectée à culot E27')
 }
 

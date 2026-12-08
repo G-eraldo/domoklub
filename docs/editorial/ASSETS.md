@@ -64,7 +64,7 @@ prend la couleur du cadre (`mix-blend-mode: multiply`), sans recadrage. Image pr
 ## Refonte des visuels (8 décembre 2026, `domoklub-15-photos-v2.zip`)
 
 Images synthétiques (mises en situation générées ou retouchées par IA) fournies par l’éditeur, contrôlées une à une
-contre ses photos du produit et les visuels fabricants. Fichiers repris à l’identique, sauf le Dimmer Switch.
+contre ses photos du produit et les visuels fabricants. Les sept fichiers retenus sont repris à l’identique.
 
 | Fichier du ZIP | Fiche | Décision |
 | --- | --- | --- |
@@ -74,10 +74,10 @@ contre ses photos du produit et les visuels fabricants. Fichiers repris à l’i
 | `04-sonoff-snzb-04p` | `sonoff-snzb-04p` | Retenu : capteur et aimant ; pas d’inscription visible, comme sur la photo de l’éditeur |
 | `07-sonoff-orb-socket` | `sonoff-orb-socket` | Retenu : prise type E et touche marche/arrêt |
 | `08-box-domotique` | `home-assistant-green` | Retenu : boîtier transparent de la photo IMG_3260 intégré à un décor ; contour un peu dentelé |
-| `10-philips-hue-dimmer-switch` | `philips-hue-dimmer-switch` | Retenu après recadrage 4:3 (100, 0)–(1200, 825) réexporté en 1200 × 900 : bande étirée à gauche et raccord en bas retirés |
 | `11-philips-hue-motion-sensor` | `philips-hue-motion-sensor` | Retenu : forme, lentille et capteur de luminosité conformes |
 | `05-sonoff-mini-zbrbs` | — | Écarté : logo SONOFF déformé, flèches Up/Down inventées (deux flèches vers le bas au lieu de ▲ ▼) |
 | `06-sonoff-zbminil2` | — | Écarté : ZBMINIL2, la fiche est le ZBMINIL2-E |
+| `10-philips-hue-dimmer-switch` | — | Écarté à la revue : trait sous la touche Marche absent, symboles de luminosité presque identiques, bande de mur étirée ; la photo personnelle `philips-hue-dimmer-switch.webp` reste l’image de la fiche |
 | `09-philips-hue-white` | — | Écarté : Hue White 1100, la fiche est la White and Color Ambiance |
 | `12-antenne-blanche` | — | Écarté : ne correspond pas au Connect ZBT-2 (antenne fine sur socle rond, visuel officiel) ni à un autre produit du catalogue ; dérivé d’un rendu inventé |
 | `13-module-compteur-linky` | — | Écarté : provenance non documentée, image floue |
@@ -85,6 +85,25 @@ contre ses photos du produit et les visuels fabricants. Fichiers repris à l’i
 | `15-antenne-usb-noire` | — | Écarté : logo DomoKlub sur la clé, halo de détourage |
 
 Les photos personnelles remplacées (`apps/web/public/products/<fiche>.webp`) restent dans le dépôt.
+
+### Impact LCP (mesure de laboratoire)
+
+Commande : `node scripts/measure-lcp.mjs avant=<build main> apres=<build branche> --runs=5 --paths=/produits,/produits/aqara-g410-select,/produits/philips-hue-dimmer-switch`
+(builds de production servis en local ; conditions dans l’en-tête du script : Chromium, cache désactivé, 150 ms / 1,6 Mbit/s,
+processeur ×4, mobile 390 px et bureau 1440 px, médiane de 5 chargements alternés).
+
+| Page | Profil | Avant (ms) | Après (ms) | Élément LCP |
+| --- | --- | --- | --- | --- |
+| `/produits` | mobile | 988 | 980 | paragraphe d’introduction |
+| `/produits` | bureau | 1032 | 1040 | paragraphe |
+| `/produits/aqara-g410-select` | mobile | 1156 | 1140 | titre `h1` |
+| `/produits/aqara-g410-select` | bureau | 1240 | 1252 | titre `h1` |
+| `/produits/philips-hue-dimmer-switch` | mobile | 1152 | 1156 | paragraphe |
+| `/produits/philips-hue-dimmer-switch` | bureau | 1248 | 1268 | titre `h1` |
+
+Écarts de ± 20 ms, dans la dispersion des mesures : pas d’impact mesurable. L’élément LCP reste du texte ; l’image de fiche
+est chargée sans lazy loading avec `fetchpriority="high"`. Limites : une seule machine, sans données terrain (CrUX)
+ni cache CDN de production.
 
 ## Lot final approuvé par l’éditeur (8 décembre 2026)
 
