@@ -26,8 +26,8 @@ useSeoMeta({
   ogTitle: computed(() => product.value?.name || 'Produit · DomoKlub'),
   ogDescription: computed(() => product.value?.summary || 'Fiche produit documentée par DomoKlub.'),
   ogImage: productPhotoUrl,
-  ogImageWidth: productPhotoUrl ? 800 : undefined,
-  ogImageHeight: productPhotoUrl ? 800 : undefined,
+  ogImageWidth: productPhotoUrl ? (productImages[slug].size || 800) : undefined,
+  ogImageHeight: productPhotoUrl ? (productImages[slug].size || 800) : undefined,
   ogImageAlt: productPhotoUrl ? productImages[slug].alt : undefined,
   twitterCard: 'summary_large_image',
   robots: computed(() => product.value?.editorialStatus === 'review' ? 'noindex,follow' : approvedRobots)

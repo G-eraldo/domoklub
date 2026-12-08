@@ -9,15 +9,16 @@ const usbAntenna = visual('usb-antenna', 'Visuel générique d’une clé USB Zi
 const usbCompact = visual('usb-compact', 'Visuel générique d’un adaptateur USB Zigbee et Thread compact')
 const module = visual('module', 'Visuel générique d’un micromodule Zigbee à encastrer avec son bornier')
 // Photos personnelles de l’éditeur (décembre 2026), recadrées sans retouche du produit.
-const ownPhoto = (slug, alt) => ({ src: `/products/${slug}.webp`, alt, credit: 'Photo : Gérald François, DomoKlub' })
+// size : côté réel du fichier carré, repris par l’aperçu de partage (800 par défaut).
+const ownPhoto = (slug, alt, size) => ({ src: `/products/${slug}.webp`, alt, credit: 'Photo : Gérald François, DomoKlub', ...(size ? { size } : {}) })
 
 export const productImages = {
-  'home-assistant-green': ownPhoto('home-assistant-green', 'Boîtier Home Assistant Green posé sur une table, ports à l’arrière'),
+  'home-assistant-green': ownPhoto('home-assistant-green', 'Boîtier Home Assistant Green transparent, sa carte électronique verte visible à travers le capot'),
   'home-assistant-connect-zbt-2': usbCompact,
   'sonoff-dongle-pp10': usbAntenna,
   'sonoff-zbdongle-p': ownPhoto('sonoff-zbdongle-p', 'Clé SONOFF ZBDongle-P avec son antenne et sa notice'),
   'sonoff-zbminil2-e': visual('wall-switch', 'Visuel générique d’un interrupteur mural connecté'),
-  'sonoff-orb-socket': ownPhoto('sonoff-orb-socket', 'Prise murale SONOFF Orb Socket de type E'),
+  'sonoff-orb-socket': ownPhoto('sonoff-orb-socket', 'Prise murale SONOFF Orb Socket de type E', 335),
   'nodon-sin-4-1-20': {
     src: '/products/nodon-sin-4-1-20.webp', alt: 'Micromodule Zigbee NodOn SIN-4-1-20', credit: 'Photo du produit : NodOn (kit marketing officiel)',
     sourceUrl: 'https://support.nodon.fr/support/solutions/articles/150000207634-sin-4-1-20-zigbee-multifonction-module'
