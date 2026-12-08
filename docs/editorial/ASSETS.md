@@ -23,6 +23,13 @@ Pour remplacer un visuel générique par une photo, ajouter le fichier dans
 Ordre de préférence : photo personnelle de l’éditeur, kit officiel aux conditions
 claires, autorisation écrite. Amazon : uniquement via l’API Creators.
 
+## Photos personnelles de l’éditeur (8 décembre 2026)
+
+Photos prises par Gérald François, recadrées en carré sans retouche du produit (bandes de capture retirées,
+fond d’origine conservé), WebP 800 × 800 (Orb Socket : 335 × 335, résolution de la source) :
+`home-assistant-green`, `sonoff-zbdongle-p`, `sonoff-orb-socket`, `sonoff-zbmini-r2`,
+`philips-hue-motion-sensor`, `philips-hue-dimmer-switch`. Crédit affiché : « Photo : Gérald François, DomoKlub ».
+
 ## Historique
 
 Les photos ci-dessous (retirées le 27 novembre 2026) avaient été prises sur les fiches Domadoo envoyées
