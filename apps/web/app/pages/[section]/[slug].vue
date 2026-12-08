@@ -1,6 +1,6 @@
 <script setup>
 import { sections, canonicalPath, publicRobots, safeJsonLd, breadcrumbJsonLd, defaultOgImage, useAbsoluteUrl } from '~/data/site.js'
-import { productImages } from '~/data/productImages.js'
+import { productImages, showProductPhotos } from '~/data/productImages.js'
 
 definePageMeta({ layout: 'default' })
 
@@ -24,7 +24,7 @@ const relatedProducts = computed(() => (article.value?.relatedProducts || []).ma
 const offerProduct = computed(() => catalog.value?.items?.find(item => item.slug === article.value?.decisionTable?.offerProduct))
 const { data: tableOffers } = await useAsyncData(`table-offers-${slug}`, () => article.value?.decisionTable?.offerProduct ? $fetch('/api/public/offers', { query: { slug: article.value.decisionTable.offerProduct } }).catch(() => ({ items: [] })) : Promise.resolve({ items: [] }))
 const articleLabel = relatedSlug => guideList.value?.items?.find(item => item.slug === relatedSlug)?.title || relatedSlug.replaceAll('-', ' ')
-const leadImage = computed(() => relatedProducts.value.map(product => productImages[product.slug]).find(image => image && !image.generic))
+const leadImage = computed(() => showProductPhotos && relatedProducts.value.map(product => productImages[product.slug]).find(image => image && !image.generic))
 // Google accepte plusieurs formats d'image pour un article : photo produit carrée + visuel 1200 × 630.
 const absoluteUrl = useAbsoluteUrl()
 const schemaImages = computed(() => [leadImage.value?.src, defaultOgImage.path].filter(Boolean).map(absoluteUrl))

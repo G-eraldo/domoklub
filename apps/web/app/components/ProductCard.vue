@@ -1,8 +1,8 @@
 <script setup>
-import { productImages, fillsFrame } from '~/data/productImages.js'
+import { productImages, fillsFrame, showProductPhotos } from '~/data/productImages.js'
 
 const props = defineProps({ product: { type: Object, required: true } })
-const image = computed(() => productImages[props.product.slug])
+const image = computed(() => showProductPhotos ? productImages[props.product.slug] : null)
 </script>
 
 <template>
