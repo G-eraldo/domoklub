@@ -4,7 +4,7 @@ import { createServer } from 'node:net'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
 import { launchArticles, launchProducts } from '../apps/web/server/content/launch.js'
-import { productImages } from '../apps/web/app/data/productImages.js'
+import { productImages, showProductPhotos } from '../apps/web/app/data/productImages.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const serverFile = resolve(root, 'apps/web/.output/server/index.mjs')
@@ -72,7 +72,12 @@ try {
       assert.ok(graphTypes.includes('BreadcrumbList'), `${path}: fil d’Ariane JSON-LD`)
       assert.ok(html.includes('Par <a href="/a-propos"'), `${path}: auteur visible`)
     } else {
-      assert.ok(html.includes('/products/'), `${path}: photo produit`)
+      if (showProductPhotos) assert.ok(html.includes('/products/'), `${path}: photo produit`)
+      else {
+        // Photos masquées : aucune image produit dans la page, visuel de partage générique.
+        assert.ok(!/<img[^>]+\/products\//.test(html), `${path}: aucune photo produit affichée`)
+        assert.ok(html.includes('og:image" content="https://domoklub.fr/og-default.jpg'), `${path}: visuel de partage générique`)
+      }
       assert.ok(scripts.some(schema => schema['@graph']?.some(entity => entity['@type'] === 'BreadcrumbList')), `${path}: fil d’Ariane JSON-LD`)
       assert.ok(html.includes('Lien affilié'), `${path}: signalement affilié`)
       assert.ok(/rel="[^"]*sponsored[^"]*"/i.test(html), `${path}: rel sponsored`)
@@ -80,7 +85,7 @@ try {
       const photo = productImages[product.slug]
       assert.ok(photo?.src, `${path}: image mappée`)
       const imageResponse = await fetch(`${base}${photo.src}`)
-      assert.equal(imageResponse.status, 200, `${path}: photo servie`)
+      assert.equal(imageResponse.status, 200, `${path}: photo servie (conservée pour restauration)`)
       assert.ok(imageResponse.headers.get('content-type')?.startsWith('image/'), `${path}: vrai fichier image`)
       if (product.personalReview) {
         if (product.personalReview.rating) {
@@ -117,6 +122,7 @@ try {
   await page('/guides/page-inexistante', 404)
   const notFound = await (await fetch(base + '/page-inexistante', { headers: { accept: 'text/html' } })).text()
   assert.ok(notFound.includes('Cette page n’existe pas') && notFound.includes('href="/guides"'), '404 HTML avec navigation')
+  if (!showProductPhotos) assert.ok(!/<img[^>]+\/products\//.test(await page('/')), 'accueil : aucun visuel produit affiché')
   assert.ok(meta(await page('/'), 'robots') === 'index,follow' && (await page('/')).includes('og:image" content="https://domoklub.fr/og-default.jpg'), 'accueil : image de partage')
   assert.ok(sitemap.includes('/themes/zigbee</loc>'), 'thème avec contenus dans le sitemap')
   console.log(`SEO SSR valide : ${contentPaths.length} pages de contenu, sitemap, robots et 404.`)

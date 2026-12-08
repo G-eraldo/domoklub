@@ -32,6 +32,12 @@ fond d’origine conservé), WebP 800 × 800 (Orb Socket : 335 × 335, résoluti
 
 ## Source de vérité des images produit
 
+> **8 décembre 2026 : photos produit masquées** à la demande de l’éditeur. `showProductPhotos = false` dans
+> `apps/web/app/data/productImages.js` retire les photos (réelles, synthétiques, génériques) des cartes produit, des fiches,
+> de l’`og:image` et du JSON-LD des fiches et des guides ; le visuel de partage générique `/og-default.jpg` s’applique.
+> Fichiers et associations conservés : remettre `true` restaure l’affichage précédent. Les illustrations des guides ne
+> dépendent pas de ce réglage.
+
 Les images principales des fiches ne viennent **pas** de la médiathèque Strapi : elles sont déclarées dans
 `apps/web/app/data/productImages.js` (chemin, texte alternatif, crédit, largeur et hauteur réelles) et servies depuis
 `apps/web/public/products/`. Une image remplacée n’est jamais supprimée : elle reste dans le dépôt pour les contenus

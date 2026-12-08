@@ -13,6 +13,10 @@ const scene = (file, alt) => ({ src: `/products/scenes/${file}.webp`, alt, credi
 const usbAntenna = visual('usb-antenna', 'Visuel générique d’une clé USB Zigbee avec antenne externe')
 const usbCompact = visual('usb-compact', 'Visuel générique d’un adaptateur USB Zigbee et Thread compact')
 
+// Affichage des photos produit (cartes, fiches, métadonnées). Désactivé à la demande de l'éditeur le 8 décembre 2026 :
+// les fichiers et les associations ci-dessous restent en place ; passer à true pour tout restaurer.
+export const showProductPhotos = false
+
 export const productImages = {
   'home-assistant-green': scene('home-assistant-green', 'Boîtier Home Assistant Green transparent posé sur un meuble en bois, sa carte électronique verte visible'),
   'home-assistant-connect-zbt-2': usbCompact,
