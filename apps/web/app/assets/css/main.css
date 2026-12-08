@@ -323,11 +323,14 @@ svg { display: block; }
 .featured-products-section { background: #152131; }
 .product-card { overflow: hidden; transition: transform .2s ease, border-color .2s ease; }
 .product-card:hover { transform: translateY(-3px); border-color: rgba(251,146,60,.45); }
-.product-card-photo { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1.36; margin-bottom: .15rem; overflow: hidden; border-radius: 12px; background: #fff; }
-.product-card-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+/* Cadre produit commun : 4:3, fond #F0F1F3. Les visuels 4:3 remplissent le cadre ; les anciens visuels (carrés,
+   fond blanc) restent entiers (contain) et leur blanc prend la couleur du cadre (multiply) : ni bande ni recadrage. */
+.product-card-photo { position: relative; isolation: isolate; display: block; width: 100%; aspect-ratio: 4 / 3; margin-bottom: .15rem; overflow: hidden; border-radius: 12px; background: #f0f1f3; }
+.product-card-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.product-card-photo.is-fit img { object-fit: contain; mix-blend-mode: multiply; }
 .product-card-photo + strong { margin-top: 1rem; }
 .product-detail-photo { margin: 0 0 2rem; }
-.product-detail-photo img { display: block; width: min(100%, 620px); height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 20px; background: #fff; }
+.product-detail-photo .product-card-photo { width: min(100%, 620px); margin: 0; border-radius: 20px; }
 .product-detail-photo figcaption { margin-top: .55rem; color: #9caab9; font-size: .75rem; }
 .personal-review { margin: 1.6rem 0 2rem; padding: 1.45rem 1.55rem; border: 1px solid rgba(251,146,60,.35); border-radius: 18px; background: linear-gradient(145deg,rgba(251,146,60,.11),rgba(255,255,255,.025)); }
 .personal-review h2 { margin: .5rem 0 1rem; }
