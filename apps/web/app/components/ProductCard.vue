@@ -1,13 +1,14 @@
 <script setup>
-import { productImages } from '~/data/productImages.js'
+import { productImages, fillsFrame } from '~/data/productImages.js'
 
-defineProps({ product: { type: Object, required: true } })
+const props = defineProps({ product: { type: Object, required: true } })
+const image = computed(() => productImages[props.product.slug])
 </script>
 
 <template>
   <NuxtLink :to="`/produits/${product.slug}`" class="product-card">
-    <div v-if="productImages[product.slug]" class="product-card-photo">
-      <img :src="productImages[product.slug].src" :alt="productImages[product.slug].alt" loading="lazy" width="800" height="800">
+    <div v-if="image" class="product-card-photo" :class="{ 'is-fit': !fillsFrame(image) }">
+      <img :src="image.src" :alt="image.alt" loading="lazy" decoding="async" :width="image.width" :height="image.height">
     </div>
     <span v-else class="product-icon" aria-hidden="true">◇</span>
     <strong>{{ product.name }}</strong>

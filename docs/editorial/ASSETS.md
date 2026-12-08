@@ -30,6 +30,62 @@ fond d’origine conservé), WebP 800 × 800 (Orb Socket : 335 × 335, résoluti
 `home-assistant-green`, `sonoff-zbdongle-p`, `sonoff-orb-socket`, `sonoff-zbmini-r2`,
 `philips-hue-motion-sensor`, `philips-hue-dimmer-switch`. Crédit affiché : « Photo : Gérald François, DomoKlub ».
 
+## Source de vérité des images produit
+
+Les images principales des fiches ne viennent **pas** de la médiathèque Strapi : elles sont déclarées dans
+`apps/web/app/data/productImages.js` (chemin, texte alternatif, crédit, largeur et hauteur réelles) et servies depuis
+`apps/web/public/products/`. Une image remplacée n’est jamais supprimée : elle reste dans le dépôt pour les contenus
+éditoriaux (déballage, tests).
+
+Affichage (cartes, fiche, produits associés, accueil, guides) : composant `ProductCard.vue` et cadre `.product-card-photo`
+de `main.css`, réutilisé par la fiche produit. Cadre 4:3 sur fond `#F0F1F3`. Une image 4:3 remplit le cadre
+(`object-fit: cover`) ; une image d’un autre format (anciens visuels carrés) reste entière (`contain`) et son fond blanc
+prend la couleur du cadre (`mix-blend-mode: multiply`), sans recadrage. Image principale de la fiche sans lazy loading
+(`fetchpriority="high"`) ; cartes en `loading="lazy"` et `decoding="async"` ; `width`/`height` réels contre le CLS.
+
+## Procédure pour une nouvelle image produit
+
+1. Identifier la référence exacte (modèle, génération, variante) sur la fiche et chez le fabricant.
+2. Choisir une photo originale ou un visuel officiel autorisé ; noter la provenance.
+3. Style : studio (micromodules, relais, coordinateurs, antennes, adaptateurs, passerelles) ou mise en situation
+   (sonnettes, caméras, ampoules, interrupteurs, prises, capteurs).
+4. Retirer les éléments inutiles (emballage, notice, sachet) sans toucher au produit.
+5. Harmoniser cadrage et lumière ; produit centré, net, ni coupé ni déformé.
+6. Exporter en WebP 1200 × 900 (4:3), qualité 80–90, 40–150 Ko (200 Ko maximum), sans métadonnées,
+   nom `marque-reference.webp` dans `apps/web/public/products/scenes/`.
+7. Vérifier la fidélité contre la référence : marque, logo, couleurs, boutons, nombre de bornes, inscriptions.
+   Aucun logo DomoKlub ni inscription inventée sur le matériel. Doute = image écartée.
+8. Déclarer l’image dans `productImages.js` (`scene(fichier, alt)`), avec un texte alternatif descriptif et naturel.
+   Une image générée ou retouchée par IA porte le crédit « Mise en situation retouchée par IA… », jamais
+   un crédit de photo personnelle.
+9. Lancer `check:offers`, `build`, `check:seo`, `check:tracking`.
+10. Vérifier le rendu à 375, 390, 768, 1024 et 1440 px (cadre 4:3, image chargée, pas de défilement horizontal).
+
+## Refonte des visuels (8 décembre 2026, `domoklub-15-photos-v2.zip`)
+
+Images synthétiques (mises en situation générées ou retouchées par IA) fournies par l’éditeur, contrôlées une à une
+contre ses photos du produit et les visuels fabricants. Fichiers repris à l’identique, sauf le Dimmer Switch.
+
+| Fichier du ZIP | Fiche | Décision |
+| --- | --- | --- |
+| `01-sonoff-zbminir2` | `sonoff-zbmini-r2` | Retenu : 6 bornes N, N, L Out, L In, S1, S2 conformes |
+| `02-sonoff-zbdongle-p` | `sonoff-zbdongle-p` | Retenu : boîtier rainuré, étiquette « Zigbee 3.0 USB Dongle Plus », SMA doré |
+| `03-aqara-g410` | `aqara-g410-select` | Retenu : façade, caméra, bouton et logo Aqara conformes aux photos de l’éditeur |
+| `04-sonoff-snzb-04p` | `sonoff-snzb-04p` | Retenu : capteur et aimant ; pas d’inscription visible, comme sur la photo de l’éditeur |
+| `07-sonoff-orb-socket` | `sonoff-orb-socket` | Retenu : prise type E et touche marche/arrêt |
+| `08-box-domotique` | `home-assistant-green` | Retenu : boîtier transparent de la photo IMG_3260 intégré à un décor ; contour un peu dentelé |
+| `10-philips-hue-dimmer-switch` | `philips-hue-dimmer-switch` | Retenu après recadrage 4:3 (100, 0)–(1200, 825) réexporté en 1200 × 900 : bande étirée à gauche et raccord en bas retirés |
+| `11-philips-hue-motion-sensor` | `philips-hue-motion-sensor` | Retenu : forme, lentille et capteur de luminosité conformes |
+| `05-sonoff-mini-zbrbs` | — | Écarté : logo SONOFF déformé, flèches Up/Down inventées (deux flèches vers le bas au lieu de ▲ ▼) |
+| `06-sonoff-zbminil2` | — | Écarté : ZBMINIL2, la fiche est le ZBMINIL2-E |
+| `09-philips-hue-white` | — | Écarté : Hue White 1100, la fiche est la White and Color Ambiance |
+| `12-antenne-blanche` | — | Écarté : ne correspond pas au Connect ZBT-2 (antenne fine sur socle rond, visuel officiel) ni à un autre produit du catalogue ; dérivé d’un rendu inventé |
+| `13-module-compteur-linky` | — | Écarté : provenance non documentée, image floue |
+| `14-philips-hue-white-and-color-1100` | — | Écarté : génération 1100 lm (modèle de remplacement), la fiche décrit la White and Color Ambiance de l’éditeur ; dérivé d’un rendu |
+| `15-antenne-usb-noire` | — | Écarté : logo DomoKlub sur la clé, halo de détourage |
+
+Les photos personnelles remplacées (`apps/web/public/products/<fiche>.webp`) restent dans le dépôt.
+
 ## Lot final approuvé par l’éditeur (8 décembre 2026)
 
 Source unique : `domoklub-photos.zip` (11 WebP 1000 × 1000, sans EXIF, ICC ni XMP), fichiers repris **à l’identique** (octets inchangés),
