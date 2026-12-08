@@ -30,6 +30,25 @@ fond d’origine conservé), WebP 800 × 800 (Orb Socket : 335 × 335, résoluti
 `home-assistant-green`, `sonoff-zbdongle-p`, `sonoff-orb-socket`, `sonoff-zbmini-r2`,
 `philips-hue-motion-sensor`, `philips-hue-dimmer-switch`. Crédit affiché : « Photo : Gérald François, DomoKlub ».
 
+## Lot final approuvé par l’éditeur (8 décembre 2026)
+
+Source unique : `domoklub-photos.zip` (11 WebP 1000 × 1000, sans EXIF, ICC ni XMP), fichiers repris **à l’identique** (octets inchangés),
+crédit « Photo : Gérald François, DomoKlub ». Il remplace les photos du lot précédent.
+
+| Fichier du ZIP | Fiche | Statut |
+| --- | --- | --- |
+| `box-domotique.webp` | `home-assistant-green` | Boîtier Green transparent (contrôle visuel) |
+| `sonoff-zbdongle-p.webp` | `sonoff-zbdongle-p` | Clé, antenne, notice ZBDongle-P et boîte |
+| `sonoff-orb-socket.webp` | `sonoff-orb-socket` | Prise et boîte « Orb Socket Type E » |
+| `sonoff-zbminir2.webp` | `sonoff-zbmini-r2` | Module et boîte ZBMINIR2 |
+| `philips-hue-motion-sensor.webp` | `philips-hue-motion-sensor` | Détecteur dans sa boîte |
+| `philips-hue-dimmer-switch.webp` | `philips-hue-dimmer-switch` | Télécommande sur son support |
+| `aqara-sonnette-video.webp` | `aqara-g410-select` | Confirmé par l’éditeur |
+| `capteur-ouverture.webp` | `sonoff-snzb-04p` | Confirmé par l’éditeur ; aucune inscription de modèle lisible |
+| `sonoff-module-rouge.webp` | `sonoff-mini-zbrbs` | Confirmé par l’éditeur ; la photo montre aussi une boîte et une notice ZBMINIR2 |
+| `sonoff-zbminil2.webp` | — | Non utilisé : boîte ZBMINIL2 sans suffixe E, la fiche est le ZBMINIL2-E |
+| `philips-hue-white-ampoules.webp` | — | Non utilisé : ampoules Hue White 1100, la fiche est la White and Color |
+
 ## Historique
 
 Les photos ci-dessous (retirées le 27 novembre 2026) avaient été prises sur les fiches Domadoo envoyées
