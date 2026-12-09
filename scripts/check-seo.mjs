@@ -81,6 +81,17 @@ async function renderedFigureIssues(html) {
 function imageSize(file) {
   const buffer = readFileSync(file)
   if (buffer.slice(1, 4).toString() === 'PNG') return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) }
+  if (buffer[0] === 0xff && buffer[1] === 0xd8) {
+    // JPEG : parcours des segments jusqu'au marqueur SOF (0xC0–0xCF, hors C4 et C8).
+    let offset = 2
+    while (offset + 9 < buffer.length) {
+      if (buffer[offset] !== 0xff) { offset += 1; continue }
+      const marker = buffer[offset + 1]
+      if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8) return { height: buffer.readUInt16BE(offset + 5), width: buffer.readUInt16BE(offset + 7) }
+      offset += 2 + buffer.readUInt16BE(offset + 2)
+    }
+    return null
+  }
   if (buffer.slice(0, 4).toString() !== 'RIFF') return null
   let offset = 12
   while (offset + 8 <= buffer.length) {
@@ -260,9 +271,13 @@ try {
         assert.equal(meta(html, 'og:image:height'), '630', `${path}: og:image:height`)
         assert.match(meta(html, 'og:image:alt') || '', /Courbe de la puissance apparente relevée sur 24 heures/, `${path}: og:image:alt`)
         assert.ok(html.includes('"image":["https://domoklub.fr/guides/zlinky-ou-shelly-pro-3em/og-papp-24h-1200x630.jpg"]'), `${path}: image du schéma Article`)
-        assert.ok(/"jobTitle":"Fondateur de DomoKlub"/.test(html), `${path}: jobTitle de la Person`)
-        assert.ok(/"description":"Gérald François documente la domotique/.test(html), `${path}: description de la Person`)
+        assert.ok(/"jobTitle":"Éditeur de DomoKlub"/.test(html), `${path}: jobTitle de la Person`)
+        assert.ok(/"description":"Gérald François documente la domotique[^"]*volets roulants, éclairage, capteurs et prises connectées/.test(html), `${path}: description de la Person`)
         // L'URL publique n'existe qu'après déploiement : on interroge le serveur de contrôle sur le même chemin.
+        // Dimensions déclarées de l'image de partage = dimensions réelles du fichier.
+        const ogFile = resolve(root, `apps/web/public${new URL(ogImage).pathname}`)
+        assert.ok(existsSync(ogFile), `${path}: fichier de partage présent`)
+        assert.deepEqual({ width: 1200, height: 630 }, imageSize(ogFile), `${path}: dimensions de l'image de partage`)
         const ogResponse = await fetch(base + new URL(ogImage).pathname)
         assert.equal(ogResponse.status, 200, `${path}: image de partage servie`)
         assert.match(ogResponse.headers.get('content-type') || '', /^image\//, `${path}: type de l'image de partage`)

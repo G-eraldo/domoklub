@@ -1,6 +1,5 @@
 <script setup>
 import { sections, canonicalPath, publicRobots, safeJsonLd, breadcrumbJsonLd, defaultOgImage, useAbsoluteUrl } from '~/data/site.js'
-import { productImages, showProductPhotos } from '~/data/productImages.js'
 
 definePageMeta({ layout: 'default' })
 
@@ -26,7 +25,6 @@ const { data: tableOffers } = await useAsyncData(`table-offers-${slug}`, () => a
 // FAQ placée dans une section du guide (bloc « faq ») : pas de second bloc en fin d'article.
 const faqInSections = computed(() => Boolean(article.value?.sections?.some(part => part.blocks?.some(block => block.type === 'faq'))))
 const articleLabel = relatedSlug => guideList.value?.items?.find(item => item.slug === relatedSlug)?.title || relatedSlug.replaceAll('-', ' ')
-const leadImage = computed(() => showProductPhotos && relatedProducts.value.map(product => productImages[product.slug]).find(image => image && !image.generic))
 // Image de partage : celle du guide si elle est déclarée, sinon le visuel par défaut du site.
 const absoluteUrl = useAbsoluteUrl()
 const socialImage = computed(() => article.value?.ogImage || {
@@ -65,8 +63,8 @@ const articleSchema = computed(() => article.value?.editorialStatus === 'approve
   dateModified: article.value.updatedAt || article.value.publishedAt,
   author: {
     '@type': 'Person', '@id': authorId, name: 'Gérald François', url: authorUrl,
-    jobTitle: 'Fondateur de DomoKlub',
-    description: "Gérald François documente la domotique qu'il installe chez lui : compteur Linky en mode historique, chauffage, éclairage et suivi de consommation dans Home Assistant. Il publie ses relevés réels et signale ce qu'il n'a pas testé."
+    jobTitle: 'Éditeur de DomoKlub',
+    description: "Gérald François documente la domotique qu'il installe chez lui : compteur Linky en mode historique, volets roulants, éclairage, capteurs et prises connectées, avec le suivi de consommation dans Home Assistant. Il publie ses relevés réels et signale ce qu'il n'a pas testé."
   },
   publisher: { '@id': publisherId }
   }, ...(article.value.faq?.length ? [{ '@type': 'FAQPage', mainEntity: article.value.faq.map(entry => ({ '@type': 'Question', name: entry.q, acceptedAnswer: { '@type': 'Answer', text: entry.a } })) }] : []), breadcrumbJsonLd([{ name: 'Accueil', path: '/' }, { name: section.title, path: `/${route.params.section}` }, { name: article.value.title, path: route.path }], absoluteUrl)]
