@@ -299,7 +299,7 @@ try {
           refuse('3e lien Shelly', inProse(link(shelly)), 'nombre de liens affiliés')
           refuse('3e lien Domadoo', inProse(link(zlinkyDomadoo)), 'nombre de liens affiliés')
           refuse('lien Shelly retiré', html.replace(firstShelly, '<a href="/affiliation">'), 'nombre de liens affiliés')
-          refuse('lien Shelly dans le tableau de décision', html.replace(/(<table[^>]*>)/, `$1<caption>${link(shelly)}</caption>`), 'lien affilié dans un tableau')
+          refuse('lien Shelly dans le tableau du §1', html.replace(/(<table[^>]*>)/, `$1<caption>${link(shelly)}</caption>`), 'lien affilié dans un tableau')
           refuse('rel sans sponsored', html.replace(firstShelly, m => m.replace('rel="sponsored noopener noreferrer"', 'rel="noopener noreferrer"')), 'lien affilié sans rel sponsored')
           refuse('bouton', html.replace(firstShelly, m => m.replace('<a ', '<a class="button" ')), 'lien affilié non textuel')
           refuse('logo dans le lien', html.replace(firstShelly, m => m + '<img src="/logo.svg" alt="">'), 'lien affilié non textuel')
