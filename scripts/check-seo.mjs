@@ -194,10 +194,11 @@ try {
     assert.ok(at > -1 && at < html.indexOf('class="prose"'), `${path}: mention IA en tête de page`)
   }
   const methodology = await page('/methodologie')
-  assert.ok(methodology.includes('Usage de l’intelligence artificielle') && methodology.includes('Ces contenus l’indiquent en tête de page'), '/methodologie : usage de l’IA expliqué')
+  assert.ok(methodology.includes('Usage de l’intelligence artificielle') && methodology.includes('portent en tête la mention « Contenu rédigé avec une IA »'), '/methodologie : usage de l’IA expliqué')
   // Politique d'affiliation : tous les programmes actifs nommés.
   const affiliation = await page('/affiliation')
-  for (const merchant of ['Domadoo', 'Amazon', 'Shelly (via le réseau Awin)', 'Zendure', 'ALLPOWERS']) assert.ok(affiliation.includes(merchant), `/affiliation : programme ${merchant} mentionné`)
+  assert.ok(affiliation.includes('Tout lien affilié publié sur DomoKlub est signalé comme tel.'), '/affiliation : règle de signalement')
+  for (const merchant of ['Domadoo', 'Amazon', 'Shelly (via Awin)', 'Zendure', 'ALLPOWERS']) assert.ok(affiliation.includes(merchant), `/affiliation : programme ${merchant} mentionné`)
   console.log(`SEO SSR valide : ${contentPaths.length} pages de contenu, sitemap, robots et 404.`)
 } finally {
   server.kill('SIGTERM')
