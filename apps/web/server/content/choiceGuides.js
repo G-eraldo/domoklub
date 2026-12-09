@@ -736,6 +736,17 @@ export const choiceGuides = [
                 " C'est un appareil de mesure, pas un compteur de facturation."
               ]
             ]
+          },
+          {
+            "type": "p",
+            "parts": [
+              "La boutique Shelly France vend ce modèle sous le nom « Shelly PRO 3EM 120A v2 » (même référence SPEM-003CEBEU). Le document Zendure cité plus haut parle du « Pro 3EM » sans mentionner cette version : vérifiez la compatibilité sur la fiche Zendure avant d'acheter. ",
+              {
+                "text": "Voir la fiche sur la boutique Shelly",
+                "href": "https://www.awin1.com/cread.php?awinmid=121790&awinaffid=3176953&ued=https%3A%2F%2Fwww.shelly.com%2Ffr%2Fproducts%2Fshelly-pro-3em-v2"
+              },
+              " (lien affilié)."
+            ]
           }
         ]
       },
@@ -1048,96 +1059,6 @@ export const choiceGuides = [
             "type": "faq"
           }
         ]
-      },
-      {
-        "id": "sources",
-        "title": "Sources",
-        "blocks": [
-          {
-            "type": "p",
-            "parts": "Toutes consultées le 9 décembre 2026. Aucune page marchande n'a servi de source à un chiffre."
-          },
-          {
-            "type": "ul",
-            "items": [
-              [
-                "Enedis — « Sorties de télé-information client des appareils de comptage Linky utilisés en généralisation par Enedis », Enedis-MOP-CPT_002E, version 1 du 15/09/2025 (reprend Enedis-NOI-CPT_54E v3) : modes TIC, trames, calcul des valeurs efficaces toutes les secondes, ",
-                {
-                  "text": "PTEC",
-                  "code": true
-                },
-                ", ",
-                {
-                  "text": "SINSTS",
-                  "code": true
-                },
-                ", ",
-                {
-                  "text": "CCASN",
-                  "code": true
-                },
-                "."
-              ],
-              "Shelly — base de connaissances « Shelly Pro 3EM » (SPEM-003CEBEU) : 120 A par phase, classe B, 1 %, 45 jours à la minute, seuil de 30 VA, plancher de 500 W par canal pour la calibration entre canaux, 19 mm, 100-260 V, absence de relais.",
-              "Shelly — documentation API Gen 2, « Shelly Pro 3 EM (400) » : profil monophasé à trois canaux, seuils de remontée.",
-              "Shelly — « User and safety guide, Shelly Pro 3EM », version 2.0 : installation par un électricien qualifié, neutre, mise hors tension.",
-              [
-                "LiXee — README du projet Zlinky_TIC (GitHub) : alimentation par la TIC, modes historique et standard, production en standard uniquement, routeur à partir du firmware V7, cinq appareils au plus, version « Limited » ; table des droits RO/RP/RW, avec ",
-                {
-                  "text": "SINSTS",
-                  "code": true
-                },
-                " en RP et ",
-                {
-                  "text": "PTEC",
-                  "code": true
-                },
-                " en RO."
-              ],
-              [
-                "Zigbee2MQTT — page du convertisseur ",
-                {
-                  "text": "ZLinky_TIC",
-                  "code": true
-                },
-                " : ",
-                {
-                  "text": "PTEC",
-                  "code": true
-                },
-                ", ",
-                {
-                  "text": "SINSTS",
-                  "code": true
-                },
-                " en VA, ",
-                {
-                  "text": "CCASN",
-                  "code": true
-                },
-                " en W, ",
-                {
-                  "text": "EASF01",
-                  "code": true
-                },
-                " en kWh, interrogation par défaut à 600 s des valeurs en lecture seule, option production réservée au mode standard."
-              ],
-              "Home Assistant — intégration Shelly : remontée des changements en local, sans cloud.",
-              "Enedis — « Modalités d'accès aux données collectées par le GRD relatives aux sites de consommation BT ≤ 36 kVA équipés d'un compteur communicant », Enedis-NMO-CF_016E, version 2 du 15/09/2025 : courbe de charge au pas de 30 minutes, remontée quotidienne, consentement.",
-              "Zendure — « Communication locale Zendure Hyper 2000 et Shelly » : application 5.3.0, firmware Master 2.1.14, Pro 3EM uniquement, un seul Hyper 2000 en local, Zenlink.",
-              "DomoKlub — fiche LiXee ZLinky TIC V2 : retour d'usage de Gérald, vérifié le 9 décembre 2026."
-            ]
-          },
-          {
-            "type": "p",
-            "parts": [
-              {
-                "text": "Comparatif documenté : le Shelly Pro 3EM n'a pas été testé par la rédaction. Les chiffres cités viennent des documents listés ci-dessus, pas d'une mesure.",
-                "em": true
-              }
-            ]
-          }
-        ]
       }
     ],
     "faq": [
@@ -1173,6 +1094,55 @@ export const choiceGuides = [
     "publishedAt": "2026-12-09T12:00:00+01:00",
     "updatedAt": "2026-12-09T12:00:00+01:00",
     "documentaryComparison": true,
-    "disclosureInHero": true
+    "disclosureInHero": true,
+    "sources": [
+      {
+        "label": "Enedis — sorties de télé-information client des compteurs Linky (Enedis-MOP-CPT_002E v1, 15/09/2025)",
+        "url": "https://www.enedis.fr/media/2035/download"
+      },
+      {
+        "label": "Shelly — base de connaissances « Shelly Pro 3EM » (SPEM-003CEBEU)",
+        "url": "https://kb.shelly.cloud/knowledge-base/shelly-pro-3em"
+      },
+      {
+        "label": "Shelly — documentation API Gen 2, « Shelly Pro 3 EM (400) »",
+        "url": "https://shelly-api-docs.shelly.cloud/gen2/Devices/Gen2/ShellyPro3EM/"
+      },
+      {
+        "label": "Shelly — « User and safety guide, Shelly Pro 3EM », version 2.0 (PDF)",
+        "url": "https://kb.shelly.cloud/__attachments/a_86bf4e57c4a4c4ae040460c1ee19b9399a3baa2b5ca4e4929f709c374074814f/Shelly%20Pro%203EM%20multilingual%20printed%20user%20and%20safety%20guide.pdf"
+      },
+      {
+        "label": "LiXee — README du projet Zlinky_TIC (GitHub)",
+        "url": "https://github.com/fairecasoimeme/Zlinky_TIC"
+      },
+      {
+        "label": "Zigbee2MQTT — page du convertisseur ZLinky_TIC",
+        "url": "https://www.zigbee2mqtt.io/devices/ZLinky_TIC.html"
+      },
+      {
+        "label": "Home Assistant — intégration Shelly",
+        "url": "https://www.home-assistant.io/integrations/shelly/"
+      },
+      {
+        "label": "Enedis — accès aux données des sites BT ≤ 36 kVA à compteur communicant (Enedis-NMO-CF_016E v2, 15/09/2025)",
+        "url": "https://www.enedis.fr/media/2127/download"
+      },
+      {
+        "label": "Zendure — « Communication locale Zendure Hyper 2000 et Shelly »",
+        "url": "https://zendure.fr/blogs/news/communication-locale-zendure-hyper-2000-et-shelly"
+      },
+      {
+        "label": "DomoKlub — fiche LiXee ZLinky TIC V2, retour d’usage de Gérald (vérifiée le 09/12/2026)",
+        "url": "https://domoklub.fr/produits/lixee-zlinky-tic"
+      }
+    ],
+    "sourcesNote": "Toutes consultées le 9 décembre 2026. Aucune page marchande n'a servi de source à un chiffre.",
+    "closingNote": [
+      {
+        "text": "Comparatif documenté : le Shelly Pro 3EM n'a pas été testé par la rédaction. Les chiffres cités viennent des documents listés ci-dessus, pas d'une mesure.",
+        "em": true
+      }
+    ]
   }
 ]

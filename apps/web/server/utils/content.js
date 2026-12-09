@@ -26,6 +26,8 @@ function cleanText(value, max = 500) {
 
 // Texte enrichi d'un guide : chaîne, ou segments { text, to?, strong?, em?, code? }. Liens internes au site uniquement.
 const internalPath = /^\/[a-z0-9-]+(\/[a-z0-9-]+)*$/
+// Seul lien externe admis dans le texte : un lien affilié Awin (rendu en rel="sponsored" par RichText).
+const affiliateLink = /^https:\/\/www\.awin1\.com\/cread\.php\?[A-Za-z0-9=&%._-]+$/
 function richText(value, max = 2000) {
   let budget = max
   return (typeof value === 'string' ? [value] : Array.isArray(value) ? value : []).slice(0, 40).map(part => {
@@ -33,7 +35,7 @@ function richText(value, max = 2000) {
     budget -= text.length
     if (!text) return null
     if (typeof part === 'string') return { text }
-    return { text, ...(typeof part.to === 'string' && internalPath.test(part.to) ? { to: part.to } : {}), ...(part.strong ? { strong: true } : {}), ...(part.em ? { em: true } : {}), ...(part.code ? { code: true } : {}) }
+    return { text, ...(typeof part.to === 'string' && internalPath.test(part.to) ? { to: part.to } : typeof part.href === 'string' && affiliateLink.test(part.href) ? { href: part.href } : {}), ...(part.strong ? { strong: true } : {}), ...(part.em ? { em: true } : {}), ...(part.code ? { code: true } : {}) }
   }).filter(Boolean)
 }
 // Blocs ordonnés d'une section : paragraphe, liste, tableau, ou emplacement de la FAQ du guide.
@@ -99,6 +101,9 @@ function asPublicArticle(item, detail = false) {
     article.editorialNote = richText(item.editorialNote, 600)
     // Divulgation d'affiliation dans l'en-tête (visible sans défilement en mobile), à la place de l'encadré générique.
     article.disclosureInHero = item.disclosureInHero === true
+    // Phrase d'introduction des sources et ligne de clôture propres au guide (sinon, texte par défaut du gabarit).
+    article.sourcesNote = cleanText(item.sourcesNote, 300)
+    article.closingNote = richText(item.closingNote, 400)
     const table = item.decisionTable
     article.decisionTable = table && Array.isArray(table.columns) && Array.isArray(table.rows) ? {
       title: cleanText(table.title, 120),
