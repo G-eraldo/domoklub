@@ -466,12 +466,12 @@ export const choiceGuides = [
               ],
               [
                 "Grandeurs",
-                "Index en kWh, puissance apparente instantanée en VA, dernier point de courbe de charge en W, période tarifaire",
+                "Index en kWh, puissance apparente instantanée en VA, dernier point de courbe de charge en W (mode standard), période tarifaire",
                 "Puissance active et apparente en W et VA par phase, tension, courant, facteur de puissance, énergie"
               ],
               [
                 "Cadence",
-                "Puissance apparente remontée sur changement ; période tarifaire (lecture seule) interrogée toutes les 600 s ; puissance active en W = point de courbe de charge, moyenne de 30 min",
+                "Puissance apparente remontée sur changement ; période tarifaire (lecture seule) interrogée toutes les 600 s ; en mode standard, puissance active en W = point de courbe de charge, moyenne de 30 min",
                 "Remontée sur changement en local ; historique interne de 45 jours à la minute"
               ],
               [
@@ -591,12 +591,12 @@ export const choiceGuides = [
           {
             "type": "p",
             "parts": [
-              "Il expose aussi une puissance active en W (",
+              "En mode standard seulement, il expose aussi une puissance active en W (",
               {
                 "text": "CCASN",
                 "code": true
               },
-              "), mais attention : ce n'est pas une mesure instantanée. C'est le dernier point complet de la courbe de charge, c'est-à-dire une moyenne sur la période d'enregistrement du compteur — 30 minutes pour un site BT ≤ 36 kVA dans la procédure Enedis. Un relevé en W qui bouge lentement, toutes les demi-heures, n'est pas un bug : c'est la nature de cette donnée."
+              "), mais attention : ce n'est pas une mesure instantanée. C'est le dernier point complet de la courbe de charge, c'est-à-dire une moyenne sur la période d'enregistrement du compteur — 30 minutes pour un site BT ≤ 36 kVA dans la procédure Enedis. Un relevé en W qui bouge lentement, toutes les demi-heures, n'est pas un bug : c'est la nature de cette donnée. En mode historique, cette valeur n'existe pas : le module publie la même puissance apparente sous le nom PAPP, sans équivalent actif. C'est le cas du compteur de Gérald, dont les captures plus bas sont en mode historique."
             ]
           },
           {
@@ -702,7 +702,7 @@ export const choiceGuides = [
                 "text": "sensor.compteur_isousc",
                 "code": true
               },
-              " : l’intégration donne ce nom à plusieurs attributs de courant, ce n’est pas une intensité instantanée. PAPP est une mesure instantanée, 800 VA au moment de la capture, qui a varié entre 600 et 1 240 VA pendant la session. Capture Home Assistant du 9 décembre 2026, vers 16 h 38, heure de Paris."
+              " : l’intégration donne ce nom à plusieurs attributs de courant, ce n’est pas une intensité instantanée. PAPP est une mesure instantanée, 800 VA au moment de la capture ; hors pointes de la courbe, elle a varié entre 600 et 1 240 VA pendant la session. Capture Home Assistant du 9 décembre 2026, vers 16 h 38, heure de Paris."
             ]
           },
 {
@@ -948,7 +948,7 @@ export const choiceGuides = [
                   "text": "ZLinky",
                   "strong": true
                 },
-                " donne le VA instantané, et le W seulement comme moyenne du dernier point de courbe de charge ;"
+                " donne le VA instantané, et le W seulement comme moyenne du dernier point de courbe de charge, en mode standard ;"
               ],
               [
                 "le ",
@@ -989,7 +989,7 @@ export const choiceGuides = [
           {
             "type": "p",
             "parts": [
-              "Le Shelly remonte les changements en local et garde un historique à la minute. Un pic de deux minutes, four et borne de recharge en même temps, sera visible dans l'historique du Shelly. Sur le ZLinky, la puissance en W est un point de courbe de charge, donc une moyenne sur 30 minutes pour un site BT ≤ 36 kVA : le pic y est lissé, pas manqué à l'interrogation. La puissance apparente (VA), elle, est remontée sur changement ; les valeurs en lecture seule, dont la période tarifaire (",
+              "Le Shelly remonte les changements en local et garde un historique à la minute. Un pic de deux minutes, four et borne de recharge en même temps, sera visible dans l'historique du Shelly. Sur le ZLinky en mode standard, la puissance en W est un point de courbe de charge, donc une moyenne sur 30 minutes pour un site BT ≤ 36 kVA : le pic y est lissé, pas manqué à l'interrogation. La puissance apparente (VA), elle, est remontée sur changement ; les valeurs en lecture seule, dont la période tarifaire (",
               {
                 "text": "PTEC",
                 "code": true
@@ -1222,7 +1222,7 @@ export const choiceGuides = [
       },
       {
         "q": "Le ZLinky donne-t-il des watts ?",
-        "a": "Il donne le VA instantané, et un W qui correspond au dernier point complet de la courbe de charge, donc une moyenne. Ce n'est pas une puissance instantanée."
+        "a": "En mode standard, oui : il donne le VA instantané et un W qui correspond au dernier point complet de la courbe de charge, donc une moyenne. En mode historique, seul le VA remonte (PAPP), sans puissance active. Dans les deux cas, ce n'est pas une puissance instantanée."
       },
       {
         "q": "Faut-il changer de compteur ou de contrat ?",

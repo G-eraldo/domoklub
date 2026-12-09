@@ -31,6 +31,8 @@ export function auditFigures(slug, content) {
       const width = Number(block.width)
       const height = Number(block.height)
       if (!isLocalFigureSrc(src)) issues.push(figureIssue(slug, position, `chemin local attendu sous /guides/${slug}/, reçu « ${src} »`))
+      // Le fichier doit être dans le dossier du guide : un visuel emprunté à un autre guide est refusé.
+      else if (!src.startsWith(`/guides/${slug}/`)) issues.push(figureIssue(slug, position, `illustration hors du dossier du guide : ${src}`))
       if (alt.length < figureAltMin) issues.push(figureIssue(slug, position, `alt de ${alt.length} caractères, ${figureAltMin} minimum`))
       if (!captionText.trim()) issues.push(figureIssue(slug, position, 'légende absente'))
       if (!Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0 || width > 4000 || height > 4000) {

@@ -198,7 +198,8 @@ try {
     ['alt trop court', { sections: [{ blocks: [{ type: 'figure', src: '/guides/x/y.webp', alt: 'court', caption: 'x', width: 10, height: 10 }] }] }, 'alt de 5 caractères'],
     ['chemin distant', { sections: [{ blocks: [{ type: 'figure', src: 'https://example.com/y.png', alt: 'Un texte assez long pour passer', caption: 'x', width: 10, height: 10 }] }] }, 'chemin local attendu'],
     ['dimensions nulles', { sections: [{ blocks: [{ type: 'figure', src: '/guides/x/y.webp', alt: 'Un texte assez long pour passer', caption: 'x', width: 0, height: 10 }] }] }, 'dimensions invalides'],
-    ['légende absente', { sections: [{ blocks: [{ type: 'figure', src: '/guides/x/y.webp', alt: 'Un texte assez long pour passer', caption: [], width: 10, height: 10 }] }] }, 'légende absente']
+    ['légende absente', { sections: [{ blocks: [{ type: 'figure', src: '/guides/x/y.webp', alt: 'Un texte assez long pour passer', caption: [], width: 10, height: 10 }] }] }, 'légende absente'],
+    ['visuel emprunté à un autre guide', { sections: [{ blocks: [{ type: 'figure', src: '/guides/autre-guide/y.webp', alt: 'Un texte assez long pour passer', caption: 'x', width: 10, height: 10 }] }] }, 'hors du dossier du guide']
   ]) {
     const issues = auditFigures('x', content)
     assert.ok(issues.some(issue => issue.includes(expected)), `illustrations : ${label} doit échouer (${issues.join(' | ') || 'aucun défaut'})`)
