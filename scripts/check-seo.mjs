@@ -6,6 +6,7 @@ import { dirname, resolve } from 'node:path'
 import { launchArticles, launchProducts } from '../apps/web/server/content/launch.js'
 import { productImages, showProductPhotos } from '../apps/web/app/data/productImages.js'
 import { affiliatePrograms } from '../apps/web/app/data/affiliatePrograms.js'
+import { affiliateLinkRules, auditAffiliateLinks, announcedAffiliateCount, isMerchantHref } from '../apps/web/server/utils/affiliateLinks.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const serverFile = resolve(root, 'apps/web/.output/server/index.mjs')
@@ -57,42 +58,41 @@ function checkAiDisclosure(html, path) {
   assert.match(mention[1], /Contenu rédigé avec une IA\.\s*<a[^>]*href="\/methodologie"[^>]*>Notre méthode<\/a>/, `${path}: texte et lien de la mention IA`)
 }
 
-// Garde-fou des comparatifs documentés : zone éditoriale = en-tête + article (note éditoriale comprise).
-// Par défaut strict : AUCUN lien marchand (boutiques, réseaux d'affiliation dont Awin) et AUCUN rel « sponsored ».
-// Exception par guide (affiliateTextLinks ci-dessous) : URL exactes et nombre exact de liens texte affiliés,
-// en rel sponsored, dans le corps de l'article après la divulgation, hors tableau, sans classe ni image,
-// suivis de « (lien affilié) ». Divulgation avant le premier lien éditorial vers une fiche produit. Ni vocabulaire de test, ni prix.
-const shellyPro3emAwin = 'https://www.awin1.com/cread.php?awinmid=121790&awinaffid=3176953&ued=https%3A%2F%2Fwww.shelly.com%2Ffr%2Fproducts%2Fshelly-pro-3em-v2'
-const zlinkyDomadoo = 'https://www.domadoo.fr/fr/eco-energie/7492-lixee-module-tic-vers-zigbee-30-pour-compteur-linky-v2-zlinky-v4000-0014-3770014375179.html?domid=159'
-const affiliateTextLinks = {
-  // Décision de Geraldo (09/12/2026) : 2 liens Shelly (fin §3, §7 liaison Zendure) et 1 lien Domadoo (fin §2), rien dans le tableau.
-  'zlinky-ou-shelly-pro-3em': [{ href: shellyPro3emAwin, count: 2 }, { href: zlinkyDomadoo, count: 1 }]
-}
-function documentaryIssues(html, allowance = []) {
+// Garde-fou des liens affiliés, sur tous les guides : la liste blanche, les URL exactes
+// et les nombres attendus viennent de apps/web/server/utils/affiliateLinks.js.
+// Un lien marchand non déclaré, un nombre différent, une divulgation absente ou
+// contradictoire sont signalés ; le rendu ne les retire jamais en silence.
+function affiliateIssues(html, allowance = []) {
   const start = html.indexOf('<header class="page-hero')
   const end = html.indexOf('</article>')
   if (start < 0 || end < start) return ['zone éditoriale introuvable']
   const scope = html.slice(start, end)
   const issues = []
-  if (!scope.includes('Comparatif documenté : produit non testé par la rédaction.')) issues.push('encadré produit non testé absent')
-  if (/notre test|nous avons testé|testé pendant|notre avis|on a testé/i.test(scope)) issues.push('vocabulaire de test')
-  if (/\d[\d\s.,]*\s?€|€\s?\d/.test(scope)) issues.push('prix')
   const disclosure = scope.indexOf('peut rémunérer DomoKlub')
-  if (disclosure < 0) issues.push('divulgation absente')
   const expected = allowance.reduce((total, rule) => total + rule.count, 0)
+  if (expected > 0 && disclosure < 0) issues.push('divulgation absente')
   if (expected > 0 && scope.includes('Aucun lien affilié dans ce guide')) issues.push('divulgation contradictoire')
   const links = [...scope.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)].map(match => ({ index: match.index, after: match.index + match[0].length, attrs: match[1], inner: match[2], href: (match[1].match(/href="([^"]*)"/i)?.[1] || '').replaceAll('&amp;', '&'), rel: match[1].match(/rel="([^"]*)"/i)?.[1] || '' }))
-  const hostOf = href => { try { return /^https?:/.test(href) ? new URL(href).hostname : '' } catch { return '' } }
-  // Boutiques et réseaux d'affiliation (les sources documentaires kb.shelly.cloud, shelly-api-docs, zendure.fr/blogs restent permises).
-  const merchant = /(^|\.)(domadoo\.fr|amazon\.[a-z.]+|amzn\.to|awin1\.com|awin\.com|shelly\.com|cdiscount\.com|fnac\.com|leroymerlin\.fr)$/i
   const prose = scope.indexOf('class="prose"')
-  const affiliate = links.filter(link => merchant.test(hostOf(link.href)) || /\bsponsored\b/i.test(link.rel))
+  const heroEnd = scope.indexOf('</header>')
+  const links_ = links
+  // En-tête : aucun lien marchand ni sponsorisé, la divulgation vient après.
+  for (const link of links_) {
+    if (link.index < heroEnd && (isMerchantHref(link.href) || /\bsponsored\b/i.test(link.rel))) issues.push('lien affilié avant la divulgation')
+  }
+  // Tableaux d'achat et cartes d'offres hors du corps rédigé : contrôlés par check:offers et par
+  // les assertions de fiche produit ; ici on vérifie seulement qu'ils restent signalés.
+  for (const link of links_) {
+    if (link.index >= prose || link.index < heroEnd || !isMerchantHref(link.href)) continue
+    if (!/\bsponsored\b/i.test(link.rel)) issues.push('lien marchand hors du corps sans rel sponsored')
+  }
+  // Corps rédigé : tout lien marchand doit venir du registre, en texte, signalé et compté.
+  const affiliate = links_.filter(link => link.index >= prose && (isMerchantHref(link.href) || /\bsponsored\b/i.test(link.rel)))
   const allowed = new Set(allowance.map(rule => rule.href))
   for (const link of affiliate) {
-    if (!allowed.has(link.href)) { issues.push(merchant.test(hostOf(link.href)) ? 'lien marchand' : 'lien sponsored'); continue }
+    if (!allowed.has(link.href)) { issues.push(isMerchantHref(link.href) ? 'lien marchand' : 'lien sponsored'); continue }
     if (!/\bsponsored\b/i.test(link.rel)) issues.push('lien affilié sans rel sponsored')
-    if (link.index < disclosure) issues.push('lien affilié avant la divulgation')
-    if (prose < 0 || link.index < prose) issues.push('lien affilié hors du corps de l’article')
+    if (disclosure < 0 || link.index < disclosure) issues.push('lien affilié avant la divulgation')
     const before = scope.slice(0, link.index)
     if (before.lastIndexOf('<table') > before.lastIndexOf('</table>')) issues.push('lien affilié dans un tableau')
     if (/\bclass=/i.test(link.attrs) || /</.test(link.inner.replace(/<!--[\s\S]*?-->/g, ''))) issues.push('lien affilié non textuel (bouton, logo ou image)')
@@ -102,13 +102,53 @@ function documentaryIssues(html, allowance = []) {
     const found = affiliate.filter(link => link.href === rule.href).length
     if (found !== rule.count) issues.push(`nombre de liens affiliés (${found} au lieu de ${rule.count})`)
   }
-  const firstProduct = links.find(link => link.href.startsWith('/produits/'))
-  if (firstProduct && firstProduct.index < disclosure) issues.push('lien produit avant la divulgation')
-  if (prose > -1 && prose < disclosure) issues.push('texte avant la divulgation')
+  if (disclosure > -1) {
+    const firstProduct = links.find(link => link.href.startsWith('/produits/'))
+    if (firstProduct && firstProduct.index < disclosure) issues.push('lien produit avant la divulgation')
+    if (prose > -1 && prose < disclosure) issues.push('texte avant la divulgation')
+  }
+  return issues
+}
+
+// Garde-fou des comparatifs documentés : s'ajoute aux liens affiliés (encadré, vocabulaire, prix).
+function documentaryIssues(html, allowance = []) {
+  const issues = affiliateIssues(html, allowance)
+  const start = html.indexOf('<header class="page-hero')
+  const end = html.indexOf('</article>')
+  if (start < 0 || end < start) return issues
+  const scope = html.slice(start, end)
+  if (!scope.includes('Comparatif documenté : produit non testé par la rédaction.')) issues.push('encadré produit non testé absent')
+  if (/notre test|nous avons testé|testé pendant|notre avis|on a testé/i.test(scope)) issues.push('vocabulaire de test')
+  if (/\d[\d\s.,]*\s?€|€\s?\d/.test(scope)) issues.push('prix')
   return issues
 }
 
 try {
+  // Registre des liens affiliés : le contenu et la déclaration doivent concorder, et un lien
+  // non déclaré doit produire un échec explicite, jamais un retrait silencieux.
+  // Même périmètre que le rendu : content.js applique le registre à tout launchArticles, pas seulement aux guides de choiceGuides.
+  for (const guide of launchArticles) {
+    assert.deepEqual(auditAffiliateLinks(guide.slug, guide.heroDisclosure, guide), [], `guide ${guide.slug} : registre des liens affiliés`)
+  }
+  assert.equal(announcedAffiliateCount('Aucun lien affilié dans ce guide.'), 0, 'registre : « aucun lien affilié » annonce zéro')
+  assert.equal(announcedAffiliateCount('Ce guide contient trois liens affiliés.'), 3, 'registre : nombre écrit en lettres')
+  console.log(`  registre : ${launchArticles.length} guides audités (contenu source)`)
+  const registrySlug = 'zlinky-ou-shelly-pro-3em'
+  const registryShelly = affiliateLinkRules[registrySlug][0].href
+  const registryAudit = (content, disclosure = 'Ce guide contient trois liens affiliés.') => auditAffiliateLinks(registrySlug, disclosure, content)
+  const zendureHref = 'https://www.awin1.com/cread.php?awinmid=68786&awinaffid=3176953&ued=https%3A%2F%2Fzendure.fr%2F'
+  const registryRule = (content, disclosure) => auditAffiliateLinks(registrySlug, disclosure, { ...content, disclosureInHero: true })
+  for (const [label, issues, expected] of [
+    ['lien Zendure non déclaré', registryAudit({ parts: [{ text: 'x', href: zendureHref }] }), 'lien marchand non déclaré'],
+    ['nombre de liens Shelly', registryAudit({ parts: [{ text: 'x', href: registryShelly }] }), 'liens Shelly (Awin 121790) : 1 au lieu de 2'],
+    ['divulgation incohérente', registryAudit({ parts: [{ text: 'x', href: registryShelly }] }, 'Ce guide contient deux liens affiliés.'), 'divulgation en tête'],
+    ['lien externe hors registre', registryAudit({ parts: [{ text: 'x', href: 'https://example.com/page' }] }), 'lien externe retiré au rendu'],
+    ['divulgation propre jamais affichée', auditAffiliateLinks(registrySlug, 'Ce guide contient trois liens affiliés.', { parts: [{ text: 'x', href: registryShelly }] }), 'texte de divulgation propre défini mais jamais affiché'],
+    ['lien marchand déguisé en source', registryRule({ parts: [{ text: 'x', href: 'https://zendure.fr/blogs/../acheter' }] }, ''), 'lien marchand non déclaré']
+  ]) {
+    assert.ok(issues.some(issue => issue.startsWith(expected)), `registre : ${label} doit échouer (${issues.join(' | ') || 'aucun défaut'})`)
+    console.log(`  registre : ${label} refusé`)
+  }
   await ready()
   const contentPaths = [
     ...launchArticles.filter(item => item.editorialStatus === 'approved').map(item => `/${{ guide: 'guides', comparison: 'comparatifs', tutorial: 'tutoriels', test: 'tests', deal: 'bons-plans' }[item.type]}/${item.slug}`),
@@ -134,11 +174,13 @@ try {
       assert.ok(graphTypes.includes('BreadcrumbList'), `${path}: fil d’Ariane JSON-LD`)
       assert.ok(html.includes('Par <a href="/a-propos"'), `${path}: auteur visible`)
       assert.ok(!graphTypes.some(type => ['Review', 'AggregateRating'].includes(type)) && !/"(reviewRating|aggregateRating|price|offers)"/.test(JSON.stringify(scripts)), `${path}: aucun avis ni prix balisé`)
-      // Comparatif documenté (produit non testé) : garde-fou sur l'en-tête, la note éditoriale et le corps de l'article.
+      // Liens affiliés : garde-fou sur tous les guides, avec la liste blanche du registre serveur.
       const guide = launchArticles.find(item => path.endsWith(`/${item.slug}`))
+      const allowance = affiliateLinkRules[guide?.slug] || []
+      assert.deepEqual(affiliateIssues(html, allowance), [], `${path}: liens affiliés`)
+      // Comparatif documenté (produit non testé) : garde-fou sur l'en-tête, la note éditoriale et le corps de l'article.
       if (guide?.documentaryComparison) {
         assert.ok(graphTypes.includes('FAQPage'), `${path}: FAQPage JSON-LD`)
-        const allowance = affiliateTextLinks[guide.slug] || []
         assert.deepEqual(documentaryIssues(html, allowance), [], `${path}: comparatif documenté`)
         const body = '<div class="prose"'
         assert.ok(html.includes(body), `${path}: corps de l’article repéré`)
@@ -162,7 +204,9 @@ try {
           // Liens affiliés autorisés : divulgation propre au guide, cohérente avec les liens présents.
           assert.ok(guide.heroDisclosure && html.includes(guide.heroDisclosure), `${path}: divulgation propre au guide en tête`)
           assert.ok(documentaryIssues(html, []).includes('lien marchand'), `${path}: sans exception, le mode strict refuse ces liens`)
-          const shelly = shellyPro3emAwin.replaceAll('&', '&amp;')
+          const [shellyRule, domadooRule] = affiliateLinkRules[guide.slug]
+          const shelly = shellyRule.href.replaceAll('&', '&amp;')
+          const zlinkyDomadoo = domadooRule.href
           const link = (href, extra = '') => `<a href="${href}" target="_blank" rel="sponsored noopener noreferrer"${extra}>x</a> (lien affilié).`
           const inProse = a => html.replace(/(<div class="prose"[^>]*>)/, `$1<p>${a}</p>`)
           const firstShelly = new RegExp(`<a href="${shelly.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>`)
@@ -179,6 +223,8 @@ try {
           refuse('lien direct shelly.com', inProse(link('https://www.shelly.com/fr/products/shelly-pro-3em-v2')), 'lien marchand')
           refuse('lien Amazon', inProse(link('https://www.amazon.fr/dp/B000?tag=domoklub-21')), 'lien marchand')
           refuse('autre programme Awin', inProse(link('https://www.awin1.com/cread.php?awinmid=1&amp;awinaffid=3176953')), 'lien marchand')
+          refuse('lien Awin Zendure non déclaré', inProse(link('https://www.awin1.com/cread.php?awinmid=68786&amp;awinaffid=3176953&amp;ued=https%3A%2F%2Fzendure.fr%2F')), 'lien marchand')
+          refuse('lien Awin ALLPOWERS non déclaré', inProse(link('https://www.awin1.com/cread.php?awinmid=98667&amp;awinaffid=3176953&amp;ued=https%3A%2F%2Fwww.allpowers.com%2F')), 'lien marchand')
           refuse('prix dans le texte', inProse('Shelly Pro 3EM : 129,90 €'), 'prix')
           refuse('ancienne divulgation « Aucun lien affilié »', html.replace('<h1>', '<h1>Aucun lien affilié dans ce guide. '), 'divulgation contradictoire')
           // Le lien Domadoo est celui de la fiche ZLinky (même URL, même identifiant partenaire).
@@ -240,6 +286,12 @@ try {
   const robots = await page('/robots.txt')
   assert.ok(robots.includes('Sitemap: https://domoklub.fr/sitemap.xml'), 'robots et sitemap')
   assert.ok(!robots.includes('Disallow: /comparer'), 'comparateur accessible au crawl pour lire noindex')
+  // Le garde des liens affiliés couvre aussi les guides non comparatifs, hors du champ de documentaryIssues.
+  const plainGuide = contentPaths.find(item => !item.startsWith('/produits/') && !launchArticles.find(article => item.endsWith(`/${article.slug}`))?.documentaryComparison)
+  const plainHtml = await page(plainGuide)
+  const plainInjected = plainHtml.replace(/(<div class="prose"[^>]*>)/, '$1<p><a href="https://www.domadoo.fr/fr/x.html?domid=159" target="_blank" rel="sponsored noopener">x</a> (lien affilié).</p>')
+  assert.ok(affiliateIssues(plainInjected, []).includes('lien marchand'), `${plainGuide}: garde appliqué hors comparatif documenté`)
+  console.log(`  cas négatif refusé : lien marchand dans un guide non comparatif (${plainGuide})`)
   for (const path of ['/newsletter', '/llms.txt', '/comparatifs', '/themes/zigbee', '/mentions-legales', '/confidentialite']) await page(path)
   await page('/guides/page-inexistante', 404)
   const notFound = await (await fetch(base + '/page-inexistante', { headers: { accept: 'text/html' } })).text()
@@ -262,6 +314,9 @@ try {
   const confidentiality = await page('/confidentialite')
   assert.ok(confidentiality.includes('Avec votre accord seulement, le site charge Google Analytics 4'), '/confidentialite : mesure d’audience décrite')
   assert.ok(!confidentiality.includes('ni outil tiers de mesure d’audience'), '/confidentialite : aucune négation de la mesure d’audience')
+  assert.ok(confidentiality.includes('réseau Awin'), '/confidentialite : intermédiaire Awin nommé')
+  assert.ok(confidentiality.includes('<code>_ga</code>'), '/confidentialite : cookies d’analyse nommés')
+  assert.ok((await page('/cookies')).includes('réseau Awin'), '/cookies : intermédiaire Awin nommé')
   console.log(`SEO SSR valide : ${contentPaths.length} pages de contenu, sitemap, robots et 404.`)
 } finally {
   server.kill('SIGTERM')

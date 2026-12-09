@@ -1,4 +1,5 @@
 import { launchArticles, launchProducts, launchOffers } from '../content/launch.js'
+import { isAllowedAffiliateHref } from './affiliateLinks.js'
 
 const articleTypes = new Set(['test', 'guide', 'tutorial', 'comparison', 'deal'])
 const sectionByType = { test: 'tests', guide: 'guides', tutorial: 'tutoriels', comparison: 'comparatifs', deal: 'bons-plans' }
@@ -26,9 +27,9 @@ function cleanText(value, max = 500) {
 
 // Texte enrichi d'un guide : chaîne, ou segments { text, to?, href?, strong?, em?, code? }. Liens internes, ou affiliés listés ci-dessous.
 const internalPath = /^\/[a-z0-9-]+(\/[a-z0-9-]+)*$/
-// Seuls liens externes admis dans le texte : liens affiliés Awin Shelly (awinmid=121790) et Domadoo (domid=159),
-// rendus en rel="sponsored" par RichText. Le nombre et l'emplacement sont contrôlés par check:seo.
-const affiliateLink = /^https:\/\/www\.(awin1\.com\/cread\.php\?awinmid=121790&[A-Za-z0-9=&%._-]+|domadoo\.fr\/fr\/[a-z0-9-]+\/[a-z0-9-]+\.html\?domid=159)$/
+// Seuls liens externes admis dans le texte : les URL affiliées déclarées dans affiliateLinks.js,
+// rendues en rel="sponsored" par RichText. Un lien non déclaré est retiré ici et fait échouer
+// `check:seo` (auditAffiliateLinks) : il ne peut pas disparaître en silence.
 function richText(value, max = 2000) {
   let budget = max
   return (typeof value === 'string' ? [value] : Array.isArray(value) ? value : []).slice(0, 40).map(part => {
@@ -36,7 +37,7 @@ function richText(value, max = 2000) {
     budget -= text.length
     if (!text) return null
     if (typeof part === 'string') return { text }
-    return { text, ...(typeof part.to === 'string' && internalPath.test(part.to) ? { to: part.to } : typeof part.href === 'string' && affiliateLink.test(part.href) ? { href: part.href } : {}), ...(part.strong ? { strong: true } : {}), ...(part.em ? { em: true } : {}), ...(part.code ? { code: true } : {}) }
+    return { text, ...(typeof part.to === 'string' && internalPath.test(part.to) ? { to: part.to } : typeof part.href === 'string' && isAllowedAffiliateHref(part.href) ? { href: part.href } : {}), ...(part.strong ? { strong: true } : {}), ...(part.em ? { em: true } : {}), ...(part.code ? { code: true } : {}) }
   }).filter(Boolean)
 }
 // Blocs ordonnés d'une section : paragraphe, liste, tableau, ou emplacement de la FAQ du guide.
@@ -105,7 +106,6 @@ function asPublicArticle(item, detail = false) {
     article.disclosureInHero = item.disclosureInHero === true
     // Texte propre au guide pour cette divulgation (sinon : « Aucun lien affilié dans ce guide… »).
     article.heroDisclosure = cleanText(item.heroDisclosure, 400)
-    // Contenu rédigé avec l'aide d'une IA : mention affichée dans l'en-tête, juste après la divulgation.
     // Phrase d'introduction des sources et ligne de clôture propres au guide (sinon, texte par défaut du gabarit).
     article.sourcesNote = cleanText(item.sourcesNote, 300)
     article.closingNote = richText(item.closingNote, 400)
