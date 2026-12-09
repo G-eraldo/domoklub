@@ -1,0 +1,90 @@
+// Registre unique des liens affiliés autorisés dans le texte enrichi des guides.
+// Chaque guide déclare ses URL exactes, le programme et le nombre de liens attendu.
+// Un lien marchand absent du registre, un nombre différent, ou un texte de
+// divulgation qui annonce un autre nombre font échouer `check:seo` avec un message
+// explicite : le rendu ne retire jamais un lien en silence (voir auditAffiliateLinks).
+export const affiliateLinkRules = {
+  // Décision de Geraldo (09/12/2026) : 2 liens Shelly (fin §3, §7 liaison Zendure) et 1 lien Domadoo (fin §2), rien dans le tableau.
+  'zlinky-ou-shelly-pro-3em': [
+    {
+      program: 'Shelly (Awin 121790)',
+      href: 'https://www.awin1.com/cread.php?awinmid=121790&awinaffid=3176953&ued=https%3A%2F%2Fwww.shelly.com%2Ffr%2Fproducts%2Fshelly-pro-3em-v2',
+      count: 2
+    },
+    {
+      program: 'Domadoo',
+      href: 'https://www.domadoo.fr/fr/eco-energie/7492-lixee-module-tic-vers-zigbee-30-pour-compteur-linky-v2-zlinky-v4000-0014-3770014375179.html?domid=159',
+      count: 1
+    }
+  ]
+  // Zendure (Awin 68786) et ALLPOWERS FR (Awin 98667) : programmes actifs sur le site,
+  // mais aucune URL affiliée exacte fournie à ce jour. D'ici là, tout lien de ces
+  // programmes dans un guide fait échouer `check:seo` avec « lien marchand non déclaré ».
+  // Pour les autoriser : ajouter ici { program, href, count } avec l'URL exacte créée
+  // dans Awin (awinmid, awinaffid=3176953, ued= la fiche produit) et le nombre attendu.
+}
+
+export const affiliateHrefs = new Set(Object.values(affiliateLinkRules).flat().map(rule => rule.href))
+
+export function isAllowedAffiliateHref(href) {
+  return typeof href === 'string' && affiliateHrefs.has(href)
+}
+
+// Boutiques et réseaux d'affiliation : un lien de ces hôtes doit être déclaré ci-dessus.
+const merchantHost = /(^|\.)(awin1\.com|awin\.com|domadoo\.fr|amazon\.[a-z.]+|amzn\.to|shelly\.com|zendure\.[a-z.]+|allpowers\.[a-z.]+|cdiscount\.com|fnac\.com|leroymerlin\.fr)$/i
+// Exception documentaire : le blog Zendure est une source citée, pas une boutique (comme kb.shelly.cloud).
+const documentationHref = /^https?:\/\/(www\.)?zendure\.fr\/blogs\//i
+
+export function isMerchantHref(href) {
+  try {
+    return typeof href === 'string' && /^https?:\/\//.test(href) && !documentationHref.test(href) && merchantHost.test(new URL(href).hostname)
+  } catch {
+    return false
+  }
+}
+
+// Nombre annoncé en tête (« trois liens affiliés », « 2 liens affiliés »).
+const numberWords = { un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10 }
+
+export function announcedAffiliateCount(text) {
+  if (typeof text !== 'string') return null
+  const match = /(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\s+liens?\s+affili/i.exec(text)
+  if (!match) return null
+  const value = match[1].toLowerCase()
+  return /^\d+$/.test(value) ? Number(value) : numberWords[value]
+}
+
+// Tous les `href` présents dans le contenu d'un guide, quel que soit l'endroit (paragraphes, blocs, tableau, note, sources).
+export function collectHrefs(content, found = []) {
+  if (Array.isArray(content)) {
+    for (const item of content) collectHrefs(item, found)
+    return found
+  }
+  if (content && typeof content === 'object') {
+    if (typeof content.href === 'string') found.push(content.href)
+    for (const [key, value] of Object.entries(content)) if (key !== 'href') collectHrefs(value, found)
+  }
+  return found
+}
+
+// Contrôle de cohérence contenu ↔ registre ↔ divulgation, exécuté par `check:seo`.
+export function auditAffiliateLinks(slug, disclosure, content) {
+  const rules = affiliateLinkRules[slug] || []
+  const allowed = new Set(rules.map(rule => rule.href))
+  const hrefs = collectHrefs(content)
+  const issues = []
+  for (const href of new Set(hrefs)) {
+    if (allowed.has(href)) continue
+    issues.push(isMerchantHref(href)
+      ? `lien marchand non déclaré : ${href} — ajouter l'URL exacte et son nombre dans apps/web/server/utils/affiliateLinks.js (guide ${slug})`
+      : `lien externe retiré au rendu : ${href} — seuls les liens affiliés déclarés dans affiliateLinks.js sont rendus (guide ${slug})`)
+  }
+  for (const rule of rules) {
+    const found = hrefs.filter(href => href === rule.href).length
+    if (found !== rule.count) issues.push(`liens ${rule.program} : ${found} au lieu de ${rule.count} (guide ${slug})`)
+  }
+  if (hrefs.length > 0 && !disclosure) issues.push(`liens affiliés sans texte de divulgation propre en tête (guide ${slug})`)
+  const announced = announcedAffiliateCount(disclosure)
+  if (announced !== null && announced !== hrefs.length) issues.push(`divulgation en tête : ${announced} lien(s) annoncé(s), ${hrefs.length} lien(s) dans le contenu (guide ${slug})`)
+  return issues
+}
