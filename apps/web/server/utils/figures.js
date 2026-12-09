@@ -1,8 +1,12 @@
 // Règles des illustrations de guide, partagées par le rendu (content.js) et par check:seo.
 // Un fichier du dépôt uniquement, avec ses dimensions réelles : une figure invalide ne doit
 // pas disparaître en silence du rendu, elle doit être signalée par `auditFigures`.
-export const figureSrcPattern = /^\/guides\/[a-z0-9-]+\/[a-z0-9._-]+\.(?:webp|png|jpe?g|avif)$/
+// Formats volontairement limités à ceux dont check-seo sait lire les dimensions (PNG, WebP).
+export const figureSrcPattern = /^\/guides\/[a-z0-9-]+\/[a-z0-9._-]+\.(?:webp|png)$/
 export const figureAltMin = 20
+// Budget de légende : content.js tronque à cette longueur, l'audit refuse au-delà pour que
+// jamais une légende ne soit coupée en silence à l'affichage.
+export const figureCaptionMax = 600
 
 export function isLocalFigureSrc(src) {
   return typeof src === 'string' && figureSrcPattern.test(src)
@@ -35,6 +39,7 @@ export function auditFigures(slug, content) {
       else if (!src.startsWith(`/guides/${slug}/`)) issues.push(figureIssue(slug, position, `illustration hors du dossier du guide : ${src}`))
       if (alt.length < figureAltMin) issues.push(figureIssue(slug, position, `alt de ${alt.length} caractères, ${figureAltMin} minimum`))
       if (!captionText.trim()) issues.push(figureIssue(slug, position, 'légende absente'))
+      if (captionText.length > figureCaptionMax) issues.push(figureIssue(slug, position, `légende de ${captionText.length} caractères, ${figureCaptionMax} maximum (elle serait tronquée à l’affichage)`))
       if (!Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0 || width > 4000 || height > 4000) {
         issues.push(figureIssue(slug, position, `dimensions invalides (${block.width} × ${block.height})`))
       }

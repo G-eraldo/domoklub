@@ -59,7 +59,7 @@ async function renderedFigureIssues(html) {
   const figures = [...html.matchAll(/<figure class="article-figure">([\s\S]*?)<\/figure>/g)].map(match => match[1])
   for (const figure of figures) {
     const src = figure.match(/<img[^>]*src="([^"]+)"/)?.[1] || ''
-    if (!/^\/guides\/[a-z0-9-]+\/[a-z0-9._-]+\.(?:webp|png|jpe?g|avif)$/.test(src)) { issues.push(`illustration locale (${src || 'src absente'})`); continue }
+    if (!/^\/guides\/[a-z0-9-]+\/[a-z0-9._-]+\.(?:webp|png)$/.test(src)) { issues.push(`illustration locale (${src || 'src absente'})`); continue }
     if (!/<img[^>]*alt="[^"]{20,}"/.test(figure)) issues.push(`alt renseigné (${src})`)
     if (!/<figcaption>[\s\S]*\S[\s\S]*<\/figcaption>/.test(figure)) issues.push(`légende (${src})`)
     if (/<a\b/i.test(figure)) issues.push(`aucun lien autour de l'illustration (${src})`)
@@ -199,7 +199,8 @@ try {
     ['chemin distant', { sections: [{ blocks: [{ type: 'figure', src: 'https://example.com/y.png', alt: 'Un texte assez long pour passer', caption: 'x', width: 10, height: 10 }] }] }, 'chemin local attendu'],
     ['dimensions nulles', { sections: [{ blocks: [{ type: 'figure', src: '/guides/x/y.webp', alt: 'Un texte assez long pour passer', caption: 'x', width: 0, height: 10 }] }] }, 'dimensions invalides'],
     ['légende absente', { sections: [{ blocks: [{ type: 'figure', src: '/guides/x/y.webp', alt: 'Un texte assez long pour passer', caption: [], width: 10, height: 10 }] }] }, 'légende absente'],
-    ['visuel emprunté à un autre guide', { sections: [{ blocks: [{ type: 'figure', src: '/guides/autre-guide/y.webp', alt: 'Un texte assez long pour passer', caption: 'x', width: 10, height: 10 }] }] }, 'hors du dossier du guide']
+    ['visuel emprunté à un autre guide', { sections: [{ blocks: [{ type: 'figure', src: '/guides/autre-guide/y.webp', alt: 'Un texte assez long pour passer', caption: 'x', width: 10, height: 10 }] }] }, 'hors du dossier du guide'],
+    ['légende trop longue', { sections: [{ blocks: [{ type: 'figure', src: '/guides/x/y.webp', alt: 'Un texte assez long pour passer', caption: 'a'.repeat(601), width: 10, height: 10 }] }] }, 'légende de 601 caractères']
   ]) {
     const issues = auditFigures('x', content)
     assert.ok(issues.some(issue => issue.includes(expected)), `illustrations : ${label} doit échouer (${issues.join(' | ') || 'aucun défaut'})`)

@@ -746,7 +746,7 @@ export const choiceGuides = [
                 "text": "linkquality",
                 "code": true
               },
-              " en mode historique : 255 lqi sur ce relevé, entre 200 et 255 le 9 décembre 2026, module installé à l’extérieur. Capture de Geraldo, réglage activé à la main dans Zigbee2MQTT ; l’entité est désactivée par défaut dans son Home Assistant."
+              " en mode historique : 255 lqi sur ce relevé, entre 200 et 255 le 9 décembre 2026, module installé à l’extérieur. Capture de Gérald, réglage activé à la main dans Zigbee2MQTT ; l’entité est désactivée par défaut dans son Home Assistant."
             ]
           },
 {

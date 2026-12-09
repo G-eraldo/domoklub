@@ -46,7 +46,7 @@ function richText(value, max = 2000) {
 function articleFigure(block) {
   const src = cleanText(block?.src, 200)
   const alt = cleanText(block?.alt, 300)
-  const caption = richText(block?.caption, 300)
+  const caption = richText(block?.caption, 600)
   const width = Number(block?.width)
   const height = Number(block?.height)
   if (!isLocalFigureSrc(src) || !alt || !caption.length) return null
