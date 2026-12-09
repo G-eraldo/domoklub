@@ -1097,6 +1097,7 @@ export const choiceGuides = [
     "updatedAt": "2026-12-09T11:22:00+01:00",
     "documentaryComparison": true,
     "disclosureInHero": true,
+    "aiDisclosure": true,
     "sources": [
       {
         "label": "Enedis — sorties de télé-information client des compteurs Linky (Enedis-MOP-CPT_002E v1, 15/09/2025)",

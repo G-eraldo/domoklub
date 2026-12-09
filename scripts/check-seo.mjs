@@ -105,6 +105,8 @@ try {
       if (guide?.documentaryComparison) {
         assert.ok(graphTypes.includes('FAQPage'), `${path}: FAQPage JSON-LD`)
         assert.deepEqual(documentaryIssues(html), [], `${path}: comparatif documenté`)
+        // Divulgation exacte : un comparatif documenté n'a aucun lien affilié direct (garde-fou ci-dessus).
+        if (guide.disclosureInHero) assert.ok(html.includes('Aucun lien affilié dans ce guide.'), `${path}: divulgation exacte en tête`)
         // Cas négatifs : chaque mutation, injectée dans le corps de l'article, doit être refusée.
         const body = '<div class="prose"'
         assert.ok(html.includes(body), `${path}: corps de l’article repéré`)
@@ -184,6 +186,18 @@ try {
   if (!showProductPhotos) assert.ok(!/<img[^>]+\/products\//.test(await page('/')), 'accueil : aucun visuel produit affiché')
   assert.ok(meta(await page('/'), 'robots') === 'index,follow' && (await page('/')).includes('og:image" content="https://domoklub.fr/og-default.jpg'), 'accueil : image de partage')
   assert.ok(sitemap.includes('/themes/zigbee</loc>'), 'thème avec contenus dans le sitemap')
+  // Mention IA : en tête de chaque guide marqué aiDisclosure (avant le corps de l'article), et expliquée dans /methodologie.
+  for (const item of launchArticles.filter(article => article.aiDisclosure && article.editorialStatus === 'approved')) {
+    const path = `/${{ guide: 'guides', comparison: 'comparatifs', tutorial: 'tutoriels', test: 'tests', deal: 'bons-plans' }[item.type]}/${item.slug}`
+    const html = await page(path)
+    const at = html.indexOf('Rédigé avec l’aide d’une intelligence artificielle')
+    assert.ok(at > -1 && at < html.indexOf('class="prose"'), `${path}: mention IA en tête de page`)
+  }
+  const methodology = await page('/methodologie')
+  assert.ok(methodology.includes('Usage de l’intelligence artificielle') && methodology.includes('Ces contenus le signalent en tête de page.'), '/methodologie : usage de l’IA expliqué')
+  // Politique d'affiliation : tous les programmes actifs nommés.
+  const affiliation = await page('/affiliation')
+  for (const merchant of ['Domadoo', 'Amazon', 'Shelly (via le réseau Awin)', 'Zendure', 'ALLPOWERS']) assert.ok(affiliation.includes(merchant), `/affiliation : programme ${merchant} mentionné`)
   console.log(`SEO SSR valide : ${contentPaths.length} pages de contenu, sitemap, robots et 404.`)
 } finally {
   server.kill('SIGTERM')
