@@ -655,6 +655,87 @@ export const choiceGuides = [
             ]
           },
           {
+            "type": "figure",
+            "src": "/guides/zlinky-ou-shelly-pro-3em/ptec-hpjw.webp",
+            "alt": "Entité PTEC de Zigbee2MQTT en mode historique : période tarifaire en cours, valeur HPJW.",
+            "width": 1034,
+            "height": 242,
+            "caption": [
+              {
+                "text": "Entité "
+              },
+              {
+                "text": "PTEC",
+                "code": true
+              },
+              " en mode historique, option Tempo : la période tarifaire du jour remonte bien (HPJW)."
+            ]
+          },
+{
+            "type": "figure",
+            "src": "/guides/zlinky-ou-shelly-pro-3em/isousc-papp-optarif.webp",
+            "alt": "Entités ISOUSC, PAPP et OPTARIF de Zigbee2MQTT en mode historique : 45 A souscrits, 820 VA, option tarifaire « BBR( ».",
+            "width": 1034,
+            "height": 830,
+            "caption": [
+              {
+                "text": "Entités "
+              },
+              {
+                "text": "ISOUSC",
+                "code": true
+              },
+              ", ",
+              {
+                "text": "PAPP",
+                "code": true
+              },
+              " et ",
+              {
+                "text": "OPTARIF",
+                "code": true
+              },
+              " en mode historique : 45 A souscrits, 820 VA, option tarifaire « ",
+              {
+                "text": "BBR(",
+                "code": true
+              },
+              " ». La parenthèse seule est la valeur brute remontée par le module, elle n’est pas corrigée."
+            ]
+          },
+{
+            "type": "figure",
+            "src": "/guides/zlinky-ou-shelly-pro-3em/linkquality.webp",
+            "alt": "Entité linkquality de Zigbee2MQTT en mode historique, à 255 lqi.",
+            "width": 1034,
+            "height": 256,
+            "caption": [
+              {
+                "text": "Entité "
+              },
+              {
+                "text": "linkquality",
+                "code": true
+              },
+              " en mode historique : 255 lqi sur ce relevé, entre 200 et 255 le 9 décembre 2026, module installé à l’extérieur."
+            ]
+          },
+{
+            "type": "p",
+            "parts": [
+              {
+                "text": "Le lien radio tient à l’extérieur sur ce relevé : ",
+                "strong": true
+              },
+              "le ",
+              {
+                "text": "linkquality",
+                "code": true
+              },
+              " relevé le 9 décembre 2026 se situe entre 200 et 255 lqi, avec le module installé dehors, et les remontées continuent dans Home Assistant sans incident signalé."
+            ]
+          },
+          {
             "type": "p",
             "parts": [
               {
@@ -680,6 +761,14 @@ export const choiceGuides = [
               },
               " au format rail DIN, qui mesure le courant de chaque phase avec des pinces (TC 120 A). Il mesure la puissance active et apparente, la tension, le courant, le facteur de puissance et l'énergie, par phase, et il stocke au moins 45 jours de données à la minute. Il communique en Wi-Fi ou en Ethernet, en local, avec une API, du MQTT et une intégration Home Assistant officielle. Ce n'est pas un relais : il mesure, il ne coupe rien."
             ]
+          },
+          {
+            "type": "figure",
+            "src": "/guides/zlinky-ou-shelly-pro-3em/shelly-pro-3em-v2.png",
+            "alt": "Shelly Pro 3EM v2 : module à rail DIN et trois pinces de mesure de courant.",
+            "width": 1000,
+            "height": 1000,
+            "caption": "Shelly Pro 3EM v2 : le module au format rail DIN et ses trois pinces de mesure (TC 120 A). Visuel fourni par Shelly via le programme d’affiliation."
           },
           {
             "type": "p",
@@ -1124,7 +1213,7 @@ export const choiceGuides = [
       }
     ],
     "publishedAt": "2026-12-09T11:22:00+01:00",
-    "updatedAt": "2026-12-09T11:22:00+01:00",
+    "updatedAt": "2026-12-09T16:20:00+01:00",
     "documentaryComparison": true,
     "disclosureInHero": true,
     "heroDisclosure": "Ce guide contient trois liens affiliés : deux vers la boutique Shelly (via Awin), un vers Domadoo. Un achat par l’un d’eux, ou par la fiche DomoKlub liée, peut rémunérer DomoKlub, sans surcoût pour vous.",

@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process'
 import { createServer } from 'node:net'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
+import { existsSync } from 'node:fs'
 import { launchArticles, launchProducts } from '../apps/web/server/content/launch.js'
 import { productImages, showProductPhotos } from '../apps/web/app/data/productImages.js'
 import { affiliatePrograms } from '../apps/web/app/data/affiliatePrograms.js'
@@ -178,6 +179,24 @@ try {
       const guide = launchArticles.find(item => path.endsWith(`/${item.slug}`))
       const allowance = affiliateLinkRules[guide?.slug] || []
       assert.deepEqual(affiliateIssues(html, allowance), [], `${path}: liens affiliés`)
+      // Illustrations : fichier du dépôt, dimensions réelles, alt et légende, aucun lien ni balise externe.
+      const figures = [...html.matchAll(/<figure class="article-figure">([\s\S]*?)<\/figure>/g)].map(match => match[1])
+      for (const figure of figures) {
+        const src = figure.match(/<img[^>]*src="([^"]+)"/)?.[1] || ''
+        assert.match(src, /^\/guides\/[a-z0-9-]+\/[a-z0-9._-]+\.(?:webp|png|jpe?g|avif)$/, `${path}: illustration locale (${src || 'src absente'})`)
+        assert.match(figure, /<img[^>]*width="\d+"[^>]*height="\d+"/, `${path}: dimensions déclarées (${src})`)
+        assert.match(figure, /<img[^>]*alt="[^"]{20,}"/, `${path}: alt renseigné (${src})`)
+        assert.match(figure, /<figcaption>[\s\S]*\S[\s\S]*<\/figcaption>/, `${path}: légende (${src})`)
+        assert.ok(!/<a\b/i.test(figure), `${path}: aucun lien autour de l'illustration (${src})`)
+        assert.ok(existsSync(resolve(root, `apps/web/public${src}`)), `${path}: fichier présent (${src})`)
+      }
+      if (guide?.slug === 'zlinky-ou-shelly-pro-3em') {
+        assert.equal(figures.length, 4, `${path}: quatre illustrations (${figures.length})`)
+        assert.equal(figures.filter(figure => /mode historique/.test(figure)).length, 3, `${path}: trois captures en « mode historique »`)
+        assert.ok(figures.some(figure => /linkquality/.test(figure) && /200 et 255/.test(figure)), `${path}: relevé linkquality dans une légende`)
+        assert.ok(figures.some(figure => /shelly-pro-3em-v2\.png/.test(figure) && /programme d’affiliation/.test(figure)), `${path}: photo du Shelly Pro 3EM et son crédit`)
+        assert.ok(html.includes('"dateModified":"2026-12-09T16:20:00+01:00"'), `${path}: dateModified à jour`)
+      }
       // Comparatif documenté (produit non testé) : garde-fou sur l'en-tête, la note éditoriale et le corps de l'article.
       if (guide?.documentaryComparison) {
         assert.ok(graphTypes.includes('FAQPage'), `${path}: FAQPage JSON-LD`)
