@@ -4,6 +4,8 @@
 // Formats volontairement limités à ceux dont check-seo sait lire les dimensions (PNG, WebP).
 export const figureSrcPattern = /^\/guides\/[a-z0-9-]+\/[a-z0-9._-]+\.(?:webp|png)$/
 export const figureAltMin = 20
+// Budget d'alt : content.js tronque à cette longueur, l'audit refuse au-delà.
+export const figureAltMax = 300
 // Budget de légende : content.js tronque à cette longueur, l'audit refuse au-delà pour que
 // jamais une légende ne soit coupée en silence à l'affichage.
 export const figureCaptionMax = 600
@@ -38,6 +40,7 @@ export function auditFigures(slug, content) {
       // Le fichier doit être dans le dossier du guide : un visuel emprunté à un autre guide est refusé.
       else if (!src.startsWith(`/guides/${slug}/`)) issues.push(figureIssue(slug, position, `illustration hors du dossier du guide : ${src}`))
       if (alt.length < figureAltMin) issues.push(figureIssue(slug, position, `alt de ${alt.length} caractères, ${figureAltMin} minimum`))
+      if (alt.length > figureAltMax) issues.push(figureIssue(slug, position, `alt de ${alt.length} caractères, ${figureAltMax} maximum (il serait tronqué à l’affichage)`))
       if (!captionText.trim()) issues.push(figureIssue(slug, position, 'légende absente'))
       if (captionText.length > figureCaptionMax) issues.push(figureIssue(slug, position, `légende de ${captionText.length} caractères, ${figureCaptionMax} maximum (elle serait tronquée à l’affichage)`))
       if (!Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0 || width > 4000 || height > 4000) {

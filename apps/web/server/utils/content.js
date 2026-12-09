@@ -1,6 +1,6 @@
 import { launchArticles, launchProducts, launchOffers } from '../content/launch.js'
 import { isAllowedAffiliateHref } from './affiliateLinks.js'
-import { isLocalFigureSrc } from './figures.js'
+import { figureAltMax, figureCaptionMax, isLocalFigureSrc } from './figures.js'
 
 const articleTypes = new Set(['test', 'guide', 'tutorial', 'comparison', 'deal'])
 const sectionByType = { test: 'tests', guide: 'guides', tutorial: 'tutoriels', comparison: 'comparatifs', deal: 'bons-plans' }
@@ -45,8 +45,8 @@ function richText(value, max = 2000) {
 // Les règles vivent dans figures.js, partagées avec l'audit de check:seo (auditFigures).
 function articleFigure(block) {
   const src = cleanText(block?.src, 200)
-  const alt = cleanText(block?.alt, 300)
-  const caption = richText(block?.caption, 600)
+  const alt = cleanText(block?.alt, figureAltMax)
+  const caption = richText(block?.caption, figureCaptionMax)
   const width = Number(block?.width)
   const height = Number(block?.height)
   if (!isLocalFigureSrc(src) || !alt || !caption.length) return null

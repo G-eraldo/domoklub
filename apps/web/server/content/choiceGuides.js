@@ -568,10 +568,15 @@ export const choiceGuides = [
                 },
                 " en VA (",
                 {
+                  "text": "PAPP",
+                  "code": true
+                },
+                " en mode historique, ",
+                {
                   "text": "SINSTS",
                   "code": true
                 },
-                ") ;"
+                " en mode standard) ;"
               ],
               [
                 "la ",
@@ -975,10 +980,15 @@ export const choiceGuides = [
             "parts": [
               "Le Linky calcule ses valeurs efficaces de tension et de courant toutes les secondes, puis diffuse ses trames en continu. Le ZLinky lit ces trames ; Zigbee2MQTT remonte la puissance apparente (",
               {
+                "text": "PAPP",
+                "code": true
+              },
+              " en mode historique, ",
+              {
                 "text": "SINSTS",
                 "code": true
               },
-              ") sur changement et interroge la période tarifaire (",
+              " en mode standard) sur changement et interroge la période tarifaire (",
               {
                 "text": "PTEC",
                 "code": true
@@ -1242,7 +1252,7 @@ export const choiceGuides = [
       }
     ],
     "publishedAt": "2026-12-09T11:22:00+01:00",
-    "updatedAt": "2026-12-09T16:45:00+01:00",
+    "updatedAt": "2026-12-09T17:05:00+01:00",
     "documentaryComparison": true,
     "disclosureInHero": true,
     "heroDisclosure": "Ce guide contient trois liens affiliés : deux vers la boutique Shelly (via Awin), un vers Domadoo. Un achat par l’un d’eux, ou par la fiche DomoKlub liée, peut rémunérer DomoKlub, sans surcoût pour vous.",

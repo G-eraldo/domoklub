@@ -200,7 +200,8 @@ try {
     ['dimensions nulles', { sections: [{ blocks: [{ type: 'figure', src: '/guides/x/y.webp', alt: 'Un texte assez long pour passer', caption: 'x', width: 0, height: 10 }] }] }, 'dimensions invalides'],
     ['légende absente', { sections: [{ blocks: [{ type: 'figure', src: '/guides/x/y.webp', alt: 'Un texte assez long pour passer', caption: [], width: 10, height: 10 }] }] }, 'légende absente'],
     ['visuel emprunté à un autre guide', { sections: [{ blocks: [{ type: 'figure', src: '/guides/autre-guide/y.webp', alt: 'Un texte assez long pour passer', caption: 'x', width: 10, height: 10 }] }] }, 'hors du dossier du guide'],
-    ['légende trop longue', { sections: [{ blocks: [{ type: 'figure', src: '/guides/x/y.webp', alt: 'Un texte assez long pour passer', caption: 'a'.repeat(601), width: 10, height: 10 }] }] }, 'légende de 601 caractères']
+    ['légende trop longue', { sections: [{ blocks: [{ type: 'figure', src: '/guides/x/y.webp', alt: 'Un texte assez long pour passer', caption: 'a'.repeat(601), width: 10, height: 10 }] }] }, 'légende de 601 caractères'],
+    ['alt trop long', { sections: [{ blocks: [{ type: 'figure', src: '/guides/x/y.webp', alt: 'a'.repeat(301), caption: 'x', width: 10, height: 10 }] }] }, 'alt de 301 caractères']
   ]) {
     const issues = auditFigures('x', content)
     assert.ok(issues.some(issue => issue.includes(expected)), `illustrations : ${label} doit échouer (${issues.join(' | ') || 'aucun défaut'})`)
@@ -247,7 +248,7 @@ try {
         assert.ok(figures.some(figure => /linkquality/.test(figure) && /200 et 255/.test(figure)), `${path}: relevé linkquality dans une légende`)
         assert.ok(figures.some(figure => /shelly-pro-3em-v2\.png/.test(figure) && /programme d’affiliation/.test(figure)), `${path}: photo du Shelly Pro 3EM et son crédit`)
         assert.ok(html.includes('le compteur ne remonte que la puissance apparente en VA (PAPP)'), `${path}: PAPP en VA expliqué`)
-        assert.ok(html.includes('"dateModified":"2026-12-09T16:45:00+01:00"'), `${path}: dateModified à jour`)
+        assert.ok(html.includes('"dateModified":"2026-12-09T17:05:00+01:00"'), `${path}: dateModified à jour`)
       }
       // Comparatif documenté (produit non testé) : garde-fou sur l'en-tête, la note éditoriale et le corps de l'article.
       if (guide?.documentaryComparison) {
