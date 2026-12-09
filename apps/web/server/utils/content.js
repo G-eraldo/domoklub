@@ -121,6 +121,14 @@ function asPublicArticle(item, detail = false) {
     article.disclosureInHero = item.disclosureInHero === true
     // Texte propre au guide pour cette divulgation (sinon : « Aucun lien affilié dans ce guide… »).
     article.heroDisclosure = cleanText(item.heroDisclosure, 400)
+    // Image de partage propre au guide (og:image et image du schéma Article) : fichier du dépôt, dimensions et alt obligatoires.
+    const ogSrc = cleanText(item.ogImage?.src, 200)
+    const ogWidth = Number(item.ogImage?.width)
+    const ogHeight = Number(item.ogImage?.height)
+    const ogAlt = cleanText(item.ogImage?.alt, 300)
+    article.ogImage = /^\/guides\/[a-z0-9-]+\/[a-z0-9._-]+\.(?:jpe?g|png|webp)$/.test(ogSrc) && Number.isInteger(ogWidth) && Number.isInteger(ogHeight) && ogWidth > 0 && ogHeight > 0 && ogWidth <= 4000 && ogHeight <= 4000 && ogAlt
+      ? { src: ogSrc, width: ogWidth, height: ogHeight, alt: ogAlt }
+      : null
     // Phrase d'introduction des sources et ligne de clôture propres au guide (sinon, texte par défaut du gabarit).
     article.sourcesNote = cleanText(item.sourcesNote, 300)
     article.closingNote = richText(item.closingNote, 400)

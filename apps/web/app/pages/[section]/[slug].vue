@@ -1,6 +1,5 @@
 <script setup>
 import { sections, canonicalPath, publicRobots, safeJsonLd, breadcrumbJsonLd, defaultOgImage, useAbsoluteUrl } from '~/data/site.js'
-import { productImages, showProductPhotos } from '~/data/productImages.js'
 
 definePageMeta({ layout: 'default' })
 
@@ -26,10 +25,12 @@ const { data: tableOffers } = await useAsyncData(`table-offers-${slug}`, () => a
 // FAQ placée dans une section du guide (bloc « faq ») : pas de second bloc en fin d'article.
 const faqInSections = computed(() => Boolean(article.value?.sections?.some(part => part.blocks?.some(block => block.type === 'faq'))))
 const articleLabel = relatedSlug => guideList.value?.items?.find(item => item.slug === relatedSlug)?.title || relatedSlug.replaceAll('-', ' ')
-const leadImage = computed(() => showProductPhotos && relatedProducts.value.map(product => productImages[product.slug]).find(image => image && !image.generic))
-// Google accepte plusieurs formats d'image pour un article : photo produit carrée + visuel 1200 × 630.
+// Image de partage : celle du guide si elle est déclarée, sinon le visuel par défaut du site.
 const absoluteUrl = useAbsoluteUrl()
-const schemaImages = computed(() => [leadImage.value?.src, defaultOgImage.path].filter(Boolean).map(absoluteUrl))
+const socialImage = computed(() => article.value?.ogImage || {
+  src: defaultOgImage.path, width: defaultOgImage.width, height: defaultOgImage.height, alt: defaultOgImage.alt
+})
+const schemaImages = computed(() => [socialImage.value.src].map(absoluteUrl))
 const approvedRobots = publicRobots()
 useSeoMeta({
   title: computed(() => article.value ? (article.value.seoTitle || `${article.value.title} · DomoKlub`) : `${section.title} · DomoKlub`),
@@ -37,6 +38,10 @@ useSeoMeta({
   ogTitle: computed(() => article.value?.title || section.title),
   ogDescription: computed(() => article.value?.excerpt || section.description),
   ogType: 'article',
+  ogImage: computed(() => absoluteUrl(socialImage.value.src)),
+  ogImageWidth: computed(() => socialImage.value.width),
+  ogImageHeight: computed(() => socialImage.value.height),
+  ogImageAlt: computed(() => socialImage.value.alt),
   articlePublishedTime: computed(() => article.value?.publishedAt || undefined),
   articleModifiedTime: computed(() => article.value?.updatedAt || undefined),
   robots: computed(() => article.value?.editorialStatus === 'review' ? 'noindex,follow' : approvedRobots)
@@ -56,7 +61,11 @@ const articleSchema = computed(() => article.value?.editorialStatus === 'approve
   mainEntityOfPage: canonicalUrl,
   datePublished: article.value.publishedAt,
   dateModified: article.value.updatedAt || article.value.publishedAt,
-  author: { '@type': 'Person', '@id': authorId, name: 'Gérald François', url: authorUrl },
+  author: {
+    '@type': 'Person', '@id': authorId, name: 'Gérald François', url: authorUrl,
+    jobTitle: 'Éditeur de DomoKlub',
+    description: "Gérald François documente la domotique qu'il installe chez lui : compteur Linky en mode historique, volets roulants, éclairage, capteurs et prises connectées, avec le suivi de consommation dans Home Assistant. Il publie ses relevés réels et signale ce qu'il n'a pas testé."
+  },
   publisher: { '@id': publisherId }
   }, ...(article.value.faq?.length ? [{ '@type': 'FAQPage', mainEntity: article.value.faq.map(entry => ({ '@type': 'Question', name: entry.q, acceptedAnswer: { '@type': 'Answer', text: entry.a } })) }] : []), breadcrumbJsonLd([{ name: 'Accueil', path: '/' }, { name: section.title, path: `/${route.params.section}` }, { name: article.value.title, path: route.path }], absoluteUrl)]
 }) : null)
