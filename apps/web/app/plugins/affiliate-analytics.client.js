@@ -19,7 +19,7 @@ function merchantOf(href) {
 function locationOf(link) {
   if (link.classList.contains('hero-affiliate-button')) return 'en_tete_fiche'
   if (link.closest('.offer-card')) return 'liste_offres'
-  if (link.closest('.prose')) return 'texte_guide'
+  if (link.closest('.prose') || link.closest('.lead')) return 'texte_guide'
   return 'autre'
 }
 

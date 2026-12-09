@@ -5,7 +5,7 @@
 // qui le refuse en amont avec un message explicite ; la garantie vaut quand la CI
 // passe, pas pour une publication faite sans elle.
 export const affiliateLinkRules = {
-  // Décision de Geraldo (09/12/2026) : 2 liens Shelly (fin §3, §7 liaison Zendure) et 1 lien Domadoo (fin §2), rien dans le tableau.
+  // Décision de Geraldo (09/12/2026, revue le 09/12) : 2 liens Shelly (verdict en introduction, fin §3) et 2 liens Domadoo (verdict, fin §2), rien dans le tableau.
   'zlinky-ou-shelly-pro-3em': [
     {
       program: 'Shelly (Awin 121790)',
@@ -15,7 +15,7 @@ export const affiliateLinkRules = {
     {
       program: 'Domadoo',
       href: 'https://www.domadoo.fr/fr/eco-energie/7492-lixee-module-tic-vers-zigbee-30-pour-compteur-linky-v2-zlinky-v4000-0014-3770014375179.html?domid=159',
-      count: 1
+      count: 2
     }
   ]
   // Zendure (Awin 68786) et ALLPOWERS FR (Awin 98667) : programmes actifs sur le site,

@@ -108,7 +108,8 @@ function asPublicArticle(item, detail = false) {
   article.section = sectionByType[article.type]
   if (detail) {
     article.body = cleanText(item.body, 50000)
-    article.intro = cleanText(item.intro, 1200)
+    // Introduction : texte simple ou segments avec liens affiliés, comme le reste du contenu.
+    article.intro = richText(item.intro, 1200)
     article.sections = Array.isArray(item.sections) ? item.sections.slice(0, 16).map(section => ({
       sources: safeSources(section?.sources),
       id: cleanSlug(section?.id), title: cleanText(section?.title, 160),

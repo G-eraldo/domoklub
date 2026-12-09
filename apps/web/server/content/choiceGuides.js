@@ -433,7 +433,13 @@ export const choiceGuides = [
     "title": "ZLinky ou Shelly Pro 3EM : quel matériel pour suivre sa consommation ?",
     "seoTitle": "ZLinky ou Shelly Pro 3EM : lequel choisir ? · DomoKlub",
     "excerpt": "ZLinky TIC ou Shelly Pro 3EM pour suivre sa consommation : ce que chacun mesure, la cadence, Tempo, le solaire et l'installation au tableau.",
-    "intro": "Le ZLinky suffit pour le total de la maison dans Home Assistant si le compteur est accessible et à portée Zigbee : il se clipse sur la prise TIC, sans électricien, et donne les index en kWh, la puissance apparente et la période tarifaire. Pour les watts par phase, le solaire ou une batterie Zendure, c'est le Shelly Pro 3EM.",
+    "intro": [
+      "Le ",
+      { "text": "ZLinky", "href": "https://www.domadoo.fr/fr/eco-energie/7492-lixee-module-tic-vers-zigbee-30-pour-compteur-linky-v2-zlinky-v4000-0014-3770014375179.html?domid=159" },
+      " (lien affilié) suffit pour le total de la maison dans Home Assistant si le compteur est accessible et à portée Zigbee : il se clipse sur la prise TIC, sans électricien, et donne les index en kWh, la puissance apparente et la période tarifaire. Pour les watts par phase, le solaire ou une batterie Zendure, c’est le ",
+      { "text": "Shelly Pro 3EM", "href": "https://www.awin1.com/cread.php?awinmid=121790&awinaffid=3176953&ued=https%3A%2F%2Fwww.shelly.com%2Ffr%2Fproducts%2Fshelly-pro-3em-v2" },
+      " (lien affilié)."
+    ],
     "editorialNote": [
       {
         "text": "Comparatif documenté : produit non testé par la rédaction.",
@@ -1077,13 +1083,7 @@ export const choiceGuides = [
           },
           {
             "type": "p",
-            "parts": [
-              {
-                "text": "Le Shelly Pro 3EM sur la boutique Shelly",
-                "href": "https://www.awin1.com/cread.php?awinmid=121790&awinaffid=3176953&ued=https%3A%2F%2Fwww.shelly.com%2Ffr%2Fproducts%2Fshelly-pro-3em-v2"
-              },
-              " (lien affilié) : la boutique le vend en version v2 ; vérifiez sa compatibilité avec la liaison locale Zendure, comme indiqué en section 3."
-            ]
+            "parts": "La boutique Shelly vend ce modèle en version v2, même code modèle SPEM-003CEBEU : vérifiez sa compatibilité avec la liaison locale Zendure, comme indiqué en section 3."
           },
           {
             "type": "p",
@@ -1249,10 +1249,10 @@ export const choiceGuides = [
       }
     ],
     "publishedAt": "2026-12-09T11:22:00+01:00",
-    "updatedAt": "2026-12-09T17:50:00+01:00",
+    "updatedAt": "2026-12-09T18:35:00+01:00",
     "documentaryComparison": true,
     "disclosureInHero": true,
-    "heroDisclosure": "Ce guide contient trois liens affiliés : deux vers la boutique Shelly (via Awin), un vers Domadoo. Un achat par l’un d’eux, ou par la fiche DomoKlub liée, peut rémunérer DomoKlub, sans surcoût pour vous.",
+    "heroDisclosure": "Ce guide contient quatre liens affiliés : deux vers la boutique Shelly (via Awin), deux vers Domadoo. Un achat par l’un d’eux, ou par la fiche DomoKlub liée, peut rémunérer DomoKlub, sans surcoût pour vous.",
     "ogImage": {"src": "/guides/zlinky-ou-shelly-pro-3em/og-papp-24h-1200x630.jpg", "width": 1200, "height": 630, "alt": "Courbe de la puissance apparente relevée sur 24 heures par un compteur Linky dans Home Assistant."},
     "sources": [
       {
