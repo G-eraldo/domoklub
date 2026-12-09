@@ -60,7 +60,7 @@ export const choiceGuides = [
           "Trois limites à connaître avant d'acheter, et un dépannage utile :"
         ],
         "bullets": [
-          "Puissance apparente ≠ puissance réelle. Le compteur donne des VA, pas des watts. L'écart dépend du facteur de puissance de vos appareils. Pour un suivi de facture, ce sont les index en kWh qui comptent.",
+          "Puissance apparente ≠ puissance réelle. Le compteur donne une puissance apparente instantanée en VA. Il expose aussi une puissance active en W, mais c'est le dernier point complet de la courbe de charge, donc une moyenne (30 minutes pour un site BT ≤ 36 kVA) : ce n'est pas une puissance instantanée. L'écart entre VA et W dépend du facteur de puissance de vos appareils. Pour un suivi de facture, ce sont les index en kWh qui comptent.",
           "Pas de détail par appareil. Le compteur voit la maison entière. Un talon de 300 W à 3 h du matin est une information, pas une identification : il faut ensuite isoler.",
           "Le compteur doit être à portée du réseau Zigbee. En maison, le Linky est souvent en limite de propriété ou dans un coffret extérieur : c'est le principal échec d'installation. Un routeur Zigbee intermédiaire, ou un module alimenté plus proche, règle parfois le problème ; sinon la méthode ne vaut pas.",
           "Dépannage : après une mise à jour du Linky ou une coupure, si la LED du module reste éteinte, LiXee conseille de le débrancher au moins 30 minutes (point documenté sur la fiche produit)."
@@ -138,6 +138,9 @@ export const choiceGuides = [
     "relatedProducts": [
       "lixee-zlinky-tic",
       "nous-a7z"
+    ],
+    "relatedArticles": [
+      "zlinky-ou-shelly-pro-3em"
     ],
     "publishedAt": "2026-11-28",
     "updatedAt": "2026-11-28",
@@ -408,6 +411,733 @@ export const choiceGuides = [
       { label: 'SONOFF — manuel SNZB-04P', url: sensorManual },
       { label: 'NodOn — fiche technique SIN-4-1-20', url: nodonDoc },
       { label: 'Zigbee2MQTT — adaptateurs pris en charge', url: z2mAdapters }
+    ]
+  }
+,
+  // Comparatif documenté ZLinky / Shelly Pro 3EM (article A du plan J100 v5) : brouillon de Nestor, GO rédaction de Blaise
+  // du 09/12/2026. Shelly Pro 3EM non testé par la rédaction : aucun lien marchand Shelly, aucun prix, aucun Review.
+  // publishedAt / updatedAt : à aligner sur le jour réel de mise en ligne (jamais antérieur).
+  {
+    "documentId": "local-guide-zlinky-ou-shelly-pro-3em",
+    "editorialStatus": "approved",
+    "type": "guide",
+    "topic": "energie",
+    "slug": "zlinky-ou-shelly-pro-3em",
+    "title": "ZLinky ou Shelly Pro 3EM : quel matériel pour suivre sa consommation ?",
+    "seoTitle": "ZLinky ou Shelly Pro 3EM : lequel choisir ? · DomoKlub",
+    "excerpt": "ZLinky TIC ou Shelly Pro 3EM pour suivre sa consommation : ce que chacun mesure, la cadence, Tempo, le solaire et l'installation au tableau.",
+    "intro": "Le ZLinky suffit pour le total de la maison dans Home Assistant si le compteur est accessible et à portée Zigbee : il se clipse sur la prise TIC, sans électricien, et donne les index en kWh, la puissance apparente et la période tarifaire. Pour les watts par phase, le solaire ou une batterie Zendure, c'est le Shelly Pro 3EM.",
+    "editorialNote": [
+      {
+        "text": "Comparatif documenté : produit non testé par la rédaction.",
+        "strong": true
+      },
+      " Le ZLinky est en service chez Gérald ; le Shelly Pro 3EM est décrit ici à partir de sa documentation officielle, sans mesure sur une installation. Les critères et les limites de cette comparaison sont écrits plus bas."
+    ],
+    "sections": [
+      {
+        "id": "mesures",
+        "title": "1. Ce que chaque appareil mesure, et où",
+        "blocks": [
+          {
+            "type": "table",
+            "columns": [
+              "Critère",
+              "ZLinky TIC",
+              "Shelly Pro 3EM"
+            ],
+            "rows": [
+              [
+                "Où il se branche",
+                "Sur la prise de téléinformation (TIC) du Linky, se clipse ; aucun câblage",
+                "Au tableau, sur rail DIN, avec trois pinces (transformateurs de courant) autour des conducteurs de phase"
+              ],
+              [
+                "Ce qu'il voit",
+                "Le logement entier, tel que le compteur le mesure",
+                "Les trois phases, ou trois circuits distincts en monophasé"
+              ],
+              [
+                "Grandeurs",
+                "Index en kWh, puissance apparente instantanée en VA, dernier point de courbe de charge en W, période tarifaire",
+                "Puissance active et apparente en W et VA par phase, tension, courant, facteur de puissance, énergie"
+              ],
+              [
+                "Cadence",
+                "Puissance apparente remontée sur changement ; période tarifaire (lecture seule) interrogée toutes les 600 s ; puissance active en W = point de courbe de charge, moyenne de 30 min",
+                "Remontée sur changement en local ; historique interne de 45 jours à la minute"
+              ],
+              [
+                "Tarif",
+                "La période tarifaire en cours, donc la couleur Tempo du jour",
+                "Aucune notion de tarif"
+              ],
+              [
+                "Injection solaire",
+                "Oui, en mode TIC standard avec l'option production : VA injectée et index d'injection",
+                "Oui, mesure dans les quatre quadrants, phase par phase"
+              ],
+              [
+                "Dans Home Assistant",
+                [
+                  "Zigbee2MQTT (ZHA non confirmé par DomoKlub pour ce module ; voir ",
+                  {
+                    "text": "ZHA ou Zigbee2MQTT",
+                    "to": "/guides/zha-ou-zigbee2mqtt"
+                  },
+                  ")"
+                ],
+                "Intégration Shelly officielle, en local, sans cloud"
+              ],
+              [
+                "Électricien",
+                "Non",
+                "Oui, selon la notice Shelly"
+              ]
+            ]
+          },
+          {
+            "type": "p",
+            "parts": "Les prix du jour sont chez le marchand ; ce comparatif ne les reprend pas, parce qu'ils changent et qu'ils ne départagent pas ces deux matériels sur l'usage."
+          }
+        ]
+      },
+      {
+        "id": "zlinky",
+        "title": "2. Le ZLinky : la maison entière, sans toucher au tableau",
+        "blocks": [
+          {
+            "type": "p",
+            "parts": [
+              "Le compteur Linky expose une ",
+              {
+                "text": "téléinformation client (TIC)",
+                "strong": true
+              },
+              " : une liaison série filaire qui diffuse en continu les données du compteur, et qui alimente au passage le module. Le ZLinky se clipse sur cette prise, sans pile et sans coupure de courant à prévoir. C'est ce qui explique son intérêt : aucun électricien, aucun passage dans le tableau."
+            ]
+          },
+          {
+            "type": "p",
+            "parts": [
+              "Deux modes coexistent, et c'est le premier point à vérifier avant d'acheter. En ",
+              {
+                "text": "mode historique",
+                "strong": true
+              },
+              ", le Linky restitue des trames proches des anciens compteurs ; en ",
+              {
+                "text": "mode standard",
+                "strong": true
+              },
+              ", plus rapide, il expose davantage de données, dont les valeurs par phase. Les compteurs sortent d'usine en mode historique, et la bascule est réalisée par Enedis, pas depuis Home Assistant. Deux conséquences pratiques : les abonnements particuliers, comme les heures super creuses, exigent le mode standard, et la production solaire aussi."
+            ]
+          },
+          {
+            "type": "p",
+            "parts": "Ce que le module remonte dans Zigbee2MQTT :"
+          },
+          {
+            "type": "ul",
+            "items": [
+              [
+                "les ",
+                {
+                  "text": "index de consommation en kWh",
+                  "strong": true
+                },
+                " (par exemple ",
+                {
+                  "text": "EASF01",
+                  "code": true
+                },
+                ", l'index 01) ;"
+              ],
+              [
+                "la ",
+                {
+                  "text": "puissance apparente instantanée",
+                  "strong": true
+                },
+                " en VA (",
+                {
+                  "text": "SINSTS",
+                  "code": true
+                },
+                ") ;"
+              ],
+              [
+                "la ",
+                {
+                  "text": "période tarifaire",
+                  "strong": true
+                },
+                " en cours (",
+                {
+                  "text": "PTEC",
+                  "code": true
+                },
+                "), donc le repérage heures pleines / heures creuses et, en Tempo, la couleur du jour."
+              ]
+            ]
+          },
+          {
+            "type": "p",
+            "parts": [
+              "Il expose aussi une puissance active en W (",
+              {
+                "text": "CCASN",
+                "code": true
+              },
+              "), mais attention : ce n'est pas une mesure instantanée. C'est le dernier point complet de la courbe de charge, c'est-à-dire une moyenne sur la période d'enregistrement du compteur — 30 minutes pour un site BT ≤ 36 kVA dans la procédure Enedis. Un relevé en W qui bouge lentement, toutes les demi-heures, n'est pas un bug : c'est la nature de cette donnée."
+            ]
+          },
+          {
+            "type": "p",
+            "parts": "Trois limites à connaître :"
+          },
+          {
+            "type": "ul",
+            "items": [
+              [
+                {
+                  "text": "La portée Zigbee.",
+                  "strong": true
+                },
+                " Le Linky est souvent en limite de propriété ou dans un coffret extérieur : c'est le principal échec d'installation. Testez avant d'acheter, ou prévoyez un routeur intermédiaire ; voir ",
+                {
+                  "text": "Améliorer la portée du réseau Zigbee",
+                  "to": "/guides/ameliorer-portee-reseau-zigbee"
+                },
+                "."
+              ],
+              [
+                {
+                  "text": "Pas de détail par circuit.",
+                  "strong": true
+                },
+                " Le compteur voit la maison entière. Pour isoler un appareil, il faut une prise à mesure ou une pince dédiée."
+              ],
+              [
+                {
+                  "text": "Le module route le Zigbee avec parcimonie.",
+                  "strong": true
+                },
+                " À partir du firmware V7, il peut relayer jusqu'à cinq appareils, mais il est alimenté par le Linky avec très peu d'énergie : LiXee publie une version « Limited » pour les réseaux très maillés. Ce n'est pas un routeur à installer au fond du jardin."
+              ]
+            ]
+          },
+          {
+            "type": "p",
+            "parts": [
+              {
+                "text": "Ce que DomoKlub a réellement fait.",
+                "strong": true
+              },
+              " Le module est branché sur le compteur de Gérald, intégré à Zigbee2MQTT sous le nom « Compteur » ; les données remontent dans Home Assistant sans incident signalé. Aucune comparaison avec les index d'une facture n'a été fournie, la fréquence de remontée n'a pas été mesurée, et aucune durée d'usage n'est documentée à ce jour. Pour le tutoriel d'intégration, voir ",
+              {
+                "text": "Suivre sa consommation électrique dans Home Assistant",
+                "to": "/guides/suivre-consommation-electrique-home-assistant"
+              },
+              " et la fiche ",
+              {
+                "text": "LiXee ZLinky TIC V2",
+                "to": "/produits/lixee-zlinky-tic"
+              },
+              "."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "shelly-pro-3em",
+        "title": "3. Le Shelly Pro 3EM : les watts, phase par phase, au tableau",
+        "blocks": [
+          {
+            "type": "p",
+            "parts": [
+              "Le Shelly Pro 3EM est un ",
+              {
+                "text": "compteur d'énergie triphasé",
+                "strong": true
+              },
+              " au format rail DIN, qui mesure le courant de chaque phase avec des pinces (TC 120 A). Il mesure la puissance active et apparente, la tension, le courant, le facteur de puissance et l'énergie, par phase, et il stocke au moins 45 jours de données à la minute. Il communique en Wi-Fi ou en Ethernet, en local, avec une API, du MQTT et une intégration Home Assistant officielle. Ce n'est pas un relais : il mesure, il ne coupe rien."
+            ]
+          },
+          {
+            "type": "p",
+            "parts": "Deux usages distincts, selon le profil choisi :"
+          },
+          {
+            "type": "ul",
+            "items": [
+              [
+                "en ",
+                {
+                  "text": "triphasé",
+                  "strong": true
+                },
+                ", il mesure les trois phases et donne un total ;"
+              ],
+              [
+                "en ",
+                {
+                  "text": "monophasé",
+                  "strong": true
+                },
+                ", il expose trois canaux séparés : de quoi suivre trois circuits différents, à condition que ces circuits passent par le tableau et que chacun porte au moins 500 W. Shelly indique un plancher de 500 W par canal pour la calibration entre canaux (« Channel-to-channel calibration minimum load 500 W per channel », base de connaissances, consultée le 09/12/2026). Un canal qui suivrait l'éclairage ou les veilles resterait sous ce seuil : mieux vaut viser chauffage, borne ou chauffe-eau qu'un « reste de la maison »."
+              ]
+            ]
+          },
+          {
+            "type": "p",
+            "parts": [
+              "Sa précision est annoncée en ",
+              {
+                "text": "classe B",
+                "strong": true
+              },
+              " pour l'énergie active, avec 1 % selon la validation interne de Shelly, et ±1 % entre 2 et 120 A. En dessous de 30 VA sur un canal, la puissance s'affiche mais l'énergie n'est plus cumulée : un appareil en veille n'est pas compté."
+            ]
+          },
+          {
+            "type": "p",
+            "parts": "Les limites, dans l'ordre où elles se posent :"
+          },
+          {
+            "type": "ul",
+            "items": [
+              [
+                {
+                  "text": "Il faut un neutre",
+                  "strong": true
+                },
+                " et de la place pour un module de 19 mm dans le tableau, à proximité des conducteurs à mesurer."
+              ],
+              [
+                {
+                  "text": "L'installation est une intervention au tableau.",
+                  "strong": true
+                },
+                " La notice Shelly demande un électricien qualifié, et DomoKlub ne donne aucune consigne de câblage au-delà de cette notice."
+              ],
+              [
+                {
+                  "text": "Il ne connaît pas le tarif.",
+                  "strong": true
+                },
+                " Il mesure des watts et des kilowattheures, pas des euros ni des couleurs Tempo."
+              ],
+              [
+                {
+                  "text": "Il ne remplace pas le compteur Enedis.",
+                  "strong": true
+                },
+                " C'est un appareil de mesure, pas un compteur de facturation."
+              ]
+            ]
+          },
+          {
+            "type": "p",
+            "parts": [
+              "La boutique Shelly France vend ce modèle sous le nom « Shelly PRO 3EM 120A v2 » (même référence SPEM-003CEBEU). Le document Zendure cité en section 7, daté du 18 octobre 2024, parle du « Pro 3EM » sans mentionner cette version : vérifiez la compatibilité sur la fiche Zendure avant de vous décider."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "va-w-courbe-de-charge",
+        "title": "4. VA, W et courbe de charge : le point qui change l'usage",
+        "blocks": [
+          {
+            "type": "p",
+            "parts": "Trois mots, trois usages :"
+          },
+          {
+            "type": "ul",
+            "items": [
+              [
+                "le ",
+                {
+                  "text": "watt (W)",
+                  "strong": true
+                },
+                " est la puissance réelle, celle qui chauffe, éclaire ou fait tourner ;"
+              ],
+              [
+                "le ",
+                {
+                  "text": "voltampère (VA)",
+                  "strong": true
+                },
+                " est la puissance apparente, toujours supérieure ou égale au W ; le rapport entre les deux est le facteur de puissance ;"
+              ],
+              [
+                "le ",
+                {
+                  "text": "kilowattheure (kWh)",
+                  "strong": true
+                },
+                " est l'énergie, et c'est lui qui figure sur la facture."
+              ]
+            ]
+          },
+          {
+            "type": "p",
+            "parts": "La souscription, elle, est en kVA : c'est pour cela que le VA n'est pas une donnée inutile, il dit à quelle distance vous êtes de votre abonnement."
+          },
+          {
+            "type": "p",
+            "parts": "Exemple de calcul, reproductible : un appareil de 2 000 W avec un facteur de puissance de 0,9 appelle 2 000 ÷ 0,9 ≈ 2 222 VA. Un relevé en VA paraîtra donc supérieur à la plaque de l'appareil, sans que personne ne consomme davantage."
+          },
+          {
+            "type": "p",
+            "parts": "C'est ici que les deux matériels divergent vraiment :"
+          },
+          {
+            "type": "ul",
+            "items": [
+              [
+                "le ",
+                {
+                  "text": "ZLinky",
+                  "strong": true
+                },
+                " donne le VA instantané, et le W seulement comme moyenne du dernier point de courbe de charge ;"
+              ],
+              [
+                "le ",
+                {
+                  "text": "Shelly",
+                  "strong": true
+                },
+                " donne le W et le VA instantanés, phase par phase, avec le facteur de puissance."
+              ]
+            ]
+          },
+          {
+            "type": "p",
+            "parts": "Pour comprendre une facture, les index en kWh suffisent. Pour savoir ce qui tourne à 19 h, ou ce que produit le solaire à midi, il faut des W instantanés. Pour vérifier la marge sous l'abonnement, le VA est la bonne unité — et les deux appareils le fournissent."
+          }
+        ]
+      },
+      {
+        "id": "cadence",
+        "title": "5. La cadence : ce que chacun peut attraper",
+        "blocks": [
+          {
+            "type": "p",
+            "parts": [
+              "Le Linky calcule ses valeurs efficaces de tension et de courant toutes les secondes, puis diffuse ses trames en continu. Le ZLinky lit ces trames ; Zigbee2MQTT remonte la puissance apparente (",
+              {
+                "text": "SINSTS",
+                "code": true
+              },
+              ") sur changement et interroge la période tarifaire (",
+              {
+                "text": "PTEC",
+                "code": true
+              },
+              "), en lecture seule, toutes les 600 secondes par défaut. La cadence utile dépend donc de la configuration du module et du compteur, pas d'une promesse de « temps réel »."
+            ]
+          },
+          {
+            "type": "p",
+            "parts": [
+              "Le Shelly remonte les changements en local et garde un historique à la minute. Un pic de deux minutes, four et borne de recharge en même temps, sera visible dans l'historique du Shelly. Sur le ZLinky, la puissance en W est un point de courbe de charge, donc une moyenne sur 30 minutes pour un site BT ≤ 36 kVA : le pic y est lissé, pas manqué à l'interrogation. La puissance apparente (VA), elle, est remontée sur changement ; les valeurs en lecture seule, dont la période tarifaire (",
+              {
+                "text": "PTEC",
+                "code": true
+              },
+              "), sont interrogées toutes les 600 s par défaut."
+            ]
+          },
+          {
+            "type": "p",
+            "parts": "Est-ce grave ? Pour piloter Tempo, non : un changement de période tarifaire n'a pas besoin d'une résolution à la seconde, et un total de 30 minutes suffit à décider. Pour chasser un pic de puissance, oui : c'est un usage de compteur à pinces."
+          }
+        ]
+      },
+      {
+        "id": "tempo",
+        "title": "6. Tempo : qui connaît la couleur",
+        "blocks": [
+          {
+            "type": "p",
+            "parts": [
+              "C'est l'argument le plus simple en faveur du ZLinky. La TIC transporte la ",
+              {
+                "text": "période tarifaire en cours",
+                "strong": true
+              },
+              " (",
+              {
+                "text": "PTEC",
+                "code": true
+              },
+              ") : heures pleines ou creuses, et en Tempo les six périodes (bleu, blanc, rouge, en HP et HC). Le module la remonte telle quelle, sans dépendance à un service extérieur. ",
+              {
+                "text": "PTEC",
+                "code": true
+              },
+              " étant en lecture seule, Zigbee2MQTT l'interroge toutes les 600 s par défaut : la bascule peut apparaître avec quelques minutes de retard, sans conséquence à l'échelle d'une heure creuse. Selon le mode et le compteur, la couleur du lendemain est aussi disponible, mais elle n'est pas garantie partout : à vérifier chez vous avant d'en faire une automatisation critique."
+            ]
+          },
+          {
+            "type": "p",
+            "parts": "Le Shelly, lui, ne sait rien du tarif. Pour connaître la couleur Tempo dans Home Assistant, il faut une intégration qui interroge RTE, par exemple l'intégration communautaire RTE Tempo, ou les données d'un fournisseur. Cela fonctionne, mais ajoute une dépendance et une configuration là où le ZLinky lit l'information sur le compteur."
+          },
+          {
+            "type": "p",
+            "parts": "Pour un foyer en Tempo qui veut décaler le lave-linge ou la recharge, le ZLinky est donc le chemin le plus court. Le Shelly reste le bon outil pour mesurer ce que ces décalages changent, en watts."
+          }
+        ]
+      },
+      {
+        "id": "solaire-zendure",
+        "title": "7. Solaire et batterie Zendure",
+        "blocks": [
+          {
+            "type": "p",
+            "parts": "Les deux appareils peuvent voir l'injection, mais pas au même niveau."
+          },
+          {
+            "type": "p",
+            "parts": [
+              "Le ZLinky le fait en ",
+              {
+                "text": "mode standard",
+                "strong": true
+              },
+              ", avec l'option production de Zigbee2MQTT : il expose alors la puissance apparente injectée et l'index d'injection, pour la maison entière. C'est suffisant pour suivre la production d'un kit et vérifier qu'elle est autoconsommée, pas pour savoir quelle phase produit."
+            ]
+          },
+          {
+            "type": "p",
+            "parts": [
+              "Le Shelly mesure l'injection par phase, dans les quatre quadrants. C'est aussi lui que Zendure documente comme compteur pour la ",
+              {
+                "text": "communication locale",
+                "strong": true
+              },
+              " de la batterie Hyper 2000 : application au moins 5.3.0, firmware Master au moins 2.1.14, et uniquement le Pro 3EM — l'ancien Shelly 3EM ne fait que du cloud. Un seul Pro 3EM peut établir une liaison locale avec un Hyper 2000 ; le second passe par le cloud. La même liaison fonctionne avec Zenlink."
+            ]
+          },
+          {
+            "type": "p",
+            "parts": "Autrement dit : si le projet est de piloter une batterie Zendure en local, le ZLinky n'entre pas dans la boucle, et le choix est vite fait. Sans batterie, l'argument tombe."
+          }
+        ]
+      },
+      {
+        "id": "donnees-enedis",
+        "title": "8. La troisième voie : les données Enedis, sans matériel",
+        "blocks": [
+          {
+            "type": "p",
+            "parts": "Il existe une option sans rien acheter : les données de comptage collectées par Enedis. La courbe de charge est enregistrée au pas de 30 minutes pour un site BT ≤ 36 kVA, avec une remontée quotidienne dans le système d'Enedis, après consentement du client. Vous obtenez l'historique, pas le direct : ni pilotage, ni détail par circuit, ni automatisation sur un pic."
+          },
+          {
+            "type": "p",
+            "parts": "C'est utile pour analyser un mois, comparer deux hivers ou vérifier une facture. Ce n'est pas un capteur Home Assistant."
+          },
+          {
+            "type": "p",
+            "parts": [
+              "Pour replacer ce choix dans l'ensemble du sujet, voir le thème ",
+              {
+                "text": "Énergie",
+                "to": "/themes/energie"
+              },
+              "."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tableau-de-decision",
+        "title": "9. Tableau de décision",
+        "blocks": [
+          {
+            "type": "table",
+            "columns": [
+              "Votre question",
+              "Le bon matériel",
+              "Pourquoi"
+            ],
+            "rows": [
+              [
+                "« Combien consomme la maison, sans électricien ? »",
+                "ZLinky",
+                "Se clipse sur la TIC, donne les index en kWh"
+              ],
+              [
+                "« Je suis en Tempo et je veux automatiser »",
+                "ZLinky",
+                "La période tarifaire vient du compteur, sans intégration RTE"
+              ],
+              [
+                "« Quelle phase produit, à midi ? »",
+                "Shelly Pro 3EM",
+                "W et VA par phase, dans les quatre quadrants"
+              ],
+              [
+                "« Je veux piloter une batterie Zendure en local »",
+                "Shelly Pro 3EM",
+                "Seul Shelly pris en charge pour la liaison locale"
+              ],
+              [
+                "« Je veux séparer chauffage, borne et maison »",
+                "Shelly Pro 3EM",
+                "Trois canaux en profil monophasé"
+              ],
+              [
+                "« Je veux juste analyser ma consommation d'hier »",
+                "Données Enedis",
+                "Pas de matériel, mais pas de temps réel"
+              ],
+              [
+                "« Mon Linky est loin, sans Zigbee »",
+                "Shelly ou Enedis",
+                "La portée est le point faible du ZLinky"
+              ],
+              [
+                "« Je veux les deux »",
+                "ZLinky + Shelly",
+                "Rôles distincts : tarif et index d'un côté, puissance par phase de l'autre"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "installation-securite",
+        "title": "10. Installation et sécurité",
+        "blocks": [
+          {
+            "type": "p",
+            "parts": [
+              {
+                "text": "ZLinky.",
+                "strong": true
+              },
+              " Pas d'électricien : le module se clipse sur la prise TIC, si le compteur est accessible. Le geste se limite à cette prise : on retire le cache prévu, on ne touche pas aux bornes de puissance. Si la LED reste éteinte après une mise à jour du compteur ou une coupure, LiXee conseille de débrancher le module au moins 30 minutes."
+            ]
+          },
+          {
+            "type": "p",
+            "parts": [
+              {
+                "text": "Shelly Pro 3EM.",
+                "strong": true
+              },
+              " La notice est explicite : le montage et le raccordement au réseau doivent être réalisés par un électricien qualifié, hors tension. Le module demande un neutre, trois pinces autour des conducteurs de phase, et ne doit pas être installé dans un endroit humide. Aucune consigne de câblage n'est donnée ici au-delà de cette notice : c'est le rôle de l'électricien qui intervient."
+            ]
+          },
+          {
+            "type": "p",
+            "parts": [
+              {
+                "text": "Les deux.",
+                "strong": true
+              },
+              " Dans un logement loué ou un immeuble collectif, le tableau et le compteur ne sont pas toujours accessibles. Vérifiez ce point avant de commander : c'est le seul blocage qui ne se règle pas avec un logiciel."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "questions-frequentes",
+        "title": "11. Questions fréquentes",
+        "blocks": [
+          {
+            "type": "faq"
+          }
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Le Shelly Pro 3EM peut-il remplacer le Linky ?",
+        "a": "Non. Il mesure, mais il ne facture pas : la facturation reste établie par le Linky posé par Enedis, seul compteur de référence du logement. Le ZLinky ne facture pas davantage."
+      },
+      {
+        "q": "Quelle différence entre le Shelly 3EM et le 3EM Pro ?",
+        "a": "Le Pro est au format rail DIN, avec Ethernet et une communication locale ; l'ancien 3EM, lui, ne fait que du cloud avec Zendure. Vérifiez la référence exacte sur la fiche du marchand."
+      },
+      {
+        "q": "Le ZLinky donne-t-il des watts ?",
+        "a": "Il donne le VA instantané, et un W qui correspond au dernier point complet de la courbe de charge, donc une moyenne. Ce n'est pas une puissance instantanée."
+      },
+      {
+        "q": "Faut-il changer de compteur ou de contrat ?",
+        "a": "Non. En revanche, le mode TIC (historique ou standard) peut devoir être changé par Enedis, notamment pour les heures super creuses ou la production solaire."
+      },
+      {
+        "q": "Le ZLinky fonctionne-t-il en triphasé ?",
+        "a": "Oui, en mode historique comme en mode standard, avec les valeurs par phase en standard. La production n'est disponible qu'en standard."
+      },
+      {
+        "q": "Le Shelly fonctionne-t-il sans cloud ?",
+        "a": "Oui : Wi-Fi ou Ethernet, API locale, MQTT, et intégration Home Assistant en local. Le cloud Shelly est une option, pas une obligation."
+      },
+      {
+        "q": "Le Shelly est-il précis ?",
+        "a": "Shelly annonce la classe B pour l'énergie active et 1 % selon sa validation interne, avec ±1 % entre 2 et 120 A. Ce n'est pas un instrument de laboratoire, c'est suffisant pour un suivi domestique."
+      }
+    ],
+    "publishedAt": "2026-12-09T11:22:00+01:00",
+    "updatedAt": "2026-12-09T11:22:00+01:00",
+    "documentaryComparison": true,
+    "disclosureInHero": true,
+    "sources": [
+      {
+        "label": "Enedis — sorties de télé-information client des compteurs Linky (Enedis-MOP-CPT_002E v1, 15/09/2025)",
+        "url": "https://www.enedis.fr/media/2035/download"
+      },
+      {
+        "label": "Shelly — base de connaissances « Shelly Pro 3EM » (SPEM-003CEBEU)",
+        "url": "https://kb.shelly.cloud/knowledge-base/shelly-pro-3em"
+      },
+      {
+        "label": "Shelly — documentation API Gen 2, « Shelly Pro 3 EM (400) »",
+        "url": "https://shelly-api-docs.shelly.cloud/gen2/Devices/Gen2/ShellyPro3EM/"
+      },
+      {
+        "label": "Shelly — « User and safety guide, Shelly Pro 3EM », version 2.0 (PDF)",
+        "url": "https://kb.shelly.cloud/__attachments/a_86bf4e57c4a4c4ae040460c1ee19b9399a3baa2b5ca4e4929f709c374074814f/Shelly%20Pro%203EM%20multilingual%20printed%20user%20and%20safety%20guide.pdf"
+      },
+      {
+        "label": "LiXee — README du projet Zlinky_TIC (GitHub)",
+        "url": "https://github.com/fairecasoimeme/Zlinky_TIC"
+      },
+      {
+        "label": "Zigbee2MQTT — page du convertisseur ZLinky_TIC",
+        "url": "https://www.zigbee2mqtt.io/devices/ZLinky_TIC.html"
+      },
+      {
+        "label": "Home Assistant — intégration Shelly",
+        "url": "https://www.home-assistant.io/integrations/shelly/"
+      },
+      {
+        "label": "Enedis — accès aux données des sites BT ≤ 36 kVA à compteur communicant (Enedis-NMO-CF_016E v2, 15/09/2025)",
+        "url": "https://www.enedis.fr/media/2127/download"
+      },
+      {
+        "label": "Zendure — « Communication locale Zendure Hyper 2000 et Shelly » (18 octobre 2024)",
+        "url": "https://zendure.fr/blogs/news/communication-locale-zendure-hyper-2000-et-shelly"
+      },
+      {
+        "label": "DomoKlub — fiche LiXee ZLinky TIC V2, retour d’usage de Gérald (vérifiée le 09/12/2026)",
+        "url": "https://domoklub.fr/produits/lixee-zlinky-tic"
+      }
+    ],
+    "sourcesNote": "Toutes consultées le 9 décembre 2026. Aucune page marchande n'a servi de source à un chiffre.",
+    "closingNote": [
+      {
+        "text": "Comparatif documenté : le Shelly Pro 3EM n'a pas été testé par la rédaction. Les chiffres cités viennent des documents listés ci-dessus, pas d'une mesure.",
+        "em": true
+      }
     ]
   }
 ]

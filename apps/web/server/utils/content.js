@@ -24,6 +24,29 @@ function cleanText(value, max = 500) {
   return typeof value === 'string' ? value.trim().slice(0, max) : ''
 }
 
+// Texte enrichi d'un guide : chaîne, ou segments { text, to?, strong?, em?, code? }. Liens internes au site uniquement.
+const internalPath = /^\/[a-z0-9-]+(\/[a-z0-9-]+)*$/
+function richText(value, max = 2000) {
+  let budget = max
+  return (typeof value === 'string' ? [value] : Array.isArray(value) ? value : []).slice(0, 40).map(part => {
+    const text = (typeof part === 'string' ? part : typeof part?.text === 'string' ? part.text : '').slice(0, Math.max(budget, 0))
+    budget -= text.length
+    if (!text) return null
+    if (typeof part === 'string') return { text }
+    return { text, ...(typeof part.to === 'string' && internalPath.test(part.to) ? { to: part.to } : {}), ...(part.strong ? { strong: true } : {}), ...(part.em ? { em: true } : {}), ...(part.code ? { code: true } : {}) }
+  }).filter(Boolean)
+}
+// Blocs ordonnés d'une section : paragraphe, liste, tableau, ou emplacement de la FAQ du guide.
+function articleBlocks(blocks) {
+  return Array.isArray(blocks) ? blocks.slice(0, 40).map(block => {
+    if (block?.type === 'p') { const parts = richText(block.parts); return parts.length ? { type: 'p', parts } : null }
+    if (block?.type === 'ul') { const items = (Array.isArray(block.items) ? block.items.slice(0, 12) : []).map(item => richText(item, 700)).filter(item => item.length); return items.length ? { type: 'ul', items } : null }
+    if (block?.type === 'table' && Array.isArray(block.columns) && Array.isArray(block.rows)) return { type: 'table', columns: block.columns.slice(0, 5).map(value => cleanText(value, 80)), rows: block.rows.slice(0, 12).map(row => Array.isArray(row) ? row.slice(0, 5).map(cell => richText(cell, 300)) : []) }
+    if (block?.type === 'faq') return { type: 'faq' }
+    return null
+  }).filter(Boolean) : []
+}
+
 function verifiedValues(values, compatibility = false) {
   const display = Object.create(null)
   const sources = Object.create(null)
@@ -70,8 +93,15 @@ function asPublicArticle(item, detail = false) {
     article.sections = Array.isArray(item.sections) ? item.sections.slice(0, 16).map(section => ({
       id: cleanSlug(section?.id), title: cleanText(section?.title, 160),
       paragraphs: Array.isArray(section?.paragraphs) ? section.paragraphs.slice(0, 12).map(value => cleanText(value, 2000)).filter(Boolean) : [],
-      bullets: Array.isArray(section?.bullets) ? section.bullets.slice(0, 12).map(value => cleanText(value, 400)).filter(Boolean) : []
+      bullets: Array.isArray(section?.bullets) ? section.bullets.slice(0, 12).map(value => cleanText(value, 400)).filter(Boolean) : [],
+      blocks: articleBlocks(section?.blocks)
     })).filter(section => section.id && section.title) : []
+    article.editorialNote = richText(item.editorialNote, 600)
+    // Divulgation d'affiliation dans l'en-tête (visible sans défilement en mobile), à la place de l'encadré générique.
+    article.disclosureInHero = item.disclosureInHero === true
+    // Phrase d'introduction des sources et ligne de clôture propres au guide (sinon, texte par défaut du gabarit).
+    article.sourcesNote = cleanText(item.sourcesNote, 300)
+    article.closingNote = richText(item.closingNote, 400)
     const table = item.decisionTable
     article.decisionTable = table && Array.isArray(table.columns) && Array.isArray(table.rows) ? {
       title: cleanText(table.title, 120),
