@@ -1,0 +1,42 @@
+// Règles des illustrations de guide, partagées par le rendu (content.js) et par check:seo.
+// Un fichier du dépôt uniquement, avec ses dimensions réelles : une figure invalide ne doit
+// pas disparaître en silence du rendu, elle doit être signalée par `auditFigures`.
+export const figureSrcPattern = /^\/guides\/[a-z0-9-]+\/[a-z0-9._-]+\.(?:webp|png|jpe?g|avif)$/
+export const figureAltMin = 20
+
+export function isLocalFigureSrc(src) {
+  return typeof src === 'string' && figureSrcPattern.test(src)
+}
+
+function figureIssue(slug, index, reason) {
+  return `illustration ${index + 1} (guide ${slug}) : ${reason}`
+}
+
+// Contrôle du contenu source : chaque bloc figure doit être publiable tel quel.
+export function auditFigures(slug, content) {
+  const issues = []
+  const sections = Array.isArray(content?.sections) ? content.sections : []
+  let index = 0
+  for (const section of sections) {
+    const blocks = Array.isArray(section?.blocks) ? section.blocks : []
+    for (const block of blocks) {
+      if (block?.type !== 'figure') continue
+      const position = index++
+      const src = typeof block.src === 'string' ? block.src : ''
+      const alt = typeof block.alt === 'string' ? block.alt.trim() : ''
+      const caption = block.caption
+      const captionText = Array.isArray(caption)
+        ? caption.map(part => (typeof part === 'string' ? part : typeof part?.text === 'string' ? part.text : '')).join('')
+        : typeof caption === 'string' ? caption : ''
+      const width = Number(block.width)
+      const height = Number(block.height)
+      if (!isLocalFigureSrc(src)) issues.push(figureIssue(slug, position, `chemin local attendu sous /guides/${slug}/, reçu « ${src} »`))
+      if (alt.length < figureAltMin) issues.push(figureIssue(slug, position, `alt de ${alt.length} caractères, ${figureAltMin} minimum`))
+      if (!captionText.trim()) issues.push(figureIssue(slug, position, 'légende absente'))
+      if (!Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0 || width > 4000 || height > 4000) {
+        issues.push(figureIssue(slug, position, `dimensions invalides (${block.width} × ${block.height})`))
+      }
+    }
+  }
+  return issues
+}

@@ -1,5 +1,6 @@
 import { launchArticles, launchProducts, launchOffers } from '../content/launch.js'
 import { isAllowedAffiliateHref } from './affiliateLinks.js'
+import { isLocalFigureSrc } from './figures.js'
 
 const articleTypes = new Set(['test', 'guide', 'tutorial', 'comparison', 'deal'])
 const sectionByType = { test: 'tests', guide: 'guides', tutorial: 'tutoriels', comparison: 'comparatifs', deal: 'bons-plans' }
@@ -41,14 +42,14 @@ function richText(value, max = 2000) {
   }).filter(Boolean)
 }
 // Illustration d'un guide : fichier du dépôt uniquement, jamais une URL distante, avec ses dimensions réelles.
-const localImage = /^\/guides\/[a-z0-9-]+\/[a-z0-9._-]+\.(?:webp|png|jpe?g|avif)$/
+// Les règles vivent dans figures.js, partagées avec l'audit de check:seo (auditFigures).
 function articleFigure(block) {
   const src = cleanText(block?.src, 200)
   const alt = cleanText(block?.alt, 300)
   const caption = richText(block?.caption, 300)
   const width = Number(block?.width)
   const height = Number(block?.height)
-  if (!localImage.test(src) || !alt || !caption.length) return null
+  if (!isLocalFigureSrc(src) || !alt || !caption.length) return null
   if (!Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0 || width > 4000 || height > 4000) return null
   return { type: 'figure', src, alt, width, height, caption }
 }
