@@ -54,7 +54,7 @@ function checkAiDisclosure(html, path) {
   assert.equal(mentions.length, 1, `${path}: une seule mention IA`)
   const [mention] = mentions
   assert.ok(mention.index < html.indexOf('<main id="main-content"'), `${path}: mention IA avant le contenu`)
-  assert.match(mention[1], /Contenu rédigé avec l’aide d’une IA\.\s*<a[^>]*href="\/methodologie"[^>]*>Notre méthode<\/a>/, `${path}: texte et lien de la mention IA`)
+  assert.match(mention[1], /Contenu rédigé avec une IA\.\s*<a[^>]*href="\/methodologie"[^>]*>Notre méthode<\/a>/, `${path}: texte et lien de la mention IA`)
 }
 
 // Garde-fou des comparatifs documentés : zone éditoriale = en-tête + article (note éditoriale comprise).
@@ -207,6 +207,10 @@ try {
     assert.ok(policy.includes('Tout lien affilié publié sur DomoKlub est signalé comme tel.'), `${path}: règle de signalement`)
     assert.ok(policy.includes(`DomoKlub participe à des programmes d’affiliation, notamment ${affiliatePrograms}.`), `${path}: programmes d’affiliation mentionnés`)
   }
+  // Mesure d'audience : la page doit décrire GA4 réellement chargé après accord, et non le nier.
+  const confidentiality = await page('/confidentialite')
+  assert.ok(confidentiality.includes('Avec votre accord seulement, le site charge Google Analytics 4'), '/confidentialite : mesure d’audience décrite')
+  assert.ok(!confidentiality.includes('ni outil tiers de mesure d’audience'), '/confidentialite : aucune négation de la mesure d’audience')
   console.log(`SEO SSR valide : ${contentPaths.length} pages de contenu, sitemap, robots et 404.`)
 } finally {
   server.kill('SIGTERM')
