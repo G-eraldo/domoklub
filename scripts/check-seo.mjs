@@ -43,7 +43,8 @@ function tag(html, name) {
   return [...html.matchAll(new RegExp(`<${name}\\b`, 'gi'))].length
 }
 function meta(html, name) {
-  const element = html.match(new RegExp(`<meta\\s+name="${name}"[^>]*>`, 'i'))?.[0] || ''
+  // Les balises Open Graph sont en property="…", les autres en name="…" : on accepte les deux.
+  const element = html.match(new RegExp(`<meta\\s+(?:name|property)="${name}"[^>]*>`, 'i'))?.[0] || ''
   return element.match(/content="([^"]*)"/i)?.[1] || ''
 }
 async function page(path, expectedStatus = 200) {
@@ -80,6 +81,17 @@ async function renderedFigureIssues(html) {
 function imageSize(file) {
   const buffer = readFileSync(file)
   if (buffer.slice(1, 4).toString() === 'PNG') return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) }
+  if (buffer[0] === 0xff && buffer[1] === 0xd8) {
+    // JPEG : parcours des segments jusqu'au marqueur SOF (0xC0–0xCF, hors C4 et C8).
+    let offset = 2
+    while (offset + 9 < buffer.length) {
+      if (buffer[offset] !== 0xff) { offset += 1; continue }
+      const marker = buffer[offset + 1]
+      if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8) return { height: buffer.readUInt16BE(offset + 5), width: buffer.readUInt16BE(offset + 7) }
+      offset += 2 + buffer.readUInt16BE(offset + 2)
+    }
+    return null
+  }
   if (buffer.slice(0, 4).toString() !== 'RIFF') return null
   let offset = 12
   while (offset + 8 <= buffer.length) {
@@ -256,13 +268,30 @@ try {
         // le linkquality est une qualité de lien radio, sans rapport avec le mode tarifaire.
         assert.equal(figures.filter(figure => /mode historique/.test(figure)).length, 3, `${path}: trois captures en « mode historique »`)
         assert.ok(!figures.some(figure => /linkquality/.test(figure) && /mode historique/.test(figure)), `${path}: linkquality sans mention de mode`)
-        assert.ok(figures.some(figure => /ptec-periode-tarifaire\.png/.test(figure) && /HPJW/.test(figure)), `${path}: capture PTEC HPJW`)
-        assert.ok(figures.some(figure => /isousc-papp-optarif\.png/.test(figure) && /800 VA/.test(figure) && /compteur_isousc/.test(figure)), `${path}: capture ISOUSC/PAPP/OPTARIF et le nom HA expliqué`)
-        assert.ok(figures.some(figure => /papp-courbe-24h\.png/.test(figure) && /24 heures/.test(figure)), `${path}: courbe PAPP 24 h`)
+        assert.ok(figures.some(figure => /ptec-periode-tarifaire\.webp/.test(figure) && /HPJW/.test(figure)), `${path}: capture PTEC HPJW`)
+        assert.ok(figures.some(figure => /isousc-papp-optarif\.webp/.test(figure) && /800 VA/.test(figure) && /compteur_isousc/.test(figure)), `${path}: capture ISOUSC/PAPP/OPTARIF et le nom HA expliqué`)
+        assert.ok(figures.some(figure => /papp-courbe-24h\.webp/.test(figure) && /24 heures/.test(figure)), `${path}: courbe PAPP 24 h`)
         assert.ok(figures.some(figure => /linkquality/.test(figure) && /200 et 255/.test(figure)), `${path}: relevé linkquality dans une légende`)
-        assert.ok(figures.some(figure => /shelly-pro-3em-v2\.png/.test(figure) && /programme d’affiliation/.test(figure)), `${path}: photo du Shelly Pro 3EM et son crédit`)
+        assert.ok(figures.some(figure => /shelly-pro-3em-v2\.webp/.test(figure) && /programme d’affiliation/.test(figure)), `${path}: photo du Shelly Pro 3EM et son crédit`)
         assert.ok(html.includes('le compteur ne remonte que la puissance apparente en VA (PAPP)'), `${path}: PAPP en VA expliqué`)
         assert.ok(html.includes('"dateModified":"2026-12-09T18:35:00+01:00"'), `${path}: dateModified à jour`)
+        // Image de partage propre au guide : absolue, dimensions déclarées, alt, et fichier servi.
+        const ogImage = meta(html, 'og:image')
+        assert.equal(ogImage, 'https://domoklub.fr/guides/zlinky-ou-shelly-pro-3em/og-papp-24h-1200x630.jpg', `${path}: og:image du guide`)
+        assert.equal(meta(html, 'og:image:width'), '1200', `${path}: og:image:width`)
+        assert.equal(meta(html, 'og:image:height'), '630', `${path}: og:image:height`)
+        assert.match(meta(html, 'og:image:alt') || '', /Courbe de la puissance apparente relevée sur 24 heures/, `${path}: og:image:alt`)
+        assert.ok(html.includes('"image":["https://domoklub.fr/guides/zlinky-ou-shelly-pro-3em/og-papp-24h-1200x630.jpg"]'), `${path}: image du schéma Article`)
+        assert.ok(/"jobTitle":"Éditeur de DomoKlub"/.test(html), `${path}: jobTitle de la Person`)
+        assert.ok(/"description":"Gérald François documente la domotique[^"]*volets roulants, éclairage, capteurs et prises connectées/.test(html), `${path}: description de la Person`)
+        // L'URL publique n'existe qu'après déploiement : on interroge le serveur de contrôle sur le même chemin.
+        // Dimensions déclarées de l'image de partage = dimensions réelles du fichier.
+        const ogFile = resolve(root, `apps/web/public${new URL(ogImage).pathname}`)
+        assert.ok(existsSync(ogFile), `${path}: fichier de partage présent`)
+        assert.deepEqual({ width: 1200, height: 630 }, imageSize(ogFile), `${path}: dimensions de l'image de partage`)
+        const ogResponse = await fetch(base + new URL(ogImage).pathname)
+        assert.equal(ogResponse.status, 200, `${path}: image de partage servie`)
+        assert.match(ogResponse.headers.get('content-type') || '', /^image\//, `${path}: type de l'image de partage`)
       }
       // Comparatif documenté (produit non testé) : garde-fou sur l'en-tête, la note éditoriale et le corps de l'article.
       if (guide?.documentaryComparison) {
@@ -386,6 +415,8 @@ try {
   const plainInjected = plainHtml.replace(/(<div class="prose"[^>]*>)/, '$1<p><a href="https://www.domadoo.fr/fr/x.html?domid=159" target="_blank" rel="sponsored noopener">x</a> (lien affilié).</p>')
   assert.ok(affiliateIssues(plainInjected, []).includes('lien marchand'), `${plainGuide}: garde appliqué hors comparatif documenté`)
   console.log(`  cas négatif refusé : lien marchand dans un guide non comparatif (${plainGuide})`)
+  // Un guide sans image déclarée garde le visuel de partage par défaut du site.
+  assert.equal(meta(await page('/guides/zha-ou-zigbee2mqtt'), 'og:image'), 'https://domoklub.fr/og-default.jpg', 'autre guide : og:image par défaut')
   for (const path of ['/newsletter', '/llms.txt', '/comparatifs', '/themes/zigbee', '/mentions-legales', '/confidentialite']) await page(path)
   await page('/guides/page-inexistante', 404)
   const notFound = await (await fetch(base + '/page-inexistante', { headers: { accept: 'text/html' } })).text()

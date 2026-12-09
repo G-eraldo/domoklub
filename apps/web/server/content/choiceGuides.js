@@ -667,7 +667,7 @@ export const choiceGuides = [
           },
 {
             "type": "figure",
-            "src": "/guides/zlinky-ou-shelly-pro-3em/ptec-periode-tarifaire.png",
+            "src": "/guides/zlinky-ou-shelly-pro-3em/ptec-periode-tarifaire.webp",
             "alt": "Carte Home Assistant en mode historique : entité PTEC à HPJW, période tarifaire en cours.",
             "width": 1476,
             "height": 363,
@@ -684,7 +684,7 @@ export const choiceGuides = [
           },
 {
             "type": "figure",
-            "src": "/guides/zlinky-ou-shelly-pro-3em/isousc-papp-optarif.png",
+            "src": "/guides/zlinky-ou-shelly-pro-3em/isousc-papp-optarif.webp",
             "alt": "Carte Home Assistant en mode historique : ISOUSC à 45 A, PAPP à 800 VA et OPTARIF à BBR(.",
             "width": 1476,
             "height": 651,
@@ -718,7 +718,7 @@ export const choiceGuides = [
           },
 {
             "type": "figure",
-            "src": "/guides/zlinky-ou-shelly-pro-3em/papp-courbe-24h.png",
+            "src": "/guides/zlinky-ou-shelly-pro-3em/papp-courbe-24h.webp",
             "alt": "Courbe Home Assistant en mode historique de la puissance apparente PAPP sur 24 heures, entre 0 et 7 000 VA.",
             "width": 1476,
             "height": 993,
@@ -801,7 +801,7 @@ export const choiceGuides = [
           },
           {
             "type": "figure",
-            "src": "/guides/zlinky-ou-shelly-pro-3em/shelly-pro-3em-v2.png",
+            "src": "/guides/zlinky-ou-shelly-pro-3em/shelly-pro-3em-v2.webp",
             "alt": "Shelly Pro 3EM v2 : module à rail DIN et trois pinces de mesure de courant.",
             "width": 1000,
             "height": 1000,
@@ -1253,6 +1253,7 @@ export const choiceGuides = [
     "documentaryComparison": true,
     "disclosureInHero": true,
     "heroDisclosure": "Ce guide contient quatre liens affiliés : deux vers la boutique Shelly (via Awin), deux vers Domadoo. Un achat par l’un d’eux, ou par la fiche DomoKlub liée, peut rémunérer DomoKlub, sans surcoût pour vous.",
+    "ogImage": {"src": "/guides/zlinky-ou-shelly-pro-3em/og-papp-24h-1200x630.jpg", "width": 1200, "height": 630, "alt": "Courbe de la puissance apparente relevée sur 24 heures par un compteur Linky dans Home Assistant."},
     "sources": [
       {
         "label": "Enedis — sorties de télé-information client des compteurs Linky (Enedis-MOP-CPT_002E v1, 15/09/2025)",
