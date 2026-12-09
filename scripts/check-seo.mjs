@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
 import { launchArticles, launchProducts } from '../apps/web/server/content/launch.js'
 import { productImages, showProductPhotos } from '../apps/web/app/data/productImages.js'
+import { affiliatePrograms } from '../apps/web/app/data/affiliatePrograms.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const serverFile = resolve(root, 'apps/web/.output/server/index.mjs')
@@ -48,6 +49,14 @@ async function page(path, expectedStatus = 200) {
   return response.text()
 }
 
+function checkAiDisclosure(html, path) {
+  const mentions = [...html.matchAll(/<p class="container ai-disclosure"[^>]*>([\s\S]*?)<\/p>/g)]
+  assert.equal(mentions.length, 1, `${path}: une seule mention IA`)
+  const [mention] = mentions
+  assert.ok(mention.index < html.indexOf('<main id="main-content"'), `${path}: mention IA avant le contenu`)
+  assert.match(mention[1], /Contenu rédigé avec une IA\.\s*<a[^>]*href="\/methodologie"[^>]*>Notre méthode<\/a>/, `${path}: texte et lien de la mention IA`)
+}
+
 // Garde-fou des comparatifs documentés : zone éditoriale = en-tête + article (note éditoriale comprise).
 // Strict : AUCUN lien marchand (boutiques, réseaux d'affiliation dont Awin) et AUCUN rel « sponsored ».
 // Divulgation avant le premier lien éditorial vers une fiche produit. Ni vocabulaire de test, ni prix.
@@ -83,6 +92,7 @@ try {
   ]
   for (const path of contentPaths) {
     const html = await page(path)
+    checkAiDisclosure(html, path)
     assert.ok(!html.includes('des VA, pas des watts'), `${path}: VA et W cohérents avec le comparatif ZLinky`)
     const title = html.match(/<title>([^<]+)<\/title>/i)?.[1] || ''
     assert.ok(title.length >= 25 && title.length <= 60, `${path}: title (${title.length})`)
@@ -105,6 +115,8 @@ try {
       if (guide?.documentaryComparison) {
         assert.ok(graphTypes.includes('FAQPage'), `${path}: FAQPage JSON-LD`)
         assert.deepEqual(documentaryIssues(html), [], `${path}: comparatif documenté`)
+        // Divulgation exacte : un comparatif documenté n'a aucun lien affilié direct (garde-fou ci-dessus).
+        if (guide.disclosureInHero) assert.ok(html.includes('Aucun lien affilié dans ce guide.'), `${path}: divulgation exacte en tête`)
         // Cas négatifs : chaque mutation, injectée dans le corps de l'article, doit être refusée.
         const body = '<div class="prose"'
         assert.ok(html.includes(body), `${path}: corps de l’article repéré`)
@@ -180,10 +192,25 @@ try {
   for (const path of ['/newsletter', '/llms.txt', '/comparatifs', '/themes/zigbee', '/mentions-legales', '/confidentialite']) await page(path)
   await page('/guides/page-inexistante', 404)
   const notFound = await (await fetch(base + '/page-inexistante', { headers: { accept: 'text/html' } })).text()
+  checkAiDisclosure(notFound, '/page-inexistante')
   assert.ok(notFound.includes('Cette page n’existe pas') && notFound.includes('href="/guides"'), '404 HTML avec navigation')
   if (!showProductPhotos) assert.ok(!/<img[^>]+\/products\//.test(await page('/')), 'accueil : aucun visuel produit affiché')
   assert.ok(meta(await page('/'), 'robots') === 'index,follow' && (await page('/')).includes('og:image" content="https://domoklub.fr/og-default.jpg'), 'accueil : image de partage')
   assert.ok(sitemap.includes('/themes/zigbee</loc>'), 'thème avec contenus dans le sitemap')
+  for (const path of ['/', '/a-propos', '/confidentialite', '/affiliation', '/methodologie', '/guides', '/comparatifs', '/tutoriels', '/produits', '/themes/zigbee', '/recherche', '/comparer']) {
+    checkAiDisclosure(await page(path), path)
+  }
+  const methodology = await page('/methodologie')
+  assert.ok(methodology.includes('Usage de l’intelligence artificielle') && methodology.includes('Toutes les pages de DomoKlub sont rédigées avec l’aide d’une intelligence artificielle.'), '/methodologie : usage de l’IA expliqué')
+  for (const path of ['/affiliation', '/confidentialite']) {
+    const policy = await page(path)
+    assert.ok(policy.includes('Tout lien affilié publié sur DomoKlub est signalé comme tel.'), `${path}: règle de signalement`)
+    assert.ok(policy.includes(`DomoKlub participe à des programmes d’affiliation, notamment ${affiliatePrograms}.`), `${path}: programmes d’affiliation mentionnés`)
+  }
+  // Mesure d'audience : la page doit décrire GA4 réellement chargé après accord, et non le nier.
+  const confidentiality = await page('/confidentialite')
+  assert.ok(confidentiality.includes('Avec votre accord seulement, le site charge Google Analytics 4'), '/confidentialite : mesure d’audience décrite')
+  assert.ok(!confidentiality.includes('ni outil tiers de mesure d’audience'), '/confidentialite : aucune négation de la mesure d’audience')
   console.log(`SEO SSR valide : ${contentPaths.length} pages de contenu, sitemap, robots et 404.`)
 } finally {
   server.kill('SIGTERM')

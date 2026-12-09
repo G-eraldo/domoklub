@@ -100,6 +100,7 @@ function asPublicArticle(item, detail = false) {
     article.editorialNote = richText(item.editorialNote, 600)
     // Divulgation d'affiliation dans l'en-tête (visible sans défilement en mobile), à la place de l'encadré générique.
     article.disclosureInHero = item.disclosureInHero === true
+    // Contenu rédigé avec l'aide d'une IA : mention affichée dans l'en-tête, juste après la divulgation.
     // Phrase d'introduction des sources et ligne de clôture propres au guide (sinon, texte par défaut du gabarit).
     article.sourcesNote = cleanText(item.sourcesNote, 300)
     article.closingNote = richText(item.closingNote, 400)
