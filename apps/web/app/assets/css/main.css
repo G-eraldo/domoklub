@@ -309,6 +309,9 @@ svg { display: block; }
 .article-part { scroll-margin-top: 115px; padding-top: .3rem; }
 .article-part h2 { margin-top: 2.5rem; }
 .article-part p { margin-block: 1.05rem; }
+.article-part .comparison-scroll { margin-block: 1.3rem; }
+.article-content strong { color: #e6edf3; }
+.article-content code { padding: .05rem .3rem; border-radius: 5px; background: #202d3c; color: #e6edf3; font-size: .88em; }
 .related-block, .sources-block { margin-top: 3rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
 .related-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-top: 1rem; }
 .related-links a { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: #e1eaf2; font-size: .85rem; font-weight: 650; text-decoration: none; transition: transform .18s ease, border-color .18s ease; }

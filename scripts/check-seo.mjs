@@ -56,6 +56,7 @@ try {
   ]
   for (const path of contentPaths) {
     const html = await page(path)
+    assert.ok(!html.includes('des VA, pas des watts'), `${path}: VA et W cohérents avec le comparatif ZLinky`)
     const title = html.match(/<title>([^<]+)<\/title>/i)?.[1] || ''
     assert.ok(title.length >= 25 && title.length <= 60, `${path}: title (${title.length})`)
     const description = meta(html, 'description')
@@ -71,6 +72,18 @@ try {
       assert.ok(graphTypes.includes('Article'), `${path}: Article JSON-LD`)
       assert.ok(graphTypes.includes('BreadcrumbList'), `${path}: fil d’Ariane JSON-LD`)
       assert.ok(html.includes('Par <a href="/a-propos"'), `${path}: auteur visible`)
+      assert.ok(!graphTypes.some(type => ['Review', 'AggregateRating'].includes(type)) && !/"(reviewRating|aggregateRating|price|offers)"/.test(JSON.stringify(scripts)), `${path}: aucun avis ni prix balisé`)
+      // Comparatif documenté (produit non testé) : ni vocabulaire de test, ni prix, ni lien marchand, divulgation avant le texte.
+      const guide = launchArticles.find(item => path.endsWith(`/${item.slug}`))
+      if (guide?.documentaryComparison) {
+        const body = html.slice(html.indexOf('<article'), html.indexOf('</article>'))
+        assert.ok(graphTypes.includes('FAQPage'), `${path}: FAQPage JSON-LD`)
+        assert.ok(html.includes('Comparatif documenté : produit non testé par la rédaction.'), `${path}: encadré produit non testé`)
+        assert.ok(!/notre test|nous avons testé|testé pendant|notre avis|on a testé/i.test(body), `${path}: aucun vocabulaire de test`)
+        assert.ok(!/\d[\d\s.,]*\s?€|€\s?\d/.test(body), `${path}: aucun prix`)
+        assert.ok(!/rel="[^"]*sponsored/i.test(html) && !/href="https?:\/\/[^/"]*(domadoo|amazon|amzn|awin|shelly)/i.test(html), `${path}: aucun lien marchand`)
+        assert.ok(html.indexOf('peut rémunérer DomoKlub') > -1 && html.indexOf('peut rémunérer DomoKlub') < html.indexOf('class="prose"'), `${path}: divulgation avant le premier lien du texte`)
+      }
     } else {
       if (showProductPhotos) assert.ok(html.includes('/products/'), `${path}: photo produit`)
       else {

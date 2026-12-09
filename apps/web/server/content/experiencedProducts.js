@@ -156,7 +156,7 @@ experiencedProducts.push(
     usage('Branché sur le compteur Linky de Gérald et intégré à son réseau Zigbee2MQTT, où il apparaît sous le nom « Compteur ».', 'Les données du compteur remontent dans Home Assistant sans problème rencontré.', 'Aucune comparaison avec les index de la facture ni mesure de fréquence de remontée n’a été fournie.'),
     { 'Radio': spec('Zigbee 3.0', zlinkyShop), 'Alimentation': spec('Par la téléinformation du compteur, sans pile', zlinkyDoc), 'Modes TIC': spec('Historique et standard', zlinkyDoc), 'Rôle Zigbee': spec('Routeur par défaut à partir du firmware V7 (5 appareils au plus)', zlinkyDoc) },
     { 'Zigbee2MQTT': compatible('confirmed', zlinkyZ2m) },
-    ['ameliorer-portee-reseau-zigbee', 'zha-ou-zigbee2mqtt'],
+    ['ameliorer-portee-reseau-zigbee', 'zha-ou-zigbee2mqtt', 'zlinky-ou-shelly-pro-3em'],
     [{ label: 'LiXee — documentation ZLinky TIC', url: zlinkyDoc }, { label: 'Zigbee2MQTT — ZLinky_TIC', url: zlinkyZ2m }, { label: 'Domadoo — fiche ZLinky V2', url: zlinkyShop }]
   ),
   base(
