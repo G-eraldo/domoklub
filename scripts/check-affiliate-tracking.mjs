@@ -319,30 +319,32 @@ try {
     console.log('Retrait par removeItem dans un autre onglet : gtag.js déchargé, cookies effacés — OK')
     await ctx.close()
   }
-  // 16. Guide « ZLinky ou Shelly Pro 3EM » : 3 liens texte affiliés (Shelly via Awin ×2, Domadoo ×1) mesurés,
-  //     marchand lu dans awinmid, emplacement « texte_guide », identifiants partenaires jamais transmis, liens intacts.
+  // 16. Guide « ZLinky ou Shelly Pro 3EM » : 4 liens texte affiliés (Shelly via Awin ×2, Domadoo ×2) mesurés,
+  //     dont 2 dans l'introduction, marchand lu dans awinmid, emplacement « texte_guide », identifiants jamais transmis, liens intacts.
   {
     const guidePath = '/guides/zlinky-ou-shelly-pro-3em'
     s = await newPage(browser, on.base)
     await s.page.goto(on.base + guidePath, { waitUntil: 'networkidle' })
     await s.page.getByRole('button', { name: 'Accepter' }).click()
     await s.page.waitForFunction(() => window.__gaLoads === 1)
-    const guideLinks = s.page.locator('.prose a[rel~="sponsored"]')
-    assert.equal(await guideLinks.count(), 3, 'guide : 3 liens affiliés dans le texte')
-    assert.equal(await s.page.locator('a[rel~="sponsored"]').count(), 3, 'guide : aucun autre lien affilié sur la page')
+    const guideLinks = s.page.locator('.article-content a[rel~="sponsored"]')
+    assert.equal(await guideLinks.count(), 4, 'guide : 4 liens affiliés dans le texte')
+    assert.equal(await s.page.locator('a[rel~="sponsored"]').count(), 4, 'guide : aucun autre lien affilié sur la page')
+    const inIntro = await s.page.locator('p.lead a[rel~="sponsored"]').count()
+    assert.equal(inIntro, 2, 'guide : deux liens affiliés dans l’introduction')
     const hrefs16 = await guideLinks.evaluateAll(list => list.map(a => a.getAttribute('href')))
-    for (let i = 0; i < 3; i++) await guideLinks.nth(i).click()
+    for (let i = 0; i < 4; i++) await guideLinks.nth(i).click()
     const sent16 = await events(s.page)
     const tally16 = {}
     for (const e of sent16) tally16[`${e.merchant}/${e.link_location}`] = (tally16[`${e.merchant}/${e.link_location}`] || 0) + 1
-    assert.deepEqual(tally16, { 'domadoo/texte_guide': 1, 'shelly/texte_guide': 2 }, `guide : ventilation ${JSON.stringify(tally16)}`)
+    assert.deepEqual(tally16, { 'domadoo/texte_guide': 2, 'shelly/texte_guide': 2 }, `guide : ventilation ${JSON.stringify(tally16)}`)
     for (const e of sent16) {
       assert.equal(e.page_location, on.base + guidePath, 'guide : page_location propre')
       assert.ok(!/awin|cread|ued=|domid=|shelly\.com/.test(JSON.stringify(e)), 'guide : ni URL Awin ni identifiant partenaire transmis')
     }
     assert.deepEqual(await guideLinks.evaluateAll(list => list.map(a => a.getAttribute('href'))), hrefs16, 'guide : liens intacts')
-    assert.ok(hrefs16.filter(h => h.includes('awinmid=121790&awinaffid=3176953')).length === 2 && hrefs16.filter(h => h.endsWith('?domid=159')).length === 1, 'guide : identifiants partenaires présents dans les liens')
-    console.log(`Guide ZLinky/Shelly : 3 clics → ${JSON.stringify(tally16)} ; liens intacts — OK`)
+    assert.ok(hrefs16.filter(h => h.includes('awinmid=121790&awinaffid=3176953')).length === 2 && hrefs16.filter(h => h.endsWith('?domid=159')).length === 2, 'guide : identifiants partenaires présents dans les liens')
+    console.log(`Guide ZLinky/Shelly : 4 clics → ${JSON.stringify(tally16)} ; liens intacts — OK`)
     await s.context.close()
   }
   console.log('Mesure des clics marchands : contrôles OK.')

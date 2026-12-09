@@ -4,7 +4,7 @@ import { createServer } from 'node:net'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
 import { existsSync, readFileSync } from 'node:fs'
-import { launchArticles, launchProducts } from '../apps/web/server/content/launch.js'
+import { launchArticles, launchProducts, launchOffers } from '../apps/web/server/content/launch.js'
 import { productImages, showProductPhotos } from '../apps/web/app/data/productImages.js'
 import { affiliatePrograms } from '../apps/web/app/data/affiliatePrograms.js'
 import { affiliateLinkRules, auditAffiliateLinks, announcedAffiliateCount, isMerchantHref } from '../apps/web/server/utils/affiliateLinks.js'
@@ -119,25 +119,36 @@ function affiliateIssues(html, allowance = []) {
   const prose = scope.indexOf('class="prose"')
   const heroEnd = scope.indexOf('</header>')
   const links_ = links
+  // Zone tableau : les liens y sont traités à part (tableaux d'achat et cartes d'offres).
+  const inTable = index => { const before = scope.slice(0, index); return before.lastIndexOf('<table') > before.lastIndexOf('</table>') }
   // En-tête : aucun lien marchand ni sponsorisé, la divulgation vient après.
   for (const link of links_) {
     if (link.index < heroEnd && (isMerchantHref(link.href) || /\bsponsored\b/i.test(link.rel))) issues.push('lien affilié avant la divulgation')
   }
-  // Tableaux d'achat et cartes d'offres hors du corps rédigé : contrôlés par check:offers et par
-  // les assertions de fiche produit ; ici on vérifie seulement qu'ils restent signalés.
+  // Hors du texte rédigé (tableaux d'achat, cartes d'offres) : seules les offres vérifiées du catalogue
+  // sont admises, et seulement si elles restent signalées. Tout autre lien marchand est refusé.
+  const offerUrls = new Set(launchOffers.map(offer => offer.url))
+  const leadStart = scope.indexOf('class="lead"')
+  const leadEnd = leadStart > -1 ? scope.indexOf('</p>', leadStart) : -1
+  const inLead = index => leadStart > -1 && index > leadStart && index < leadEnd
   for (const link of links_) {
-    if (link.index >= prose || link.index < heroEnd || !isMerchantHref(link.href)) continue
+    if (link.index >= prose || link.index < heroEnd || inLead(link.index) || !isMerchantHref(link.href)) continue
+    if (!offerUrls.has(link.href)) { issues.push('lien marchand hors du texte'); continue }
     if (!/\bsponsored\b/i.test(link.rel)) issues.push('lien marchand hors du corps sans rel sponsored')
   }
-  // Corps rédigé : tout lien marchand doit venir du registre, en texte, signalé et compté.
-  const affiliate = links_.filter(link => link.index >= prose && (isMerchantHref(link.href) || /\bsponsored\b/i.test(link.rel)))
+  // Texte rédigé, introduction comprise : tout lien marchand vient du registre, en texte, signalé et compté.
+  // La zone rédigée va de la fin de l'en-tête au début du corps (introduction), puis le corps lui-même ;
+  // les cartes d'offres et les tableaux d'achat qui précèdent le corps n'en font pas partie.
+  const introEnd = leadEnd > -1 ? leadEnd : heroEnd
+  const editorial = link => link.index >= heroEnd && (link.index >= prose || link.index < introEnd)
+  const affiliate = links_.filter(link => editorial(link) && (isMerchantHref(link.href) || /\bsponsored\b/i.test(link.rel)))
   const allowed = new Set(allowance.map(rule => rule.href))
   for (const link of affiliate) {
+    // Un lien affilié dans un tableau est refusé : ces liens ne vont pas dans les comparatifs.
+    if (inTable(link.index)) { issues.push(allowed.has(link.href) ? 'lien affilié dans un tableau' : (isMerchantHref(link.href) ? 'lien marchand' : 'lien sponsored')); continue }
     if (!allowed.has(link.href)) { issues.push(isMerchantHref(link.href) ? 'lien marchand' : 'lien sponsored'); continue }
     if (!/\bsponsored\b/i.test(link.rel)) issues.push('lien affilié sans rel sponsored')
     if (disclosure < 0 || link.index < disclosure) issues.push('lien affilié avant la divulgation')
-    const before = scope.slice(0, link.index)
-    if (before.lastIndexOf('<table') > before.lastIndexOf('</table>')) issues.push('lien affilié dans un tableau')
     if (/\bclass=/i.test(link.attrs) || /</.test(link.inner.replace(/<!--[\s\S]*?-->/g, ''))) issues.push('lien affilié non textuel (bouton, logo ou image)')
     if (!scope.slice(link.after, link.after + 80).replace(/<!--[\s\S]*?-->/g, '').startsWith(' (lien affilié)')) issues.push('lien affilié non signalé « (lien affilié) »')
   }
@@ -251,7 +262,7 @@ try {
         assert.ok(figures.some(figure => /linkquality/.test(figure) && /200 et 255/.test(figure)), `${path}: relevé linkquality dans une légende`)
         assert.ok(figures.some(figure => /shelly-pro-3em-v2\.png/.test(figure) && /programme d’affiliation/.test(figure)), `${path}: photo du Shelly Pro 3EM et son crédit`)
         assert.ok(html.includes('le compteur ne remonte que la puissance apparente en VA (PAPP)'), `${path}: PAPP en VA expliqué`)
-        assert.ok(html.includes('"dateModified":"2026-12-09T17:30:00+01:00"'), `${path}: dateModified à jour`)
+        assert.ok(html.includes('"dateModified":"2026-12-09T18:10:00+01:00"'), `${path}: dateModified à jour`)
       }
       // Comparatif documenté (produit non testé) : garde-fou sur l'en-tête, la note éditoriale et le corps de l'article.
       if (guide?.documentaryComparison) {
@@ -286,7 +297,7 @@ try {
           const inProse = a => html.replace(/(<div class="prose"[^>]*>)/, `$1<p>${a}</p>`)
           const firstShelly = new RegExp(`<a href="${shelly.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>`)
           refuse('3e lien Shelly', inProse(link(shelly)), 'nombre de liens affiliés')
-          refuse('2e lien Domadoo', inProse(link(zlinkyDomadoo)), 'nombre de liens affiliés')
+          refuse('3e lien Domadoo', inProse(link(zlinkyDomadoo)), 'nombre de liens affiliés')
           refuse('lien Shelly retiré', html.replace(firstShelly, '<a href="/affiliation">'), 'nombre de liens affiliés')
           refuse('lien Shelly dans le tableau de décision', html.replace(/(<table[^>]*>)/, `$1<caption>${link(shelly)}</caption>`), 'lien affilié dans un tableau')
           refuse('rel sans sponsored', html.replace(firstShelly, m => m.replace('rel="sponsored noopener noreferrer"', 'rel="noopener noreferrer"')), 'lien affilié sans rel sponsored')
@@ -294,6 +305,14 @@ try {
           refuse('logo dans le lien', html.replace(firstShelly, m => m + '<img src="/logo.svg" alt="">'), 'lien affilié non textuel')
           refuse('mention « (lien affilié) » absente', html.replace(/(<a href="https:\/\/www\.awin1[^>]*>[^<]*<\/a>)(<!--[\s\S]*?-->)* \(lien affilié\)/, '$1'), 'lien affilié non signalé')
           refuse('lien avant la divulgation', html.replace('<h1>', link(shelly) + '<h1>'), 'lien affilié avant la divulgation')
+          // Exception « lead » : les liens du paragraphe de verdict passent, mais aux mêmes conditions que le corps.
+          const leadOnly = mutate => html.replace(/(<p class="lead">[\s\S]*?<\/p>)/, lead => mutate(lead))
+          const leadShelly = /<p class="lead">[\s\S]*?<\/p>/[Symbol.match](html)[0].match(/<a\b[^>]*href="https:\/\/www\.awin1[^>]*>/)[0]
+          refuse('lien du verdict sans rel sponsored', leadOnly(lead => lead.replace(leadShelly, leadShelly.replace(/ rel="sponsored noopener noreferrer"/, ''))), 'lien affilié sans rel sponsored')
+          refuse('lien du verdict sans « (lien affilié) »', leadOnly(lead => lead.replace(' (lien affilié)', '')), 'lien affilié non signalé')
+          refuse('lien du verdict non déclaré', leadOnly(lead => lead.replace(/href="https:\/\/www\.awin1[^"]*"/, 'href="https://www.domadoo.fr/fr/produits-compatibles-home-assistant/7046-nabu-casa-box-domotique-home-assistant-green-0860011789703.html?domid=159"')), 'lien marchand')
+          refuse('lien du verdict en bouton', leadOnly(lead => lead.replace(leadShelly, leadShelly.replace('<a ', '<a class="button" '))), 'lien affilié non textuel')
+          refuse('lien marchand dans un autre paragraphe d’introduction', html.replace(/(<div class="notice editorial-note">)/, '$1<a href="https://www.domadoo.fr/fr/x.html?domid=159" rel="sponsored">x</a>'), 'lien marchand hors du texte')
           refuse('lien Domadoo autre URL', inProse(link('https://www.domadoo.fr/fr/x.html?domid=159')), 'lien marchand')
           refuse('lien direct shelly.com', inProse(link('https://www.shelly.com/fr/products/shelly-pro-3em-v2')), 'lien marchand')
           refuse('lien Amazon', inProse(link('https://www.amazon.fr/dp/B000?tag=domoklub-21')), 'lien marchand')
