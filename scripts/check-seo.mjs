@@ -113,6 +113,19 @@ function checkAiDisclosure(html, path) {
   assert.match(mention[1], /Contenu rédigé avec une IA\.\s*<a[^>]*href="\/methodologie"[^>]*>Notre méthode<\/a>/, `${path}: texte et lien de la mention IA`)
 }
 
+// Le corps peut contenir des div imbriqués (tableaux, FAQ).
+function divContentEnd(html, start) {
+  let depth = 1
+  const tags = /<!--[\s\S]*?-->|<div\b(?:[^>"']|"[^"]*"|'[^']*')*>|<\/div>/g
+  tags.lastIndex = start
+  for (let tag = tags.exec(html); tag; tag = tags.exec(html)) {
+    if (tag[0].startsWith('<!--')) continue
+    depth += tag[0] === '</div>' ? -1 : 1
+    if (depth === 0) return tag.index
+  }
+  return -1
+}
+
 // Garde-fou des liens affiliés, sur tous les guides : la liste blanche, les URL exactes
 // et les nombres attendus viennent de apps/web/server/utils/affiliateLinks.js.
 // Un lien marchand non déclaré, un nombre différent, une divulgation absente ou
@@ -128,32 +141,35 @@ function affiliateIssues(html, allowance = []) {
   if (expected > 0 && disclosure < 0) issues.push('divulgation absente')
   if (expected > 0 && scope.includes('Aucun lien affilié dans ce guide')) issues.push('divulgation contradictoire')
   const links = [...scope.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)].map(match => ({ index: match.index, after: match.index + match[0].length, attrs: match[1], inner: match[2], href: (match[1].match(/href="([^"]*)"/i)?.[1] || '').replaceAll('&amp;', '&'), rel: match[1].match(/rel="([^"]*)"/i)?.[1] || '' }))
-  const prose = scope.indexOf('class="prose"')
+  const prose = /<div class="prose"[^>]*>/.exec(scope)
+  const proseStart = prose ? prose.index + prose[0].length : -1
+  const proseEnd = prose ? divContentEnd(scope, proseStart) : -1
   const heroEnd = scope.indexOf('</header>')
-  const links_ = links
+  const isAffiliate = link => isMerchantHref(link.href) || /\bsponsored\b/i.test(link.rel)
   // Zone tableau : les liens y sont traités à part (tableaux d'achat et cartes d'offres).
   const inTable = index => { const before = scope.slice(0, index); return before.lastIndexOf('<table') > before.lastIndexOf('</table>') }
   // En-tête : aucun lien marchand ni sponsorisé, la divulgation vient après.
-  for (const link of links_) {
-    if (link.index < heroEnd && (isMerchantHref(link.href) || /\bsponsored\b/i.test(link.rel))) issues.push('lien affilié avant la divulgation')
+  for (const link of links) {
+    if (link.index < heroEnd && isAffiliate(link)) issues.push('lien affilié avant la divulgation')
   }
   // Hors du texte rédigé (tableaux d'achat, cartes d'offres) : seules les offres vérifiées du catalogue
   // sont admises, et seulement si elles restent signalées. Tout autre lien marchand est refusé.
   const offerUrls = new Set(launchOffers.map(offer => offer.url))
-  const leadStart = scope.indexOf('class="lead"')
-  const leadEnd = leadStart > -1 ? scope.indexOf('</p>', leadStart) : -1
-  const inLead = index => leadStart > -1 && index > leadStart && index < leadEnd
-  for (const link of links_) {
-    if (link.index >= prose || link.index < heroEnd || inLead(link.index) || !isMerchantHref(link.href)) continue
-    if (!offerUrls.has(link.href)) { issues.push('lien marchand hors du texte'); continue }
+  const lead = [...scope.matchAll(/<p class="lead"[^>]*>[\s\S]*?<\/p>/g)]
+  const leadStart = lead.length === 1 ? lead[0].index : -1
+  const leadEnd = leadStart > -1 ? leadStart + lead[0][0].length - '</p>'.length : -1
+  const editorial = link => link.index >= heroEnd && (
+    (leadStart > -1 && link.index > leadStart && link.after <= leadEnd) ||
+    (proseStart > -1 && link.index >= proseStart && link.after <= proseEnd)
+  )
+  for (const link of links) {
+    if (link.index < heroEnd || editorial(link) || !isAffiliate(link)) continue
+    if (!isMerchantHref(link.href)) { issues.push('lien sponsored hors du texte'); continue }
+    if (!offerUrls.has(link.href) || (proseEnd > -1 && link.index >= proseEnd)) { issues.push('lien marchand hors du texte'); continue }
     if (!/\bsponsored\b/i.test(link.rel)) issues.push('lien marchand hors du corps sans rel sponsored')
   }
   // Texte rédigé, introduction comprise : tout lien marchand vient du registre, en texte, signalé et compté.
-  // La zone rédigée va de la fin de l'en-tête au début du corps (introduction), puis le corps lui-même ;
-  // les cartes d'offres et les tableaux d'achat qui précèdent le corps n'en font pas partie.
-  const introEnd = leadEnd > -1 ? leadEnd : heroEnd
-  const editorial = link => link.index >= heroEnd && (link.index >= prose || link.index < introEnd)
-  const affiliate = links_.filter(link => editorial(link) && (isMerchantHref(link.href) || /\bsponsored\b/i.test(link.rel)))
+  const affiliate = links.filter(link => editorial(link) && isAffiliate(link))
   const allowed = new Set(allowance.map(rule => rule.href))
   for (const link of affiliate) {
     // Un lien affilié dans un tableau est refusé : ces liens ne vont pas dans les comparatifs.
@@ -171,7 +187,7 @@ function affiliateIssues(html, allowance = []) {
   if (disclosure > -1) {
     const firstProduct = links.find(link => link.href.startsWith('/produits/'))
     if (firstProduct && firstProduct.index < disclosure) issues.push('lien produit avant la divulgation')
-    if (prose > -1 && prose < disclosure) issues.push('texte avant la divulgation')
+    if (prose && prose.index < disclosure) issues.push('texte avant la divulgation')
   }
   return issues
 }
@@ -342,6 +358,14 @@ try {
           refuse('lien du verdict non déclaré', leadOnly(lead => lead.replace(/href="https:\/\/www\.awin1[^"]*"/, 'href="https://www.domadoo.fr/fr/produits-compatibles-home-assistant/7046-nabu-casa-box-domotique-home-assistant-green-0860011789703.html?domid=159"')), 'lien marchand')
           refuse('lien du verdict en bouton', leadOnly(lead => lead.replace(leadShelly, leadShelly.replace('<a ', '<a class="button" '))), 'lien affilié non textuel')
           refuse('lien marchand dans un autre paragraphe d’introduction', html.replace(/(<div class="notice editorial-note">)/, '$1<a href="https://www.domadoo.fr/fr/x.html?domid=159" rel="sponsored">x</a>'), 'lien marchand hors du texte')
+          const declaredShelly = new RegExp(firstShelly.source + '[^<]*</a>(?:<!--[\\s\\S]*?-->)* \\(lien affilié\\)', 'g')
+          const [, bodyShelly] = [...html.matchAll(declaredShelly)]
+          assert.ok(bodyShelly && bodyShelly.index > html.indexOf(body), `${path}: lien Shelly du corps repéré`)
+          const withoutBodyShelly = html.slice(0, bodyShelly.index) + html.slice(bodyShelly.index + bodyShelly[0].length)
+          const movedToClosingNote = withoutBodyShelly.replace(/<section class="sources-block"[\s\S]*?<\/section>/, sources => sources.replace(/<\/p>(?=<\/section>$)/, ' ' + bodyShelly[0] + '</p>'))
+          assert.notEqual(movedToClosingNote, withoutBodyShelly, `${path}: note de clôture repérée`)
+          assert.equal([...movedToClosingNote.matchAll(declaredShelly)].length, shellyRule.count, `${path}: effectif Shelly conservé`)
+          refuse('lien Shelly déplacé du corps vers la note de clôture', movedToClosingNote, 'lien marchand hors du texte')
           refuse('lien Domadoo autre URL', inProse(link('https://www.domadoo.fr/fr/x.html?domid=159')), 'lien marchand')
           refuse('lien direct shelly.com', inProse(link('https://www.shelly.com/fr/products/shelly-pro-3em-v2')), 'lien marchand')
           refuse('lien Amazon', inProse(link('https://www.amazon.fr/dp/B000?tag=domoklub-21')), 'lien marchand')
