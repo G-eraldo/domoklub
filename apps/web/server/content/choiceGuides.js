@@ -1083,7 +1083,7 @@ export const choiceGuides = [
           },
           {
             "type": "p",
-            "parts": "La boutique Shelly vend ce modèle en version v2 (référence v2, même SPEM-003CEBEU) : vérifiez sa compatibilité avec la liaison locale Zendure, comme indiqué en section 3."
+            "parts": "La boutique Shelly vend ce modèle en version v2, même code modèle SPEM-003CEBEU : vérifiez sa compatibilité avec la liaison locale Zendure, comme indiqué en section 3."
           },
           {
             "type": "p",
@@ -1249,7 +1249,7 @@ export const choiceGuides = [
       }
     ],
     "publishedAt": "2026-12-09T11:22:00+01:00",
-    "updatedAt": "2026-12-09T18:10:00+01:00",
+    "updatedAt": "2026-12-09T18:35:00+01:00",
     "documentaryComparison": true,
     "disclosureInHero": true,
     "heroDisclosure": "Ce guide contient quatre liens affiliés : deux vers la boutique Shelly (via Awin), deux vers Domadoo. Un achat par l’un d’eux, ou par la fiche DomoKlub liée, peut rémunérer DomoKlub, sans surcoût pour vous.",

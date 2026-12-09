@@ -262,7 +262,7 @@ try {
         assert.ok(figures.some(figure => /linkquality/.test(figure) && /200 et 255/.test(figure)), `${path}: relevé linkquality dans une légende`)
         assert.ok(figures.some(figure => /shelly-pro-3em-v2\.png/.test(figure) && /programme d’affiliation/.test(figure)), `${path}: photo du Shelly Pro 3EM et son crédit`)
         assert.ok(html.includes('le compteur ne remonte que la puissance apparente en VA (PAPP)'), `${path}: PAPP en VA expliqué`)
-        assert.ok(html.includes('"dateModified":"2026-12-09T18:10:00+01:00"'), `${path}: dateModified à jour`)
+        assert.ok(html.includes('"dateModified":"2026-12-09T18:35:00+01:00"'), `${path}: dateModified à jour`)
       }
       // Comparatif documenté (produit non testé) : garde-fou sur l'en-tête, la note éditoriale et le corps de l'article.
       if (guide?.documentaryComparison) {
