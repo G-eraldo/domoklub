@@ -91,6 +91,7 @@ function asPublicArticle(item, detail = false) {
     article.body = cleanText(item.body, 50000)
     article.intro = cleanText(item.intro, 1200)
     article.sections = Array.isArray(item.sections) ? item.sections.slice(0, 16).map(section => ({
+      sources: safeSources(section?.sources),
       id: cleanSlug(section?.id), title: cleanText(section?.title, 160),
       paragraphs: Array.isArray(section?.paragraphs) ? section.paragraphs.slice(0, 12).map(value => cleanText(value, 2000)).filter(Boolean) : [],
       bullets: Array.isArray(section?.bullets) ? section.bullets.slice(0, 12).map(value => cleanText(value, 400)).filter(Boolean) : [],

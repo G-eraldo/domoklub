@@ -41,6 +41,10 @@ export const choiceGuides = [
       },
       {
         "id": "section-2",
+        sources: [
+          { label: "LiXee — fonctionnement du module TIC", url: "https://github.com/fairecasoimeme/Zlinky_TIC" },
+          { label: "Zigbee2MQTT — modes TIC et valeurs exposées", url: "https://www.zigbee2mqtt.io/devices/ZLinky_TIC.html" }
+        ],
         "title": "2. Le Linky : ce qu'il donne",
         "paragraphs": [
           "Le compteur Linky expose une téléinformation client (TIC), une liaison série destinée à l'origine aux boîtiers des fournisseurs. Le ZLinky se clipse dessus et s'alimente par cette même liaison : pas de pile, pas de câblage, pas de coupure de courant à prévoir.",
@@ -68,6 +72,9 @@ export const choiceGuides = [
       },
       {
         "id": "section-3",
+        sources: [
+          { label: "Home Assistant — utiliser un capteur de puissance dans le tableau Énergie", url: "https://www.home-assistant.io/docs/energy/faq/" }
+        ],
         "title": "4. Brancher le compteur dans le tableau de bord Énergie",
         "paragraphs": [
           "Quatre étapes, dans l'ordre :"

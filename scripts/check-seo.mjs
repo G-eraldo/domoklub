@@ -160,6 +160,14 @@ try {
   }
   assert.equal((await fetch(base + '/', { redirect: 'manual' })).status, 200, 'accueil sans redirection')
   assert.ok(!(await page('/')).includes('Tests expliqués'), 'accueil : promesse éditoriale exacte')
+  for (const path of ['/guides/interrupteur-zigbee-avec-ou-sans-neutre', '/produits/sonoff-zbmini-r2', '/produits/sonoff-zbminil2-e']) {
+    assert.ok((await page(path)).includes('href="/themes/eclairage"'), path + ' : lien vers le thème éclairage')
+  }
+  await page('/themes/eclairage')
+  const energyGuide = await page('/guides/suivre-consommation-electrique-home-assistant')
+  for (const url of ['https://github.com/fairecasoimeme/Zlinky_TIC', 'https://www.zigbee2mqtt.io/devices/ZLinky_TIC.html', 'https://www.home-assistant.io/docs/energy/faq/']) {
+    assert.ok(energyGuide.includes('href="' + url + '"'), 'Guide énergie : lien vers ' + url)
+  }
   const sitemap = await page('/sitemap.xml')
   for (const path of contentPaths) {
     assert.ok(sitemap.includes(`<loc>https://domoklub.fr${path}</loc><lastmod>`), `${path}: sitemap et lastmod`)
