@@ -740,18 +740,15 @@ export const choiceGuides = [
 {
             "type": "figure",
             "src": "/guides/zlinky-ou-shelly-pro-3em/linkquality.webp",
-            "alt": "Entité linkquality de Zigbee2MQTT en mode historique, à 255 lqi.",
+            "alt": "Entité linkquality de Zigbee2MQTT à 255 lqi.",
             "width": 1034,
             "height": 256,
             "caption": [
               {
-                "text": "Entité "
-              },
-              {
                 "text": "linkquality",
                 "code": true
               },
-              " en mode historique : 255 lqi sur ce relevé, entre 200 et 255 le 9 décembre 2026, module installé à l’extérieur. Capture de Gérald, réglage activé à la main dans Zigbee2MQTT ; l’entité est désactivée par défaut dans son Home Assistant."
+              " : 255 lqi sur ce relevé, entre 200 et 255 le 9 décembre 2026, avec le module installé à l’extérieur. Capture de Gérald, depuis Zigbee2MQTT : l’entité linkquality n’a pas d’état dans Home Assistant."
             ]
           },
 {
@@ -1252,7 +1249,7 @@ export const choiceGuides = [
       }
     ],
     "publishedAt": "2026-12-09T11:22:00+01:00",
-    "updatedAt": "2026-12-09T17:05:00+01:00",
+    "updatedAt": "2026-12-09T17:30:00+01:00",
     "documentaryComparison": true,
     "disclosureInHero": true,
     "heroDisclosure": "Ce guide contient trois liens affiliés : deux vers la boutique Shelly (via Awin), un vers Domadoo. Un achat par l’un d’eux, ou par la fiche DomoKlub liée, peut rémunérer DomoKlub, sans surcoût pour vous.",
