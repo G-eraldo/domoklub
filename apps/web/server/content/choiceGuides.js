@@ -1086,8 +1086,8 @@ export const choiceGuides = [
         "a": "Shelly annonce la classe B pour l'énergie active et 1 % selon sa validation interne, avec ±1 % entre 2 et 120 A. Ce n'est pas un instrument de laboratoire, c'est suffisant pour un suivi domestique."
       }
     ],
-    "publishedAt": "2026-12-09T12:00:00+01:00",
-    "updatedAt": "2026-12-09T12:00:00+01:00",
+    "publishedAt": "2026-12-09T11:22:00+01:00",
+    "updatedAt": "2026-12-09T11:22:00+01:00",
     "documentaryComparison": true,
     "disclosureInHero": true,
     "sources": [
