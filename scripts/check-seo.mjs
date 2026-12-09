@@ -3,10 +3,12 @@ import { spawn } from 'node:child_process'
 import { createServer } from 'node:net'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
 import { launchArticles, launchProducts } from '../apps/web/server/content/launch.js'
 import { productImages, showProductPhotos } from '../apps/web/app/data/productImages.js'
 import { affiliatePrograms } from '../apps/web/app/data/affiliatePrograms.js'
 import { affiliateLinkRules, auditAffiliateLinks, announcedAffiliateCount, isMerchantHref } from '../apps/web/server/utils/affiliateLinks.js'
+import { auditFigures } from '../apps/web/server/utils/figures.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const serverFile = resolve(root, 'apps/web/.output/server/index.mjs')
@@ -48,6 +50,47 @@ async function page(path, expectedStatus = 200) {
   const response = await fetch(`${base}${path}`)
   assert.equal(response.status, expectedStatus, `${path}: code HTTP`)
   return response.text()
+}
+
+// Contrôle des figures du rendu : chemin local, dimensions déclarées = fichier réel, alt, légende,
+// aucun lien, et image effectivement servie par le serveur (pas seulement présente dans les sources).
+async function renderedFigureIssues(html) {
+  const issues = []
+  const figures = [...html.matchAll(/<figure class="article-figure">([\s\S]*?)<\/figure>/g)].map(match => match[1])
+  for (const figure of figures) {
+    const src = figure.match(/<img[^>]*src="([^"]+)"/)?.[1] || ''
+    if (!/^\/guides\/[a-z0-9-]+\/[a-z0-9._-]+\.(?:webp|png)$/.test(src)) { issues.push(`illustration locale (${src || 'src absente'})`); continue }
+    if (!/<img[^>]*alt="[^"]{20,}"/.test(figure)) issues.push(`alt renseigné (${src})`)
+    if (!/<figcaption>[\s\S]*\S[\s\S]*<\/figcaption>/.test(figure)) issues.push(`légende (${src})`)
+    if (/<a\b/i.test(figure)) issues.push(`aucun lien autour de l'illustration (${src})`)
+    const declared = figure.match(/<img[^>]*width="(\d+)"[^>]*height="(\d+)"/)
+    if (!declared) { issues.push(`dimensions déclarées (${src})`); continue }
+    const file = resolve(root, `apps/web/public${src}`)
+    if (!existsSync(file)) { issues.push(`fichier présent (${src})`); continue }
+    const size = imageSize(file)
+    if (!size || Number(declared[1]) !== size.width || Number(declared[2]) !== size.height) issues.push(`dimensions déclarées = fichier (${src})`)
+    const response = await fetch(base + src)
+    if (response.status !== 200) issues.push(`image servie (${src})`)
+    if (!/^image\//.test(response.headers.get('content-type') || '')) issues.push(`type image (${src})`)
+  }
+  return issues
+}
+
+// Dimensions réelles du fichier, pour refuser une boîte déclarée qui ne correspond pas au visuel (CLS).
+function imageSize(file) {
+  const buffer = readFileSync(file)
+  if (buffer.slice(1, 4).toString() === 'PNG') return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) }
+  if (buffer.slice(0, 4).toString() !== 'RIFF') return null
+  let offset = 12
+  while (offset + 8 <= buffer.length) {
+    const tag = buffer.slice(offset, offset + 4).toString()
+    const length = buffer.readUInt32LE(offset + 4)
+    if (tag === 'VP8X') return { width: 1 + buffer.readUIntLE(offset + 12, 3), height: 1 + buffer.readUIntLE(offset + 15, 3) }
+    if (tag === 'VP8 ') return { width: buffer.readUInt16LE(offset + 14) & 0x3fff, height: buffer.readUInt16LE(offset + 16) & 0x3fff }
+    if (tag === 'VP8L') { const bits = buffer.readUInt32LE(offset + 9); return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 } }
+    offset += 8 + length + (length % 2)
+  }
+  return null
 }
 
 function checkAiDisclosure(html, path) {
@@ -129,6 +172,7 @@ try {
   // Même périmètre que le rendu : content.js applique le registre à tout launchArticles, pas seulement aux guides de choiceGuides.
   for (const guide of launchArticles) {
     assert.deepEqual(auditAffiliateLinks(guide.slug, guide.heroDisclosure, guide), [], `guide ${guide.slug} : registre des liens affiliés`)
+    assert.deepEqual(auditFigures(guide.slug, guide), [], `guide ${guide.slug} : illustrations`)
   }
   assert.equal(announcedAffiliateCount('Aucun lien affilié dans ce guide.'), 0, 'registre : « aucun lien affilié » annonce zéro')
   assert.equal(announcedAffiliateCount('Ce guide contient trois liens affiliés.'), 3, 'registre : nombre écrit en lettres')
@@ -148,6 +192,20 @@ try {
   ]) {
     assert.ok(issues.some(issue => issue.startsWith(expected)), `registre : ${label} doit échouer (${issues.join(' | ') || 'aucun défaut'})`)
     console.log(`  registre : ${label} refusé`)
+  }
+  // Illustrations : l'audit du contenu refuse un bloc invalide, et le rendu refuse une dimension fausse.
+  for (const [label, content, expected] of [
+    ['alt trop court', { sections: [{ blocks: [{ type: 'figure', src: '/guides/x/y.webp', alt: 'court', caption: 'x', width: 10, height: 10 }] }] }, 'alt de 5 caractères'],
+    ['chemin distant', { sections: [{ blocks: [{ type: 'figure', src: 'https://example.com/y.png', alt: 'Un texte assez long pour passer', caption: 'x', width: 10, height: 10 }] }] }, 'chemin local attendu'],
+    ['dimensions nulles', { sections: [{ blocks: [{ type: 'figure', src: '/guides/x/y.webp', alt: 'Un texte assez long pour passer', caption: 'x', width: 0, height: 10 }] }] }, 'dimensions invalides'],
+    ['légende absente', { sections: [{ blocks: [{ type: 'figure', src: '/guides/x/y.webp', alt: 'Un texte assez long pour passer', caption: [], width: 10, height: 10 }] }] }, 'légende absente'],
+    ['visuel emprunté à un autre guide', { sections: [{ blocks: [{ type: 'figure', src: '/guides/autre-guide/y.webp', alt: 'Un texte assez long pour passer', caption: 'x', width: 10, height: 10 }] }] }, 'hors du dossier du guide'],
+    ['légende trop longue', { sections: [{ blocks: [{ type: 'figure', src: '/guides/x/y.webp', alt: 'Un texte assez long pour passer', caption: 'a'.repeat(601), width: 10, height: 10 }] }] }, 'légende de 601 caractères'],
+    ['alt trop long', { sections: [{ blocks: [{ type: 'figure', src: '/guides/x/y.webp', alt: 'a'.repeat(301), caption: 'x', width: 10, height: 10 }] }] }, 'alt de 301 caractères']
+  ]) {
+    const issues = auditFigures('x', content)
+    assert.ok(issues.some(issue => issue.includes(expected)), `illustrations : ${label} doit échouer (${issues.join(' | ') || 'aucun défaut'})`)
+    console.log(`  illustrations : ${label} refusé`)
   }
   await ready()
   const contentPaths = [
@@ -178,6 +236,20 @@ try {
       const guide = launchArticles.find(item => path.endsWith(`/${item.slug}`))
       const allowance = affiliateLinkRules[guide?.slug] || []
       assert.deepEqual(affiliateIssues(html, allowance), [], `${path}: liens affiliés`)
+      // Illustrations : fichier du dépôt, dimensions réelles, alt et légende, aucun lien ni balise externe.
+      const figures = [...html.matchAll(/<figure class="article-figure">([\s\S]*?)<\/figure>/g)].map(match => match[1])
+      assert.deepEqual(await renderedFigureIssues(html), [], `${path}: illustrations`)
+      if (guide?.slug === 'zlinky-ou-shelly-pro-3em') {
+        assert.equal(figures.length, 5, `${path}: cinq illustrations (${figures.length})`)
+        assert.equal(figures.filter(figure => /mode historique/.test(figure)).length, 4, `${path}: quatre captures en « mode historique »`)
+        assert.ok(figures.some(figure => /ptec-periode-tarifaire\.png/.test(figure) && /HPJW/.test(figure)), `${path}: capture PTEC HPJW`)
+        assert.ok(figures.some(figure => /isousc-papp-optarif\.png/.test(figure) && /800 VA/.test(figure) && /compteur_isousc/.test(figure)), `${path}: capture ISOUSC/PAPP/OPTARIF et le nom HA expliqué`)
+        assert.ok(figures.some(figure => /papp-courbe-24h\.png/.test(figure) && /24 heures/.test(figure)), `${path}: courbe PAPP 24 h`)
+        assert.ok(figures.some(figure => /linkquality/.test(figure) && /200 et 255/.test(figure)), `${path}: relevé linkquality dans une légende`)
+        assert.ok(figures.some(figure => /shelly-pro-3em-v2\.png/.test(figure) && /programme d’affiliation/.test(figure)), `${path}: photo du Shelly Pro 3EM et son crédit`)
+        assert.ok(html.includes('le compteur ne remonte que la puissance apparente en VA (PAPP)'), `${path}: PAPP en VA expliqué`)
+        assert.ok(html.includes('"dateModified":"2026-12-09T17:05:00+01:00"'), `${path}: dateModified à jour`)
+      }
       // Comparatif documenté (produit non testé) : garde-fou sur l'en-tête, la note éditoriale et le corps de l'article.
       if (guide?.documentaryComparison) {
         assert.ok(graphTypes.includes('FAQPage'), `${path}: FAQPage JSON-LD`)

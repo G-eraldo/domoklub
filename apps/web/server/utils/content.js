@@ -1,5 +1,6 @@
 import { launchArticles, launchProducts, launchOffers } from '../content/launch.js'
 import { isAllowedAffiliateHref } from './affiliateLinks.js'
+import { figureAltMax, figureCaptionMax, isLocalFigureSrc } from './figures.js'
 
 const articleTypes = new Set(['test', 'guide', 'tutorial', 'comparison', 'deal'])
 const sectionByType = { test: 'tests', guide: 'guides', tutorial: 'tutoriels', comparison: 'comparatifs', deal: 'bons-plans' }
@@ -40,12 +41,26 @@ function richText(value, max = 2000) {
     return { text, ...(typeof part.to === 'string' && internalPath.test(part.to) ? { to: part.to } : typeof part.href === 'string' && isAllowedAffiliateHref(part.href) ? { href: part.href } : {}), ...(part.strong ? { strong: true } : {}), ...(part.em ? { em: true } : {}), ...(part.code ? { code: true } : {}) }
   }).filter(Boolean)
 }
-// Blocs ordonnés d'une section : paragraphe, liste, tableau, ou emplacement de la FAQ du guide.
+// Illustration d'un guide : fichier du dépôt uniquement, jamais une URL distante, avec ses dimensions réelles.
+// Les règles vivent dans figures.js, partagées avec l'audit de check:seo (auditFigures).
+function articleFigure(block) {
+  const src = cleanText(block?.src, 200)
+  const alt = cleanText(block?.alt, figureAltMax)
+  const caption = richText(block?.caption, figureCaptionMax)
+  const width = Number(block?.width)
+  const height = Number(block?.height)
+  if (!isLocalFigureSrc(src) || !alt || !caption.length) return null
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0 || width > 4000 || height > 4000) return null
+  return { type: 'figure', src, alt, width, height, caption }
+}
+
+// Blocs ordonnés d'une section : paragraphe, liste, tableau, illustration, ou emplacement de la FAQ du guide.
 function articleBlocks(blocks) {
   return Array.isArray(blocks) ? blocks.slice(0, 40).map(block => {
     if (block?.type === 'p') { const parts = richText(block.parts); return parts.length ? { type: 'p', parts } : null }
     if (block?.type === 'ul') { const items = (Array.isArray(block.items) ? block.items.slice(0, 12) : []).map(item => richText(item, 700)).filter(item => item.length); return items.length ? { type: 'ul', items } : null }
     if (block?.type === 'table' && Array.isArray(block.columns) && Array.isArray(block.rows)) return { type: 'table', columns: block.columns.slice(0, 5).map(value => cleanText(value, 80)), rows: block.rows.slice(0, 12).map(row => Array.isArray(row) ? row.slice(0, 5).map(cell => richText(cell, 300)) : []) }
+    if (block?.type === 'figure') return articleFigure(block)
     if (block?.type === 'faq') return { type: 'faq' }
     return null
   }).filter(Boolean) : []

@@ -466,12 +466,12 @@ export const choiceGuides = [
               ],
               [
                 "Grandeurs",
-                "Index en kWh, puissance apparente instantanée en VA, dernier point de courbe de charge en W, période tarifaire",
+                "Index en kWh, puissance apparente instantanée en VA, dernier point de courbe de charge en W (mode standard), période tarifaire",
                 "Puissance active et apparente en W et VA par phase, tension, courant, facteur de puissance, énergie"
               ],
               [
                 "Cadence",
-                "Puissance apparente remontée sur changement ; période tarifaire (lecture seule) interrogée toutes les 600 s ; puissance active en W = point de courbe de charge, moyenne de 30 min",
+                "Puissance apparente remontée sur changement ; période tarifaire (lecture seule) interrogée toutes les 600 s ; en mode standard, puissance active en W = point de courbe de charge, moyenne de 30 min",
                 "Remontée sur changement en local ; historique interne de 45 jours à la minute"
               ],
               [
@@ -568,10 +568,15 @@ export const choiceGuides = [
                 },
                 " en VA (",
                 {
+                  "text": "PAPP",
+                  "code": true
+                },
+                " en mode historique, ",
+                {
                   "text": "SINSTS",
                   "code": true
                 },
-                ") ;"
+                " en mode standard) ;"
               ],
               [
                 "la ",
@@ -591,12 +596,12 @@ export const choiceGuides = [
           {
             "type": "p",
             "parts": [
-              "Il expose aussi une puissance active en W (",
+              "En mode standard seulement, il expose aussi une puissance active en W (",
               {
                 "text": "CCASN",
                 "code": true
               },
-              "), mais attention : ce n'est pas une mesure instantanée. C'est le dernier point complet de la courbe de charge, c'est-à-dire une moyenne sur la période d'enregistrement du compteur — 30 minutes pour un site BT ≤ 36 kVA dans la procédure Enedis. Un relevé en W qui bouge lentement, toutes les demi-heures, n'est pas un bug : c'est la nature de cette donnée."
+              "), mais attention : ce n'est pas une mesure instantanée. C'est le dernier point complet de la courbe de charge, c'est-à-dire une moyenne sur la période d'enregistrement du compteur — 30 minutes pour un site BT ≤ 36 kVA dans la procédure Enedis. Un relevé en W qui bouge lentement, toutes les demi-heures, n'est pas un bug : c'est la nature de cette donnée. En mode historique, cette valeur n'existe pas : le module publie la même puissance apparente sous le nom PAPP, sans équivalent actif. C'est le cas du compteur de Gérald, dont les captures plus bas sont en mode historique."
             ]
           },
           {
@@ -654,6 +659,116 @@ export const choiceGuides = [
               "."
             ]
           },
+{
+            "type": "figure",
+            "src": "/guides/zlinky-ou-shelly-pro-3em/ptec-periode-tarifaire.png",
+            "alt": "Carte Home Assistant en mode historique : entité PTEC à HPJW, période tarifaire en cours.",
+            "width": 1476,
+            "height": 363,
+            "caption": [
+              {
+                "text": "Entité "
+              },
+              {
+                "text": "PTEC",
+                "code": true
+              },
+              " en mode historique, option Tempo : la période tarifaire du jour est HPJW. Capture Home Assistant du 9 décembre 2026, vers 16 h 38, heure de Paris."
+            ]
+          },
+{
+            "type": "figure",
+            "src": "/guides/zlinky-ou-shelly-pro-3em/isousc-papp-optarif.png",
+            "alt": "Carte Home Assistant en mode historique : ISOUSC à 45 A, PAPP à 800 VA et OPTARIF à BBR(.",
+            "width": 1476,
+            "height": 651,
+            "caption": [
+              {
+                "text": "ISOUSC",
+                "code": true
+              },
+              " 45 A, ",
+              {
+                "text": "PAPP",
+                "code": true
+              },
+              " 800 VA et ",
+              {
+                "text": "OPTARIF",
+                "code": true
+              },
+              " « ",
+              {
+                "text": "BBR(",
+                "code": true
+              },
+              " », en mode historique. La ligne « Compteur Courant » est l’entité ",
+              {
+                "text": "sensor.compteur_isousc",
+                "code": true
+              },
+              " : l’intégration donne ce nom à plusieurs attributs de courant, ce n’est pas une intensité instantanée. PAPP est une mesure instantanée, 800 VA au moment de la capture ; hors pointes de la courbe, elle a varié entre 600 et 1 240 VA pendant la session. Capture Home Assistant du 9 décembre 2026, vers 16 h 38, heure de Paris."
+            ]
+          },
+{
+            "type": "figure",
+            "src": "/guides/zlinky-ou-shelly-pro-3em/papp-courbe-24h.png",
+            "alt": "Courbe Home Assistant en mode historique de la puissance apparente PAPP sur 24 heures, entre 0 et 7 000 VA.",
+            "width": 1476,
+            "height": 993,
+            "caption": [
+              {
+                "text": "Puissance apparente "
+              },
+              {
+                "text": "PAPP",
+                "code": true
+              },
+              " sur les dernières 24 heures, en mode historique : axe de 0 à 7 000 VA, avec les pointes de charge de la journée et la nuit précédente. Capture Home Assistant du 9 décembre 2026, vers 16 h 38, heure de Paris."
+            ]
+          },
+{
+            "type": "p",
+            "parts": [
+              {
+                "text": "En mode historique, le compteur ne remonte que la puissance apparente en VA (PAPP), pas une puissance active en W :",
+                "strong": true
+              },
+              " c’est pourquoi la courbe ci-dessus est graduée en VA, et pas en watts."
+            ]
+          },
+{
+            "type": "figure",
+            "src": "/guides/zlinky-ou-shelly-pro-3em/linkquality.webp",
+            "alt": "Entité linkquality de Zigbee2MQTT en mode historique, à 255 lqi.",
+            "width": 1034,
+            "height": 256,
+            "caption": [
+              {
+                "text": "Entité "
+              },
+              {
+                "text": "linkquality",
+                "code": true
+              },
+              " en mode historique : 255 lqi sur ce relevé, entre 200 et 255 le 9 décembre 2026, module installé à l’extérieur. Capture de Gérald, réglage activé à la main dans Zigbee2MQTT ; l’entité est désactivée par défaut dans son Home Assistant."
+            ]
+          },
+{
+            "type": "p",
+            "parts": [
+              {
+                "text": "Le lien radio tient à l’extérieur sur ce relevé : ",
+                "strong": true
+              },
+              "le ",
+              {
+                "text": "linkquality",
+                "code": true
+              },
+              " relevé le 9 décembre 2026 se situe entre 200 et 255 lqi, avec le module installé dehors, et les remontées continuent dans Home Assistant sans incident signalé."
+            ]
+          },
           {
             "type": "p",
             "parts": [
@@ -680,6 +795,14 @@ export const choiceGuides = [
               },
               " au format rail DIN, qui mesure le courant de chaque phase avec des pinces (TC 120 A). Il mesure la puissance active et apparente, la tension, le courant, le facteur de puissance et l'énergie, par phase, et il stocke au moins 45 jours de données à la minute. Il communique en Wi-Fi ou en Ethernet, en local, avec une API, du MQTT et une intégration Home Assistant officielle. Ce n'est pas un relais : il mesure, il ne coupe rien."
             ]
+          },
+          {
+            "type": "figure",
+            "src": "/guides/zlinky-ou-shelly-pro-3em/shelly-pro-3em-v2.png",
+            "alt": "Shelly Pro 3EM v2 : module à rail DIN et trois pinces de mesure de courant.",
+            "width": 1000,
+            "height": 1000,
+            "caption": "Shelly Pro 3EM v2 : le module au format rail DIN et ses trois pinces de mesure (TC 120 A). Visuel fourni par Shelly via le programme d’affiliation."
           },
           {
             "type": "p",
@@ -830,7 +953,7 @@ export const choiceGuides = [
                   "text": "ZLinky",
                   "strong": true
                 },
-                " donne le VA instantané, et le W seulement comme moyenne du dernier point de courbe de charge ;"
+                " donne le VA instantané, et le W seulement comme moyenne du dernier point de courbe de charge, en mode standard ;"
               ],
               [
                 "le ",
@@ -857,10 +980,15 @@ export const choiceGuides = [
             "parts": [
               "Le Linky calcule ses valeurs efficaces de tension et de courant toutes les secondes, puis diffuse ses trames en continu. Le ZLinky lit ces trames ; Zigbee2MQTT remonte la puissance apparente (",
               {
+                "text": "PAPP",
+                "code": true
+              },
+              " en mode historique, ",
+              {
                 "text": "SINSTS",
                 "code": true
               },
-              ") sur changement et interroge la période tarifaire (",
+              " en mode standard) sur changement et interroge la période tarifaire (",
               {
                 "text": "PTEC",
                 "code": true
@@ -871,7 +999,7 @@ export const choiceGuides = [
           {
             "type": "p",
             "parts": [
-              "Le Shelly remonte les changements en local et garde un historique à la minute. Un pic de deux minutes, four et borne de recharge en même temps, sera visible dans l'historique du Shelly. Sur le ZLinky, la puissance en W est un point de courbe de charge, donc une moyenne sur 30 minutes pour un site BT ≤ 36 kVA : le pic y est lissé, pas manqué à l'interrogation. La puissance apparente (VA), elle, est remontée sur changement ; les valeurs en lecture seule, dont la période tarifaire (",
+              "Le Shelly remonte les changements en local et garde un historique à la minute. Un pic de deux minutes, four et borne de recharge en même temps, sera visible dans l'historique du Shelly. Sur le ZLinky en mode standard, la puissance en W est un point de courbe de charge, donc une moyenne sur 30 minutes pour un site BT ≤ 36 kVA : le pic y est lissé, pas manqué à l'interrogation. La puissance apparente (VA), elle, est remontée sur changement ; les valeurs en lecture seule, dont la période tarifaire (",
               {
                 "text": "PTEC",
                 "code": true
@@ -1104,7 +1232,7 @@ export const choiceGuides = [
       },
       {
         "q": "Le ZLinky donne-t-il des watts ?",
-        "a": "Il donne le VA instantané, et un W qui correspond au dernier point complet de la courbe de charge, donc une moyenne. Ce n'est pas une puissance instantanée."
+        "a": "En mode standard, oui : il donne le VA instantané et un W qui correspond au dernier point complet de la courbe de charge, donc une moyenne. En mode historique, seul le VA remonte (PAPP), sans puissance active. Dans les deux cas, ce n'est pas une puissance instantanée."
       },
       {
         "q": "Faut-il changer de compteur ou de contrat ?",
@@ -1124,7 +1252,7 @@ export const choiceGuides = [
       }
     ],
     "publishedAt": "2026-12-09T11:22:00+01:00",
-    "updatedAt": "2026-12-09T11:22:00+01:00",
+    "updatedAt": "2026-12-09T17:05:00+01:00",
     "documentaryComparison": true,
     "disclosureInHero": true,
     "heroDisclosure": "Ce guide contient trois liens affiliés : deux vers la boutique Shelly (via Awin), un vers Domadoo. Un achat par l’un d’eux, ou par la fiche DomoKlub liée, peut rémunérer DomoKlub, sans surcoût pour vous.",
