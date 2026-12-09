@@ -24,8 +24,11 @@ function cleanText(value, max = 500) {
   return typeof value === 'string' ? value.trim().slice(0, max) : ''
 }
 
-// Texte enrichi d'un guide : chaîne, ou segments { text, to?, strong?, em?, code? }. Liens internes au site uniquement.
+// Texte enrichi d'un guide : chaîne, ou segments { text, to?, href?, strong?, em?, code? }. Liens internes, ou affiliés listés ci-dessous.
 const internalPath = /^\/[a-z0-9-]+(\/[a-z0-9-]+)*$/
+// Seuls liens externes admis dans le texte : liens affiliés Awin Shelly (awinmid=121790) et Domadoo (domid=159),
+// rendus en rel="sponsored" par RichText. Le nombre et l'emplacement sont contrôlés par check:seo.
+const affiliateLink = /^https:\/\/www\.(awin1\.com\/cread\.php\?awinmid=121790&[A-Za-z0-9=&%._-]+|domadoo\.fr\/fr\/[a-z0-9-]+\/[a-z0-9-]+\.html\?domid=159)$/
 function richText(value, max = 2000) {
   let budget = max
   return (typeof value === 'string' ? [value] : Array.isArray(value) ? value : []).slice(0, 40).map(part => {
@@ -33,7 +36,7 @@ function richText(value, max = 2000) {
     budget -= text.length
     if (!text) return null
     if (typeof part === 'string') return { text }
-    return { text, ...(typeof part.to === 'string' && internalPath.test(part.to) ? { to: part.to } : {}), ...(part.strong ? { strong: true } : {}), ...(part.em ? { em: true } : {}), ...(part.code ? { code: true } : {}) }
+    return { text, ...(typeof part.to === 'string' && internalPath.test(part.to) ? { to: part.to } : typeof part.href === 'string' && affiliateLink.test(part.href) ? { href: part.href } : {}), ...(part.strong ? { strong: true } : {}), ...(part.em ? { em: true } : {}), ...(part.code ? { code: true } : {}) }
   }).filter(Boolean)
 }
 // Blocs ordonnés d'une section : paragraphe, liste, tableau, ou emplacement de la FAQ du guide.
@@ -100,6 +103,8 @@ function asPublicArticle(item, detail = false) {
     article.editorialNote = richText(item.editorialNote, 600)
     // Divulgation d'affiliation dans l'en-tête (visible sans défilement en mobile), à la place de l'encadré générique.
     article.disclosureInHero = item.disclosureInHero === true
+    // Texte propre au guide pour cette divulgation (sinon : « Aucun lien affilié dans ce guide… »).
+    article.heroDisclosure = cleanText(item.heroDisclosure, 400)
     // Contenu rédigé avec l'aide d'une IA : mention affichée dans l'en-tête, juste après la divulgation.
     // Phrase d'introduction des sources et ligne de clôture propres au guide (sinon, texte par défaut du gabarit).
     article.sourcesNote = cleanText(item.sourcesNote, 300)
