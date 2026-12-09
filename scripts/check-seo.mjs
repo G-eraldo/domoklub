@@ -190,11 +190,11 @@ try {
   for (const item of launchArticles.filter(article => article.aiDisclosure && article.editorialStatus === 'approved')) {
     const path = `/${{ guide: 'guides', comparison: 'comparatifs', tutorial: 'tutoriels', test: 'tests', deal: 'bons-plans' }[item.type]}/${item.slug}`
     const html = await page(path)
-    const at = html.indexOf('Rédigé avec l’aide d’une intelligence artificielle')
+    const at = html.indexOf('Contenu rédigé avec une IA.')
     assert.ok(at > -1 && at < html.indexOf('class="prose"'), `${path}: mention IA en tête de page`)
   }
   const methodology = await page('/methodologie')
-  assert.ok(methodology.includes('Usage de l’intelligence artificielle') && methodology.includes('Ces contenus le signalent en tête de page.'), '/methodologie : usage de l’IA expliqué')
+  assert.ok(methodology.includes('Usage de l’intelligence artificielle') && methodology.includes('Ces contenus l’indiquent en tête de page'), '/methodologie : usage de l’IA expliqué')
   // Politique d'affiliation : tous les programmes actifs nommés.
   const affiliation = await page('/affiliation')
   for (const merchant of ['Domadoo', 'Amazon', 'Shelly (via le réseau Awin)', 'Zendure', 'ALLPOWERS']) assert.ok(affiliation.includes(merchant), `/affiliation : programme ${merchant} mentionné`)
