@@ -740,12 +740,7 @@ export const choiceGuides = [
           {
             "type": "p",
             "parts": [
-              "La boutique Shelly France vend ce modèle sous le nom « Shelly PRO 3EM 120A v2 » (même référence SPEM-003CEBEU). Le document Zendure cité en section 7 parle du « Pro 3EM » sans mentionner cette version : vérifiez la compatibilité sur la fiche Zendure avant de vous décider. ",
-              {
-                "text": "Voir la fiche sur la boutique Shelly",
-                "href": "https://www.awin1.com/cread.php?awinmid=121790&awinaffid=3176953&ued=https%3A%2F%2Fwww.shelly.com%2Ffr%2Fproducts%2Fshelly-pro-3em-v2"
-              },
-              " (lien affilié)."
+              "La boutique Shelly France vend ce modèle sous le nom « Shelly PRO 3EM 120A v2 » (même référence SPEM-003CEBEU). Le document Zendure cité en section 7, daté du 18 octobre 2024, parle du « Pro 3EM » sans mentionner cette version : vérifiez la compatibilité sur la fiche Zendure avant de vous décider."
             ]
           }
         ]
@@ -1129,7 +1124,7 @@ export const choiceGuides = [
         "url": "https://www.enedis.fr/media/2127/download"
       },
       {
-        "label": "Zendure — « Communication locale Zendure Hyper 2000 et Shelly »",
+        "label": "Zendure — « Communication locale Zendure Hyper 2000 et Shelly » (18 octobre 2024)",
         "url": "https://zendure.fr/blogs/news/communication-locale-zendure-hyper-2000-et-shelly"
       },
       {
