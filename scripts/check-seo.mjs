@@ -6,8 +6,7 @@ import { dirname, resolve } from 'node:path'
 import { launchArticles, launchProducts } from '../apps/web/server/content/launch.js'
 import { productImages, showProductPhotos } from '../apps/web/app/data/productImages.js'
 import { affiliatePrograms } from '../apps/web/app/data/affiliatePrograms.js'
-import { choiceGuides } from '../apps/web/server/content/choiceGuides.js'
-import { affiliateLinkRules, auditAffiliateLinks, isMerchantHref } from '../apps/web/server/utils/affiliateLinks.js'
+import { affiliateLinkRules, auditAffiliateLinks, announcedAffiliateCount, isMerchantHref } from '../apps/web/server/utils/affiliateLinks.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const serverFile = resolve(root, 'apps/web/.output/server/index.mjs')
@@ -127,18 +126,25 @@ function documentaryIssues(html, allowance = []) {
 try {
   // Registre des liens affiliés : le contenu et la déclaration doivent concorder, et un lien
   // non déclaré doit produire un échec explicite, jamais un retrait silencieux.
-  for (const guide of choiceGuides) {
+  // Même périmètre que le rendu : content.js applique le registre à tout launchArticles, pas seulement aux guides de choiceGuides.
+  for (const guide of launchArticles) {
     assert.deepEqual(auditAffiliateLinks(guide.slug, guide.heroDisclosure, guide), [], `guide ${guide.slug} : registre des liens affiliés`)
   }
+  assert.equal(announcedAffiliateCount('Aucun lien affilié dans ce guide.'), 0, 'registre : « aucun lien affilié » annonce zéro')
+  assert.equal(announcedAffiliateCount('Ce guide contient trois liens affiliés.'), 3, 'registre : nombre écrit en lettres')
+  console.log(`  registre : ${launchArticles.length} guides audités (contenu source)`)
   const registrySlug = 'zlinky-ou-shelly-pro-3em'
   const registryShelly = affiliateLinkRules[registrySlug][0].href
   const registryAudit = (content, disclosure = 'Ce guide contient trois liens affiliés.') => auditAffiliateLinks(registrySlug, disclosure, content)
   const zendureHref = 'https://www.awin1.com/cread.php?awinmid=68786&awinaffid=3176953&ued=https%3A%2F%2Fzendure.fr%2F'
+  const registryRule = (content, disclosure) => auditAffiliateLinks(registrySlug, disclosure, { ...content, disclosureInHero: true })
   for (const [label, issues, expected] of [
     ['lien Zendure non déclaré', registryAudit({ parts: [{ text: 'x', href: zendureHref }] }), 'lien marchand non déclaré'],
     ['nombre de liens Shelly', registryAudit({ parts: [{ text: 'x', href: registryShelly }] }), 'liens Shelly (Awin 121790) : 1 au lieu de 2'],
     ['divulgation incohérente', registryAudit({ parts: [{ text: 'x', href: registryShelly }] }, 'Ce guide contient deux liens affiliés.'), 'divulgation en tête'],
-    ['lien externe hors registre', registryAudit({ parts: [{ text: 'x', href: 'https://example.com/page' }] }), 'lien externe retiré au rendu']
+    ['lien externe hors registre', registryAudit({ parts: [{ text: 'x', href: 'https://example.com/page' }] }), 'lien externe retiré au rendu'],
+    ['divulgation propre jamais affichée', auditAffiliateLinks(registrySlug, 'Ce guide contient trois liens affiliés.', { parts: [{ text: 'x', href: registryShelly }] }), 'texte de divulgation propre défini mais jamais affiché'],
+    ['lien marchand déguisé en source', registryRule({ parts: [{ text: 'x', href: 'https://zendure.fr/blogs/../acheter' }] }, ''), 'lien marchand non déclaré']
   ]) {
     assert.ok(issues.some(issue => issue.startsWith(expected)), `registre : ${label} doit échouer (${issues.join(' | ') || 'aucun défaut'})`)
     console.log(`  registre : ${label} refusé`)

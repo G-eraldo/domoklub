@@ -1,8 +1,9 @@
 // Registre unique des liens affiliés autorisés dans le texte enrichi des guides.
 // Chaque guide déclare ses URL exactes, le programme et le nombre de liens attendu.
-// Un lien marchand absent du registre, un nombre différent, ou un texte de
-// divulgation qui annonce un autre nombre font échouer `check:seo` avec un message
-// explicite : le rendu ne retire jamais un lien en silence (voir auditAffiliateLinks).
+// Le rendu (content.js) n'émet un `href` que si l'URL est dans ce registre : un lien
+// absent est donc retiré du HTML. C'est `auditAffiliateLinks`, exécuté par `check:seo`,
+// qui le refuse en amont avec un message explicite ; la garantie vaut quand la CI
+// passe, pas pour une publication faite sans elle.
 export const affiliateLinkRules = {
   // Décision de Geraldo (09/12/2026) : 2 liens Shelly (fin §3, §7 liaison Zendure) et 1 lien Domadoo (fin §2), rien dans le tableau.
   'zlinky-ou-shelly-pro-3em': [
@@ -31,13 +32,17 @@ export function isAllowedAffiliateHref(href) {
 }
 
 // Boutiques et réseaux d'affiliation : un lien de ces hôtes doit être déclaré ci-dessus.
-const merchantHost = /(^|\.)(awin1\.com|awin\.com|domadoo\.fr|amazon\.[a-z.]+|amzn\.to|shelly\.com|zendure\.[a-z.]+|allpowers\.[a-z.]+|cdiscount\.com|fnac\.com|leroymerlin\.fr)$/i
+const merchantHost = /(^|\.)(awin1\.com|awin\.com|domadoo\.fr|amazon\.[a-z.]+|amzn\.to|amzn\.eu|a\.co|tidd\.ly|shelly\.com|zendure\.[a-z.]+|allpowers\.[a-z.]+|cdiscount\.com|fnac\.com|leroymerlin\.fr)$/i
 // Exception documentaire : le blog Zendure est une source citée, pas une boutique (comme kb.shelly.cloud).
-const documentationHref = /^https?:\/\/(www\.)?zendure\.fr\/blogs\//i
+const documentationPath = /^\/(www\.)?blogs\//i
 
 export function isMerchantHref(href) {
   try {
-    return typeof href === 'string' && /^https?:\/\//.test(href) && !documentationHref.test(href) && merchantHost.test(new URL(href).hostname)
+    if (typeof href !== 'string' || !/^https?:\/\//.test(href)) return false
+    // URL normalisée : « /blogs/../acheter » devient « /acheter » et n'est plus une source.
+    const url = new URL(href)
+    if (url.hostname === 'zendure.fr' || url.hostname === 'www.zendure.fr') return !documentationPath.test(url.pathname)
+    return merchantHost.test(url.hostname)
   } catch {
     return false
   }
@@ -48,7 +53,9 @@ const numberWords = { un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six:
 
 export function announcedAffiliateCount(text) {
   if (typeof text !== 'string') return null
-  const match = /(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\s+liens?\s+affili/i.exec(text)
+  // « aucun lien affilié » annonce zéro lien ; sans \b, « aucun » matcherait « un ».
+  if (/\baucun\s+lien\s+affili/i.test(text)) return 0
+  const match = /\b(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\s+liens?\s+affili/i.exec(text)
   if (!match) return null
   const value = match[1].toLowerCase()
   return /^\d+$/.test(value) ? Number(value) : numberWords[value]
@@ -84,6 +91,8 @@ export function auditAffiliateLinks(slug, disclosure, content) {
     if (found !== rule.count) issues.push(`liens ${rule.program} : ${found} au lieu de ${rule.count} (guide ${slug})`)
   }
   if (hrefs.length > 0 && !disclosure) issues.push(`liens affiliés sans texte de divulgation propre en tête (guide ${slug})`)
+  // Sans disclosureInHero, le gabarit affiche l'encadré générique et ce texte n'est jamais rendu.
+  if (disclosure && content?.disclosureInHero !== true) issues.push(`texte de divulgation propre défini mais jamais affiché : disclosureInHero manquant (guide ${slug})`)
   const announced = announcedAffiliateCount(disclosure)
   if (announced !== null && announced !== hrefs.length) issues.push(`divulgation en tête : ${announced} lien(s) annoncé(s), ${hrefs.length} lien(s) dans le contenu (guide ${slug})`)
   return issues
