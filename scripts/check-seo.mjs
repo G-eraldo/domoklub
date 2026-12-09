@@ -48,6 +48,14 @@ async function page(path, expectedStatus = 200) {
   return response.text()
 }
 
+function checkAiDisclosure(html, path) {
+  const mentions = [...html.matchAll(/<p class="container ai-disclosure"[^>]*>([\s\S]*?)<\/p>/g)]
+  assert.equal(mentions.length, 1, `${path}: une seule mention IA`)
+  const [mention] = mentions
+  assert.ok(mention.index < html.indexOf('<main id="main-content"'), `${path}: mention IA avant le contenu`)
+  assert.match(mention[1], /Contenu rédigé avec l’aide d’une IA\.\s*<a[^>]*href="\/methodologie"[^>]*>Notre méthode<\/a>/, `${path}: texte et lien de la mention IA`)
+}
+
 // Garde-fou des comparatifs documentés : zone éditoriale = en-tête + article (note éditoriale comprise).
 // Strict : AUCUN lien marchand (boutiques, réseaux d'affiliation dont Awin) et AUCUN rel « sponsored ».
 // Divulgation avant le premier lien éditorial vers une fiche produit. Ni vocabulaire de test, ni prix.
@@ -83,6 +91,7 @@ try {
   ]
   for (const path of contentPaths) {
     const html = await page(path)
+    checkAiDisclosure(html, path)
     assert.ok(!html.includes('des VA, pas des watts'), `${path}: VA et W cohérents avec le comparatif ZLinky`)
     const title = html.match(/<title>([^<]+)<\/title>/i)?.[1] || ''
     assert.ok(title.length >= 25 && title.length <= 60, `${path}: title (${title.length})`)
@@ -182,19 +191,16 @@ try {
   for (const path of ['/newsletter', '/llms.txt', '/comparatifs', '/themes/zigbee', '/mentions-legales', '/confidentialite']) await page(path)
   await page('/guides/page-inexistante', 404)
   const notFound = await (await fetch(base + '/page-inexistante', { headers: { accept: 'text/html' } })).text()
+  checkAiDisclosure(notFound, '/page-inexistante')
   assert.ok(notFound.includes('Cette page n’existe pas') && notFound.includes('href="/guides"'), '404 HTML avec navigation')
   if (!showProductPhotos) assert.ok(!/<img[^>]+\/products\//.test(await page('/')), 'accueil : aucun visuel produit affiché')
   assert.ok(meta(await page('/'), 'robots') === 'index,follow' && (await page('/')).includes('og:image" content="https://domoklub.fr/og-default.jpg'), 'accueil : image de partage')
   assert.ok(sitemap.includes('/themes/zigbee</loc>'), 'thème avec contenus dans le sitemap')
-  // Mention IA : en tête de chaque guide marqué aiDisclosure (avant le corps de l'article), et expliquée dans /methodologie.
-  for (const item of launchArticles.filter(article => article.aiDisclosure && article.editorialStatus === 'approved')) {
-    const path = `/${{ guide: 'guides', comparison: 'comparatifs', tutorial: 'tutoriels', test: 'tests', deal: 'bons-plans' }[item.type]}/${item.slug}`
-    const html = await page(path)
-    const at = html.indexOf('Contenu rédigé avec une IA.')
-    assert.ok(at > -1 && at < html.indexOf('class="prose"'), `${path}: mention IA en tête de page`)
+  for (const path of ['/', '/a-propos', '/confidentialite', '/affiliation', '/methodologie', '/guides', '/comparatifs', '/tutoriels', '/produits', '/themes/zigbee', '/recherche', '/comparer']) {
+    checkAiDisclosure(await page(path), path)
   }
   const methodology = await page('/methodologie')
-  assert.ok(methodology.includes('Usage de l’intelligence artificielle') && methodology.includes('portent en tête la mention « Contenu rédigé avec une IA »'), '/methodologie : usage de l’IA expliqué')
+  assert.ok(methodology.includes('Usage de l’intelligence artificielle') && methodology.includes('Toutes les pages de DomoKlub sont rédigées avec l’aide d’une intelligence artificielle.'), '/methodologie : usage de l’IA expliqué')
   // Politique d'affiliation : tous les programmes actifs nommés.
   const affiliation = await page('/affiliation')
   assert.ok(affiliation.includes('Tout lien affilié publié sur DomoKlub est signalé comme tel.'), '/affiliation : règle de signalement')

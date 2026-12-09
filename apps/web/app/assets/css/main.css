@@ -257,6 +257,7 @@ svg { display: block; }
   .container { width: min(100% - 2rem, 1240px); }
   .preview-strip { font-size: .64rem; line-height: 1.35; }
   .header-inner { min-height: 66px; }
+  .page-hero:has(.affiliate-disclosure) { padding-block-start: 1rem; }
   .brand { font-size: 1.29rem; }
   .brand-symbol { width: 29px; height: 29px; }
   .mobile-nav { padding-inline: 1rem; }
