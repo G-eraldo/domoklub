@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
 import { launchArticles, launchProducts } from '../apps/web/server/content/launch.js'
 import { productImages, showProductPhotos } from '../apps/web/app/data/productImages.js'
+import { affiliatePrograms } from '../apps/web/app/data/affiliatePrograms.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const serverFile = resolve(root, 'apps/web/.output/server/index.mjs')
@@ -201,10 +202,11 @@ try {
   }
   const methodology = await page('/methodologie')
   assert.ok(methodology.includes('Usage de l’intelligence artificielle') && methodology.includes('Toutes les pages de DomoKlub sont rédigées avec l’aide d’une intelligence artificielle.'), '/methodologie : usage de l’IA expliqué')
-  // Politique d'affiliation : tous les programmes actifs nommés.
-  const affiliation = await page('/affiliation')
-  assert.ok(affiliation.includes('Tout lien affilié publié sur DomoKlub est signalé comme tel.'), '/affiliation : règle de signalement')
-  for (const merchant of ['Domadoo', 'Amazon', 'Shelly (via Awin)', 'Zendure', 'ALLPOWERS']) assert.ok(affiliation.includes(merchant), `/affiliation : programme ${merchant} mentionné`)
+  for (const path of ['/affiliation', '/confidentialite']) {
+    const policy = await page(path)
+    assert.ok(policy.includes('Tout lien affilié publié sur DomoKlub est signalé comme tel.'), `${path}: règle de signalement`)
+    assert.ok(policy.includes(`DomoKlub participe à des programmes d’affiliation, notamment ${affiliatePrograms}.`), `${path}: programmes d’affiliation mentionnés`)
+  }
   console.log(`SEO SSR valide : ${contentPaths.length} pages de contenu, sitemap, robots et 404.`)
 } finally {
   server.kill('SIGTERM')
