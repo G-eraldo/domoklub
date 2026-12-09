@@ -4,10 +4,14 @@
 import { readStoredConsent, useAnalyticsConsent, STORAGE_KEY, clearAnalyticsCookies } from '~/composables/useAnalyticsConsent.js'
 
 const MERCHANTS = { 'amazon.fr': 'amazon', 'domadoo.fr': 'domadoo' }
+const AWIN_MERCHANTS = { 121790: 'shelly' }
 
 function merchantOf(href) {
   try {
-    const host = new URL(href).hostname.replace(/^www\./, '')
+    const url = new URL(href)
+    const host = url.hostname.replace(/^www\./, '')
+    // Réseau Awin : le marchand se lit dans awinmid (seul le nom du marchand est envoyé).
+    if (host === 'awin1.com') return AWIN_MERCHANTS[url.searchParams.get('awinmid')] || 'awin'
     return MERCHANTS[host] || host
   } catch { return 'inconnu' }
 }
@@ -15,6 +19,7 @@ function merchantOf(href) {
 function locationOf(link) {
   if (link.classList.contains('hero-affiliate-button')) return 'en_tete_fiche'
   if (link.closest('.offer-card')) return 'liste_offres'
+  if (link.closest('.prose')) return 'texte_guide'
   return 'autre'
 }
 

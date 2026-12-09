@@ -58,9 +58,17 @@ function checkAiDisclosure(html, path) {
 }
 
 // Garde-fou des comparatifs documentés : zone éditoriale = en-tête + article (note éditoriale comprise).
-// Strict : AUCUN lien marchand (boutiques, réseaux d'affiliation dont Awin) et AUCUN rel « sponsored ».
-// Divulgation avant le premier lien éditorial vers une fiche produit. Ni vocabulaire de test, ni prix.
-function documentaryIssues(html) {
+// Par défaut strict : AUCUN lien marchand (boutiques, réseaux d'affiliation dont Awin) et AUCUN rel « sponsored ».
+// Exception par guide (affiliateTextLinks ci-dessous) : URL exactes et nombre exact de liens texte affiliés,
+// en rel sponsored, dans le corps de l'article après la divulgation, hors tableau, sans classe ni image,
+// suivis de « (lien affilié) ». Divulgation avant le premier lien éditorial vers une fiche produit. Ni vocabulaire de test, ni prix.
+const shellyPro3emAwin = 'https://www.awin1.com/cread.php?awinmid=121790&awinaffid=3176953&ued=https%3A%2F%2Fwww.shelly.com%2Ffr%2Fproducts%2Fshelly-pro-3em-v2'
+const zlinkyDomadoo = 'https://www.domadoo.fr/fr/eco-energie/7492-lixee-module-tic-vers-zigbee-30-pour-compteur-linky-v2-zlinky-v4000-0014-3770014375179.html?domid=159'
+const affiliateTextLinks = {
+  // Décision de Geraldo (09/12/2026) : 2 liens Shelly (fin §3, §7 liaison Zendure) et 1 lien Domadoo (fin §2), rien dans le tableau.
+  'zlinky-ou-shelly-pro-3em': [{ href: shellyPro3emAwin, count: 2 }, { href: zlinkyDomadoo, count: 1 }]
+}
+function documentaryIssues(html, allowance = []) {
   const start = html.indexOf('<header class="page-hero')
   const end = html.indexOf('</article>')
   if (start < 0 || end < start) return ['zone éditoriale introuvable']
@@ -71,15 +79,31 @@ function documentaryIssues(html) {
   if (/\d[\d\s.,]*\s?€|€\s?\d/.test(scope)) issues.push('prix')
   const disclosure = scope.indexOf('peut rémunérer DomoKlub')
   if (disclosure < 0) issues.push('divulgation absente')
-  const links = [...scope.matchAll(/<a\b[^>]*>/gi)].map(match => ({ index: match.index, href: (match[0].match(/href="([^"]*)"/i)?.[1] || '').replaceAll('&amp;', '&'), rel: match[0].match(/rel="([^"]*)"/i)?.[1] || '' }))
+  const expected = allowance.reduce((total, rule) => total + rule.count, 0)
+  if (expected > 0 && scope.includes('Aucun lien affilié dans ce guide')) issues.push('divulgation contradictoire')
+  const links = [...scope.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)].map(match => ({ index: match.index, after: match.index + match[0].length, attrs: match[1], inner: match[2], href: (match[1].match(/href="([^"]*)"/i)?.[1] || '').replaceAll('&amp;', '&'), rel: match[1].match(/rel="([^"]*)"/i)?.[1] || '' }))
   const hostOf = href => { try { return /^https?:/.test(href) ? new URL(href).hostname : '' } catch { return '' } }
   // Boutiques et réseaux d'affiliation (les sources documentaires kb.shelly.cloud, shelly-api-docs, zendure.fr/blogs restent permises).
   const merchant = /(^|\.)(domadoo\.fr|amazon\.[a-z.]+|amzn\.to|awin1\.com|awin\.com|shelly\.com|cdiscount\.com|fnac\.com|leroymerlin\.fr)$/i
-  if (links.some(link => merchant.test(hostOf(link.href)))) issues.push('lien marchand')
-  if (links.some(link => /\bsponsored\b/i.test(link.rel))) issues.push('lien sponsored')
+  const prose = scope.indexOf('class="prose"')
+  const affiliate = links.filter(link => merchant.test(hostOf(link.href)) || /\bsponsored\b/i.test(link.rel))
+  const allowed = new Set(allowance.map(rule => rule.href))
+  for (const link of affiliate) {
+    if (!allowed.has(link.href)) { issues.push(merchant.test(hostOf(link.href)) ? 'lien marchand' : 'lien sponsored'); continue }
+    if (!/\bsponsored\b/i.test(link.rel)) issues.push('lien affilié sans rel sponsored')
+    if (link.index < disclosure) issues.push('lien affilié avant la divulgation')
+    if (prose < 0 || link.index < prose) issues.push('lien affilié hors du corps de l’article')
+    const before = scope.slice(0, link.index)
+    if (before.lastIndexOf('<table') > before.lastIndexOf('</table>')) issues.push('lien affilié dans un tableau')
+    if (/\bclass=/i.test(link.attrs) || /</.test(link.inner.replace(/<!--[\s\S]*?-->/g, ''))) issues.push('lien affilié non textuel (bouton, logo ou image)')
+    if (!scope.slice(link.after, link.after + 80).replace(/<!--[\s\S]*?-->/g, '').startsWith(' (lien affilié)')) issues.push('lien affilié non signalé « (lien affilié) »')
+  }
+  for (const rule of allowance) {
+    const found = affiliate.filter(link => link.href === rule.href).length
+    if (found !== rule.count) issues.push(`nombre de liens affiliés (${found} au lieu de ${rule.count})`)
+  }
   const firstProduct = links.find(link => link.href.startsWith('/produits/'))
   if (firstProduct && firstProduct.index < disclosure) issues.push('lien produit avant la divulgation')
-  const prose = scope.indexOf('class="prose"')
   if (prose > -1 && prose < disclosure) issues.push('texte avant la divulgation')
   return issues
 }
@@ -114,24 +138,51 @@ try {
       const guide = launchArticles.find(item => path.endsWith(`/${item.slug}`))
       if (guide?.documentaryComparison) {
         assert.ok(graphTypes.includes('FAQPage'), `${path}: FAQPage JSON-LD`)
-        assert.deepEqual(documentaryIssues(html), [], `${path}: comparatif documenté`)
-        // Divulgation exacte : un comparatif documenté n'a aucun lien affilié direct (garde-fou ci-dessus).
-        if (guide.disclosureInHero) assert.ok(html.includes('Aucun lien affilié dans ce guide.'), `${path}: divulgation exacte en tête`)
-        // Cas négatifs : chaque mutation, injectée dans le corps de l'article, doit être refusée.
+        const allowance = affiliateTextLinks[guide.slug] || []
+        assert.deepEqual(documentaryIssues(html, allowance), [], `${path}: comparatif documenté`)
         const body = '<div class="prose"'
         assert.ok(html.includes(body), `${path}: corps de l’article repéré`)
-        const inject = a => html.replace(body, a + body)
-        for (const [label, mutated] of [
-          ['lien Awin vers Shelly', inject('<a href="https://www.awin1.com/cread.php?awinmid=121790&amp;awinaffid=1&amp;ued=https%3A%2F%2Fwww.shelly.com%2Ffr" rel="sponsored noopener">x</a>')],
-          ['lien Awin sans rel', inject('<a href="https://www.awin1.com/cread.php?awinmid=121790">x</a>')],
-          ['lien direct shelly.com', inject('<a href="https://www.shelly.com/fr/products/shelly-pro-3em-v2">x</a>')],
-          ['lien Domadoo', inject('<a href="https://www.domadoo.fr/fr/x">x</a>')],
-          ['rel sponsored quelconque', inject('<a href="https://kb.shelly.cloud/x" rel="sponsored">x</a>')],
-          ['prix dans le H1', html.replace('<h1>', '<h1>129,90 € ')],
-          ['divulgation après un lien produit', html.replace('<h1>', '<a href="/produits/zlinky-tic">x</a><h1>')]
-        ]) {
-          assert.ok(documentaryIssues(mutated).length > 0, `${path}: garde-fou aveugle au cas « ${label} »`)
-          console.log(`  cas négatif refusé : ${label} → ${documentaryIssues(mutated).join(', ')}`)
+        const refuse = (label, mutated, expectedIssue) => {
+          const found = documentaryIssues(mutated, allowance)
+          assert.ok(found.some(issue => issue.startsWith(expectedIssue)), `${path}: garde-fou aveugle au cas « ${label} » (${found.join(', ') || 'aucun défaut'})`)
+          console.log(`  cas négatif refusé : ${label} → ${found.join(', ')}`)
+        }
+        if (allowance.length === 0) {
+          // Divulgation exacte : aucun lien affilié direct (garde-fou ci-dessus).
+          if (guide.disclosureInHero) assert.ok(html.includes('Aucun lien affilié dans ce guide.'), `${path}: divulgation exacte en tête`)
+          const inject = a => html.replace(body, a + body)
+          refuse('lien Awin vers Shelly', inject('<a href="https://www.awin1.com/cread.php?awinmid=121790&amp;awinaffid=1&amp;ued=https%3A%2F%2Fwww.shelly.com%2Ffr" rel="sponsored noopener">x</a>'), 'lien marchand')
+          refuse('lien Awin sans rel', inject('<a href="https://www.awin1.com/cread.php?awinmid=121790">x</a>'), 'lien marchand')
+          refuse('lien direct shelly.com', inject('<a href="https://www.shelly.com/fr/products/shelly-pro-3em-v2">x</a>'), 'lien marchand')
+          refuse('lien Domadoo', inject('<a href="https://www.domadoo.fr/fr/x">x</a>'), 'lien marchand')
+          refuse('rel sponsored quelconque', inject('<a href="https://kb.shelly.cloud/x" rel="sponsored">x</a>'), 'lien sponsored')
+          refuse('prix dans le H1', html.replace('<h1>', '<h1>129,90 € '), 'prix')
+          refuse('divulgation après un lien produit', html.replace('<h1>', '<a href="/produits/zlinky-tic">x</a><h1>'), 'lien produit avant la divulgation')
+        } else {
+          // Liens affiliés autorisés : divulgation propre au guide, cohérente avec les liens présents.
+          assert.ok(guide.heroDisclosure && html.includes(guide.heroDisclosure), `${path}: divulgation propre au guide en tête`)
+          assert.ok(documentaryIssues(html, []).includes('lien marchand'), `${path}: sans exception, le mode strict refuse ces liens`)
+          const shelly = shellyPro3emAwin.replaceAll('&', '&amp;')
+          const link = (href, extra = '') => `<a href="${href}" target="_blank" rel="sponsored noopener noreferrer"${extra}>x</a> (lien affilié).`
+          const inProse = a => html.replace(/(<div class="prose"[^>]*>)/, `$1<p>${a}</p>`)
+          const firstShelly = new RegExp(`<a href="${shelly.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>`)
+          refuse('3e lien Shelly', inProse(link(shelly)), 'nombre de liens affiliés')
+          refuse('2e lien Domadoo', inProse(link(zlinkyDomadoo)), 'nombre de liens affiliés')
+          refuse('lien Shelly retiré', html.replace(firstShelly, '<a href="/affiliation">'), 'nombre de liens affiliés')
+          refuse('lien Shelly dans le tableau de décision', html.replace(/(<table[^>]*>)/, `$1<caption>${link(shelly)}</caption>`), 'lien affilié dans un tableau')
+          refuse('rel sans sponsored', html.replace(firstShelly, m => m.replace('rel="sponsored noopener noreferrer"', 'rel="noopener noreferrer"')), 'lien affilié sans rel sponsored')
+          refuse('bouton', html.replace(firstShelly, m => m.replace('<a ', '<a class="button" ')), 'lien affilié non textuel')
+          refuse('logo dans le lien', html.replace(firstShelly, m => m + '<img src="/logo.svg" alt="">'), 'lien affilié non textuel')
+          refuse('mention « (lien affilié) » absente', html.replace(/(<a href="https:\/\/www\.awin1[^>]*>[^<]*<\/a>)(<!--[\s\S]*?-->)* \(lien affilié\)/, '$1'), 'lien affilié non signalé')
+          refuse('lien avant la divulgation', html.replace('<h1>', link(shelly) + '<h1>'), 'lien affilié avant la divulgation')
+          refuse('lien Domadoo autre URL', inProse(link('https://www.domadoo.fr/fr/x.html?domid=159')), 'lien marchand')
+          refuse('lien direct shelly.com', inProse(link('https://www.shelly.com/fr/products/shelly-pro-3em-v2')), 'lien marchand')
+          refuse('lien Amazon', inProse(link('https://www.amazon.fr/dp/B000?tag=domoklub-21')), 'lien marchand')
+          refuse('autre programme Awin', inProse(link('https://www.awin1.com/cread.php?awinmid=1&amp;awinaffid=3176953')), 'lien marchand')
+          refuse('prix dans le texte', inProse('Shelly Pro 3EM : 129,90 €'), 'prix')
+          refuse('ancienne divulgation « Aucun lien affilié »', html.replace('<h1>', '<h1>Aucun lien affilié dans ce guide. '), 'divulgation contradictoire')
+          // Le lien Domadoo est celui de la fiche ZLinky (même URL, même identifiant partenaire).
+          assert.ok((await page('/produits/lixee-zlinky-tic')).includes(`href="${zlinkyDomadoo}"`), `${path}: lien Domadoo identique à la fiche ZLinky`)
         }
       }
     } else {
