@@ -237,11 +237,15 @@ try {
       const figures = [...html.matchAll(/<figure class="article-figure">([\s\S]*?)<\/figure>/g)].map(match => match[1])
       assert.deepEqual(await renderedFigureIssues(html), [], `${path}: illustrations`)
       if (guide?.slug === 'zlinky-ou-shelly-pro-3em') {
-        assert.equal(figures.length, 4, `${path}: quatre illustrations (${figures.length})`)
-        assert.equal(figures.filter(figure => /mode historique/.test(figure)).length, 3, `${path}: trois captures en « mode historique »`)
+        assert.equal(figures.length, 5, `${path}: cinq illustrations (${figures.length})`)
+        assert.equal(figures.filter(figure => /mode historique/.test(figure)).length, 4, `${path}: quatre captures en « mode historique »`)
+        assert.ok(figures.some(figure => /ptec-periode-tarifaire\.png/.test(figure) && /HPJW/.test(figure)), `${path}: capture PTEC HPJW`)
+        assert.ok(figures.some(figure => /isousc-papp-optarif\.png/.test(figure) && /800 VA/.test(figure) && /compteur_isousc/.test(figure)), `${path}: capture ISOUSC/PAPP/OPTARIF et le nom HA expliqué`)
+        assert.ok(figures.some(figure => /papp-courbe-24h\.png/.test(figure) && /24 heures/.test(figure)), `${path}: courbe PAPP 24 h`)
         assert.ok(figures.some(figure => /linkquality/.test(figure) && /200 et 255/.test(figure)), `${path}: relevé linkquality dans une légende`)
         assert.ok(figures.some(figure => /shelly-pro-3em-v2\.png/.test(figure) && /programme d’affiliation/.test(figure)), `${path}: photo du Shelly Pro 3EM et son crédit`)
-        assert.ok(html.includes('"dateModified":"2026-12-09T16:20:00+01:00"'), `${path}: dateModified à jour`)
+        assert.ok(html.includes('le compteur ne remonte que la puissance apparente en VA (PAPP)'), `${path}: PAPP en VA expliqué`)
+        assert.ok(html.includes('"dateModified":"2026-12-09T16:45:00+01:00"'), `${path}: dateModified à jour`)
       }
       // Comparatif documenté (produit non testé) : garde-fou sur l'en-tête, la note éditoriale et le corps de l'article.
       if (guide?.documentaryComparison) {

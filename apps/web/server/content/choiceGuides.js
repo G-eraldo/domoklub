@@ -654,12 +654,12 @@ export const choiceGuides = [
               "."
             ]
           },
-          {
+{
             "type": "figure",
-            "src": "/guides/zlinky-ou-shelly-pro-3em/ptec-hpjw.webp",
-            "alt": "Entité PTEC de Zigbee2MQTT en mode historique : période tarifaire en cours, valeur HPJW.",
-            "width": 1034,
-            "height": 242,
+            "src": "/guides/zlinky-ou-shelly-pro-3em/ptec-periode-tarifaire.png",
+            "alt": "Carte Home Assistant en mode historique : entité PTEC à HPJW, période tarifaire en cours.",
+            "width": 1476,
+            "height": 363,
             "caption": [
               {
                 "text": "Entité "
@@ -668,39 +668,68 @@ export const choiceGuides = [
                 "text": "PTEC",
                 "code": true
               },
-              " en mode historique, option Tempo : la période tarifaire du jour remonte bien (HPJW)."
+              " en mode historique, option Tempo : la période tarifaire du jour est HPJW. Capture Home Assistant du 9 décembre 2026, vers 16 h 38, heure de Paris."
             ]
           },
 {
             "type": "figure",
-            "src": "/guides/zlinky-ou-shelly-pro-3em/isousc-papp-optarif.webp",
-            "alt": "Entités ISOUSC, PAPP et OPTARIF de Zigbee2MQTT en mode historique : 45 A souscrits, 820 VA, option tarifaire « BBR( ».",
-            "width": 1034,
-            "height": 830,
+            "src": "/guides/zlinky-ou-shelly-pro-3em/isousc-papp-optarif.png",
+            "alt": "Carte Home Assistant en mode historique : ISOUSC à 45 A, PAPP à 800 VA et OPTARIF à BBR(.",
+            "width": 1476,
+            "height": 651,
             "caption": [
-              {
-                "text": "Entités "
-              },
               {
                 "text": "ISOUSC",
                 "code": true
               },
-              ", ",
+              " 45 A, ",
               {
                 "text": "PAPP",
                 "code": true
               },
-              " et ",
+              " 800 VA et ",
               {
                 "text": "OPTARIF",
                 "code": true
               },
-              " en mode historique : 45 A souscrits, 820 VA, option tarifaire « ",
+              " « ",
               {
                 "text": "BBR(",
                 "code": true
               },
-              " ». La parenthèse seule est la valeur brute remontée par le module, elle n’est pas corrigée."
+              " », en mode historique. La ligne « Compteur Courant » est l’entité ",
+              {
+                "text": "sensor.compteur_isousc",
+                "code": true
+              },
+              " : l’intégration donne ce nom à plusieurs attributs de courant, ce n’est pas une intensité instantanée. PAPP est une mesure instantanée, 800 VA au moment de la capture, qui a varié entre 600 et 1 240 VA pendant la session. Capture Home Assistant du 9 décembre 2026, vers 16 h 38, heure de Paris."
+            ]
+          },
+{
+            "type": "figure",
+            "src": "/guides/zlinky-ou-shelly-pro-3em/papp-courbe-24h.png",
+            "alt": "Courbe Home Assistant en mode historique de la puissance apparente PAPP sur 24 heures, entre 0 et 7 000 VA.",
+            "width": 1476,
+            "height": 993,
+            "caption": [
+              {
+                "text": "Puissance apparente "
+              },
+              {
+                "text": "PAPP",
+                "code": true
+              },
+              " sur les dernières 24 heures, en mode historique : axe de 0 à 7 000 VA, avec les pointes de charge de la journée et la nuit précédente. Capture Home Assistant du 9 décembre 2026, vers 16 h 38, heure de Paris."
+            ]
+          },
+{
+            "type": "p",
+            "parts": [
+              {
+                "text": "En mode historique, le compteur ne remonte que la puissance apparente en VA (PAPP), pas une puissance active en W :",
+                "strong": true
+              },
+              " c’est pourquoi la courbe ci-dessus est graduée en VA, et pas en watts."
             ]
           },
 {
@@ -717,7 +746,7 @@ export const choiceGuides = [
                 "text": "linkquality",
                 "code": true
               },
-              " en mode historique : 255 lqi sur ce relevé, entre 200 et 255 le 9 décembre 2026, module installé à l’extérieur."
+              " en mode historique : 255 lqi sur ce relevé, entre 200 et 255 le 9 décembre 2026, module installé à l’extérieur. Capture de Geraldo, réglage activé à la main dans Zigbee2MQTT ; l’entité est désactivée par défaut dans son Home Assistant."
             ]
           },
 {
@@ -1213,7 +1242,7 @@ export const choiceGuides = [
       }
     ],
     "publishedAt": "2026-12-09T11:22:00+01:00",
-    "updatedAt": "2026-12-09T16:20:00+01:00",
+    "updatedAt": "2026-12-09T16:45:00+01:00",
     "documentaryComparison": true,
     "disclosureInHero": true,
     "heroDisclosure": "Ce guide contient trois liens affiliés : deux vers la boutique Shelly (via Awin), un vers Domadoo. Un achat par l’un d’eux, ou par la fiche DomoKlub liée, peut rémunérer DomoKlub, sans surcoût pour vous.",
