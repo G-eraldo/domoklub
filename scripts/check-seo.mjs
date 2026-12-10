@@ -327,6 +327,12 @@ try {
         assert.equal(ogResponse.status, 200, `${path}: image de partage servie`)
         assert.match(ogResponse.headers.get('content-type') || '', /^image\//, `${path}: type de l'image de partage`)
       }
+      // Guides Zigbee : captures réelles du 10/12/2026, dans l'ordre du parcours.
+      const zigbeeFigures = {
+        'installer-zigbee2mqtt': ['z2m-parametres-serie.webp', 'z2m-parametres-mqtt.webp', 'ha-appareil-zigbee2mqtt.webp'],
+        'ameliorer-portee-reseau-zigbee': ['carte-reseau-annotee.webp']
+      }[guide?.slug]
+      if (zigbeeFigures) assert.deepEqual(figures.map(figure => figure.match(/\/([a-z0-9-]+\.webp)"/)?.[1]), zigbeeFigures, `${path}: captures Zigbee`)
       // Comparatif documenté (produit non testé) : garde-fou sur l'en-tête, la note éditoriale et le corps de l'article.
       if (guide?.documentaryComparison) {
         assert.ok(graphTypes.includes('FAQPage'), `${path}: FAQPage JSON-LD`)

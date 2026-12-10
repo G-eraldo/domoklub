@@ -374,6 +374,7 @@ export const choiceGuides = [
   {
     ...base,
     documentId: 'local-guide-portee-zigbee', type: 'guide', topic: 'zigbee', slug: 'ameliorer-portee-reseau-zigbee',
+    updatedAt: '2026-12-10',
     title: 'Améliorer la portée Zigbee : placement du dongle, routeurs et interférences',
     seoTitle: 'Améliorer la portée de son réseau Zigbee · DomoKlub',
     excerpt: 'Appareils qui se déconnectent, appairage difficile ? Rallonge USB, ports USB 3, canal Wi-Fi et routeurs : les correctifs recommandés par la documentation.',
@@ -397,9 +398,10 @@ export const choiceGuides = [
         'Zigbee et le Wi-Fi 2,4 GHz partagent la même bande de fréquences. La documentation ZHA conseille de commencer par fixer un canal Wi-Fi statique sur votre box ou vos points d’accès, plutôt que de changer immédiatement le canal Zigbee.',
         'Changer le canal Zigbee est possible, mais Zigbee2MQTT prévient que cela peut obliger à réappairer certains appareils. Les autres équipements 2,4 GHz (Bluetooth, récepteurs de souris sans fil) peuvent aussi perturber le réseau.'
       ] },
-      { id: 'diagnostic', title: 'Diagnostiquer avant d’acheter', paragraphs: [
-        'ZHA et Zigbee2MQTT proposent une carte du réseau qui montre les liaisons entre appareils et leur qualité. Repérez les appareils isolés ou reliés directement au coordinateur malgré la distance : c’est là qu’un routeur supplémentaire aura le plus d’effet.',
-        'Si votre coordinateur est ancien, la documentation de Zigbee2MQTT recommande d’utiliser un adaptateur de la liste conseillée. Un dongle avec antenne externe, comme le SONOFF ZBDongle-P, est une option courante, mais le placement reste plus déterminant que la référence.'
+      { id: 'diagnostic', title: 'Diagnostiquer avant d’acheter', blocks: [
+        { type: 'p', parts: 'ZHA et Zigbee2MQTT proposent une carte du réseau qui montre les liaisons entre appareils et leur qualité. Repérez les appareils isolés ou reliés directement au coordinateur malgré la distance : c’est là qu’un routeur supplémentaire aura le plus d’effet.' },
+        { type: 'figure', src: '/guides/ameliorer-portee-reseau-zigbee/carte-reseau-annotee.webp', alt: 'Carte du réseau Zigbee2MQTT annotée : le coordinateur, un routeur sur secteur et trois appareils terminaux rattachés à ce routeur, avec la qualité de chaque lien.', width: 1200, height: 795, caption: ['Carte du réseau Zigbee2MQTT de Gérald, recadrée et annotée : (1) le coordinateur ; (2) « Ilot », un routeur sur secteur, relié au coordinateur par un lien noté 216 / 255 ; (3) trois appareils terminaux rattachés à ce routeur, avec un ', { text: 'linkquality', code: true }, ' de 148, 207 et 116. Relevé unique du 10 décembre 2026, 14 h 18, heure de Paris : ce n’est pas une comparaison avant/après.'] },
+        { type: 'p', parts: 'Si votre coordinateur est ancien, la documentation de Zigbee2MQTT recommande d’utiliser un adaptateur de la liste conseillée. Un dongle avec antenne externe, comme le SONOFF ZBDongle-P, est une option courante, mais le placement reste plus déterminant que la référence.' }
       ] }
     ],
     relatedProducts: ['sonoff-zbdongle-p', 'nous-a7z', 'sonoff-zbmini-r2', 'lixee-zlinky-tic'],

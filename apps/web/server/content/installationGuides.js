@@ -69,7 +69,7 @@ export const installationGuides = [
   },
   {
     documentId: 'local-guide-installer-zigbee2mqtt', editorialStatus: 'approved',
-    publishedAt, updatedAt: publishedAt, type: 'guide', topic: 'zigbee', slug: 'installer-zigbee2mqtt',
+    publishedAt, updatedAt: '2026-12-10', type: 'guide', topic: 'zigbee', slug: 'installer-zigbee2mqtt',
     title: 'Installer Zigbee2MQTT : Home Assistant OS, Docker, Linux ou Windows',
     seoTitle: 'Installer Zigbee2MQTT : les méthodes · DomoKlub',
     excerpt: 'Application Home Assistant, Docker ou installation directe : choisissez le bon parcours, reliez MQTT et le coordinateur, puis associez un premier appareil.',
@@ -97,17 +97,21 @@ export const installationGuides = [
         'Sous Linux, suivez le guide natif officiel pour installer Node.js et les dépendances, puis Zigbee2MQTT. Assurez l’accès de l’utilisateur au port série, démarrez une première fois pour ouvrir l’assistant et configurez ensuite un service qui le relance au démarrage. Le projet recommande Docker si vous pouvez l’utiliser, car il évite une partie de la maintenance Node.js.',
         'Sous Windows, installez d’abord le broker MQTT et, si nécessaire, le pilote du port COM de la clé. Suivez le guide Windows pour installer et démarrer Zigbee2MQTT, puis choisissez le port COM dans l’assistant. Prévoyez un démarrage automatique et une sauvegarde du dossier de données. D’autres voies officielles existent pour openHABian, FreeBSD jail et Kubernetes : utilisez leurs guides spécialisés.'
       ] },
-      { id: 'assistant-initial', title: 'Configuration commune dans l’assistant initial', paragraphs: [
-        'Au premier lancement, l’assistant Zigbee2MQTT s’ouvre dans l’interface web, généralement sur le port 8080 hors application Home Assistant. Il peut détecter le coordinateur ; sinon, indiquez son chemin et le type d’adaptateur selon la fiche officielle. Sur Linux, privilégiez /dev/serial/by-id/ pour éviter qu’un changement de numéro ttyUSB ou ttyACM casse le démarrage.',
-        'Renseignez l’adresse du broker MQTT et ses identifiants, activez l’interface web si vous voulez l’utiliser, puis activez l’intégration Home Assistant. Validez et attendez que les journaux confirment la connexion au coordinateur et au broker. La configuration est enregistrée dans configuration.yaml ; arrêtez Zigbee2MQTT avant toute modification manuelle de ce fichier.'
-      ], bullets: [
-        'Si le broker tourne dans l’application Mosquitto de Home Assistant OS, la documentation Zigbee2MQTT donne core-mosquitto comme nom de serveur ; dans un autre montage, utilisez l’adresse réellement joignable depuis Zigbee2MQTT.',
-        'Le port et le pilote dépendent de la référence exacte du coordinateur. Ne recopiez pas les valeurs d’un autre modèle.',
-        'Gardez le réseau Zigbee fermé après les associations ; ouvrez-le seulement pendant l’ajout d’un appareil.'
+      { id: 'assistant-initial', title: 'Configuration commune dans l’assistant initial', blocks: [
+        { type: 'p', parts: 'Au premier lancement, l’assistant Zigbee2MQTT s’ouvre dans l’interface web, généralement sur le port 8080 hors application Home Assistant. Il peut détecter le coordinateur ; sinon, indiquez son chemin et le type d’adaptateur selon la fiche officielle. Sur Linux, privilégiez /dev/serial/by-id/ pour éviter qu’un changement de numéro ttyUSB ou ttyACM casse le démarrage.' },
+        { type: 'figure', src: '/guides/installer-zigbee2mqtt/z2m-parametres-serie.webp', alt: 'Paramètres Série de Zigbee2MQTT : adaptateur ember et port de la clé Zigbee par son chemin /dev/serial/by-id.', width: 756, height: 354, caption: ['Extrait de Zigbee2MQTT → Paramètres → Série chez Gérald : adaptateur ', { text: 'ember', code: true }, ', port désigné par son chemin stable ', { text: '/dev/serial/by-id/…', code: true }, ' (fin coupée par le champ). Ces valeurs dépendent du coordinateur : ne les recopiez pas. Capture du 10 décembre 2026, 14 h 12, heure de Paris.'] },
+        { type: 'p', parts: 'Renseignez l’adresse du broker MQTT et ses identifiants, activez l’interface web si vous voulez l’utiliser, puis activez l’intégration Home Assistant. Validez et attendez que les journaux confirment la connexion au coordinateur et au broker. La configuration est enregistrée dans configuration.yaml ; arrêtez Zigbee2MQTT avant toute modification manuelle de ce fichier.' },
+        { type: 'figure', src: '/guides/installer-zigbee2mqtt/z2m-parametres-mqtt.webp', alt: 'Paramètres MQTT de Zigbee2MQTT : sujet de base zigbee2mqtt et serveur mqtt://core-mosquitto:1883.', width: 776, height: 374, caption: ['Extrait de Zigbee2MQTT → Paramètres → MQTT, application sur Home Assistant OS : sujet de base par défaut et serveur ', { text: 'mqtt://core-mosquitto:1883', code: true }, '. L’utilisateur et le mot de passe MQTT ne figurent pas dans la capture. Capture du 10 décembre 2026, 14 h 12, heure de Paris.'] },
+        { type: 'ul', items: [
+          'Si le broker tourne dans l’application Mosquitto de Home Assistant OS, la documentation Zigbee2MQTT donne core-mosquitto comme nom de serveur ; dans un autre montage, utilisez l’adresse réellement joignable depuis Zigbee2MQTT.',
+          'Le port et le pilote dépendent de la référence exacte du coordinateur. Ne recopiez pas les valeurs d’un autre modèle.',
+          'Gardez le réseau Zigbee fermé après les associations ; ouvrez-le seulement pendant l’ajout d’un appareil.'
+        ] }
       ] },
-      { id: 'home-assistant', title: 'Faire apparaître les appareils dans Home Assistant', paragraphs: [
-        'Dans Home Assistant, ajoutez ou vérifiez l’intégration MQTT et connectez-la au même broker. Dans Zigbee2MQTT, activez la découverte Home Assistant. Une fois les deux connectés, les appareils associés à Zigbee2MQTT apparaissent automatiquement dans Home Assistant via MQTT discovery.',
-        'Ouvrez temporairement « Autoriser l’appairage » dans Zigbee2MQTT, mettez un appareil compatible en mode association selon sa fiche, puis attendez l’entretien réussi dans les journaux. Renommez-le, fermez l’appairage et vérifiez qu’une entité réagit dans Home Assistant. Les fonctions disponibles dépendent du modèle exact.'
+      { id: 'home-assistant', title: 'Faire apparaître les appareils dans Home Assistant', blocks: [
+        { type: 'p', parts: 'Dans Home Assistant, ajoutez ou vérifiez l’intégration MQTT et connectez-la au même broker. Dans Zigbee2MQTT, activez la découverte Home Assistant. Une fois les deux connectés, les appareils associés à Zigbee2MQTT apparaissent automatiquement dans Home Assistant via MQTT discovery.' },
+        { type: 'figure', src: '/guides/installer-zigbee2mqtt/ha-appareil-zigbee2mqtt.webp', alt: 'Appareil Zigbee2MQTT dans Home Assistant : module SONOFF ZBMINIR2 connecté via Zigbee2MQTT Bridge, intégration MQTT et interrupteur dans Contrôles.', width: 848, height: 978, caption: ['Le module « Cuisine » (SONOFF ZBMINIR2) vu dans Home Assistant : « Connecté via Zigbee2MQTT Bridge », intégration MQTT et interrupteur dans Contrôles. Extrait de la page de l’appareil, sans les automatisations ni le journal d’activité. Capture du 10 décembre 2026, 14 h 12, heure de Paris.'] },
+        { type: 'p', parts: 'Ouvrez temporairement « Autoriser l’appairage » dans Zigbee2MQTT, mettez un appareil compatible en mode association selon sa fiche, puis attendez l’entretien réussi dans les journaux. Renommez-le, fermez l’appairage et vérifiez qu’une entité réagit dans Home Assistant. Les fonctions disponibles dépendent du modèle exact.' }
       ] },
       { id: 'maintenance', title: 'Sauvegarder et résoudre les pannes courantes', paragraphs: [
         'Sauvegardez le dossier de données Zigbee2MQTT ainsi que la configuration du broker. Pour une application Home Assistant OS, incluez ses données dans la sauvegarde Home Assistant et conservez une copie externe. Avant de remplacer le coordinateur, lisez la procédure de migration : certains changements imposent de réassocier les appareils.',
