@@ -88,7 +88,7 @@ export const choiceGuides = [
           {
             "type": "ul",
             "items": [
-              "Puissance apparente ≠ puissance réelle. Le compteur donne une puissance apparente instantanée en VA. Il expose aussi une puissance active en W, mais c'est le dernier point complet de la courbe de charge, donc une moyenne (30 minutes pour un site BT ≤ 36 kVA) : ce n'est pas une puissance instantanée. L'écart entre VA et W dépend du facteur de puissance de vos appareils. Pour un suivi de facture, ce sont les index en kWh qui comptent.",
+              "Puissance apparente ≠ puissance réelle. Le compteur donne une puissance apparente instantanée en VA, sous le nom PAPP en mode historique et SINSTS en mode standard. En mode standard seulement, il expose aussi une puissance active en W (CCASN), qui est le dernier point complet de la courbe de charge, donc une moyenne (30 minutes pour un site BT ≤ 36 kVA) : ce n'est pas une puissance instantanée. L'écart entre VA et W dépend du facteur de puissance de vos appareils. Pour un suivi de facture, ce sont les index en kWh qui comptent.",
               "Pas de détail par appareil. Le compteur voit la maison entière. Un talon de 300 W à 3 h du matin est une information, pas une identification : il faut ensuite isoler.",
               "Le compteur doit être à portée du réseau Zigbee. En maison, le Linky est souvent en limite de propriété ou dans un coffret extérieur : c'est le principal échec d'installation. Un routeur Zigbee intermédiaire, ou un module alimenté plus proche, règle parfois le problème ; sinon la méthode ne vaut pas.",
               "Dépannage : après une mise à jour du Linky ou une coupure, si la LED du module reste éteinte, LiXee conseille de le débrancher au moins 30 minutes (point documenté sur la fiche produit)."
@@ -110,7 +110,7 @@ export const choiceGuides = [
             "type": "p",
             "parts": [
               { "text": "Ce que la courbe montre, et ce qu'elle ne dit pas.", "strong": true },
-              " Lecture approximative sur l'axe : un palier vers 5 800 à 6 000 VA d'environ 22 h à 2 h 30, un second vers 3 600 VA jusque vers 6 h, puis un creux de 200 à 400 VA en début de matinée ; l'après-midi, des pointes brèves montent jusqu'à environ 4 100 VA. Le compteur dit quand le logement consomme, pas quel appareil : pour attribuer un palier, il faut isoler l'appareil avec une prise à mesure (§6). Et ce sont des VA : pour la facture, ce sont les index en kWh qui comptent."
+              " Lecture approximative sur l'axe : un palier vers 5 800 à 6 000 VA d'environ 22 h à 2 h 30, un second vers 3 600 VA jusque vers 6 h, puis un creux de 200 à 400 VA en début de matinée ; en fin de matinée et l'après-midi, des pointes brèves montent jusqu'à environ 4 100 VA. Le compteur dit quand le logement consomme, pas quel appareil : pour attribuer un palier, il faut isoler l'appareil avec une prise à mesure (§6). Et ce sont des VA : pour la facture, ce sont les index en kWh qui comptent."
             ]
           }
         ]
