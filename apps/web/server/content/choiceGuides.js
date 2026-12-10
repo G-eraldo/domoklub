@@ -46,28 +46,73 @@ export const choiceGuides = [
           { label: "Zigbee2MQTT — modes TIC et valeurs exposées", url: "https://www.zigbee2mqtt.io/devices/ZLinky_TIC.html" }
         ],
         "title": "2. Le Linky : ce qu'il donne",
-        "paragraphs": [
-          "Le compteur Linky expose une téléinformation client (TIC), une liaison série destinée à l'origine aux boîtiers des fournisseurs. Le ZLinky se clipse dessus et s'alimente par cette même liaison : pas de pile, pas de câblage, pas de coupure de courant à prévoir.",
-          "Les valeurs disponibles dépendent du mode TIC du compteur, historique ou standard. C'est le point à vérifier avant d'acheter : deux compteurs voisins peuvent ne pas exposer les mêmes informations.",
-          "Ce que Zigbee2MQTT publie, d'après la documentation du convertisseur ZLinky :"
-        ],
-        "bullets": [
-          "les index de consommation en kWh (par exemple l'index 01, EASF01)",
-          "la puissance apparente en VA",
-          "la période tarifaire en cours (PTEC), donc le repérage heures pleines / heures creuses quand le contrat en a."
+        "blocks": [
+          { "type": "p", "parts": "Le compteur Linky expose une téléinformation client (TIC), une liaison série destinée à l'origine aux boîtiers des fournisseurs. Le ZLinky se clipse dessus et s'alimente par cette même liaison : pas de pile, pas de câblage, pas de coupure de courant à prévoir." },
+          { "type": "p", "parts": "Les valeurs disponibles dépendent du mode TIC du compteur, historique ou standard. C'est le point à vérifier avant d'acheter : deux compteurs voisins peuvent ne pas exposer les mêmes informations." },
+          { "type": "p", "parts": "Ce que Zigbee2MQTT publie, d'après la documentation du convertisseur ZLinky :" },
+          {
+            "type": "ul",
+            "items": [
+              "les index de consommation en kWh (par exemple l'index 01, EASF01)",
+              "la puissance apparente en VA",
+              "la période tarifaire en cours (PTEC), donc le repérage heures pleines / heures creuses quand le contrat en a."
+            ]
+          },
+          {
+            "type": "figure",
+            "src": "/guides/suivre-consommation-electrique-home-assistant/isousc-papp-optarif.webp",
+            "alt": "Carte Home Assistant d’un compteur Linky en mode historique : Compteur Courant 45 A, PAPP 800 VA et OPTARIF BBR(.",
+            "width": 1476,
+            "height": 651,
+            "caption": [
+              "Ce que Home Assistant affiche pour un Linky en mode historique, relevé par un ZLinky : ",
+              { "text": "ISOUSC", "code": true },
+              " 45 A (intensité souscrite), ",
+              { "text": "PAPP", "code": true },
+              " 800 VA (puissance apparente) et ",
+              { "text": "OPTARIF", "code": true },
+              " « ",
+              { "text": "BBR(", "code": true },
+              " » (option Tempo). « Compteur Courant » est le nom donné à ",
+              { "text": "sensor.compteur_isousc", "code": true },
+              " : ce n’est pas une intensité instantanée. Les index en kWh ne figurent pas sur cette carte. Capture Home Assistant de Gérald, 9 décembre 2026, vers 16 h 38, heure de Paris."
+            ]
+          }
         ]
       },
       {
         "id": "section-2-limites",
         "title": "3. Le Linky : ce qu'il ne donne pas",
-        "paragraphs": [
-          "Trois limites à connaître avant d'acheter, et un dépannage utile :"
-        ],
-        "bullets": [
-          "Puissance apparente ≠ puissance réelle. Le compteur donne une puissance apparente instantanée en VA. Il expose aussi une puissance active en W, mais c'est le dernier point complet de la courbe de charge, donc une moyenne (30 minutes pour un site BT ≤ 36 kVA) : ce n'est pas une puissance instantanée. L'écart entre VA et W dépend du facteur de puissance de vos appareils. Pour un suivi de facture, ce sont les index en kWh qui comptent.",
-          "Pas de détail par appareil. Le compteur voit la maison entière. Un talon de 300 W à 3 h du matin est une information, pas une identification : il faut ensuite isoler.",
-          "Le compteur doit être à portée du réseau Zigbee. En maison, le Linky est souvent en limite de propriété ou dans un coffret extérieur : c'est le principal échec d'installation. Un routeur Zigbee intermédiaire, ou un module alimenté plus proche, règle parfois le problème ; sinon la méthode ne vaut pas.",
-          "Dépannage : après une mise à jour du Linky ou une coupure, si la LED du module reste éteinte, LiXee conseille de le débrancher au moins 30 minutes (point documenté sur la fiche produit)."
+        "blocks": [
+          { "type": "p", "parts": "Trois limites à connaître avant d'acheter, et un dépannage utile :" },
+          {
+            "type": "ul",
+            "items": [
+              "Puissance apparente ≠ puissance réelle. Le compteur donne une puissance apparente instantanée en VA. Il expose aussi une puissance active en W, mais c'est le dernier point complet de la courbe de charge, donc une moyenne (30 minutes pour un site BT ≤ 36 kVA) : ce n'est pas une puissance instantanée. L'écart entre VA et W dépend du facteur de puissance de vos appareils. Pour un suivi de facture, ce sont les index en kWh qui comptent.",
+              "Pas de détail par appareil. Le compteur voit la maison entière. Un talon de 300 W à 3 h du matin est une information, pas une identification : il faut ensuite isoler.",
+              "Le compteur doit être à portée du réseau Zigbee. En maison, le Linky est souvent en limite de propriété ou dans un coffret extérieur : c'est le principal échec d'installation. Un routeur Zigbee intermédiaire, ou un module alimenté plus proche, règle parfois le problème ; sinon la méthode ne vaut pas.",
+              "Dépannage : après une mise à jour du Linky ou une coupure, si la LED du module reste éteinte, LiXee conseille de le débrancher au moins 30 minutes (point documenté sur la fiche produit)."
+            ]
+          },
+          {
+            "type": "figure",
+            "src": "/guides/suivre-consommation-electrique-home-assistant/papp-courbe-24h.webp",
+            "alt": "Courbe Home Assistant de la puissance apparente PAPP d’un compteur Linky sur 24 heures, entre 0 et 7 000 VA.",
+            "width": 1476,
+            "height": 993,
+            "caption": [
+              "Puissance apparente ",
+              { "text": "PAPP", "code": true },
+              " sur les dernières 24 heures, en mode historique : l’axe est gradué en VA, pas en watts. Capture Home Assistant de Gérald, 9 décembre 2026, vers 16 h 38, heure de Paris."
+            ]
+          },
+          {
+            "type": "p",
+            "parts": [
+              { "text": "Ce que la courbe montre, et ce qu'elle ne dit pas.", "strong": true },
+              " Lecture approximative sur l'axe : un palier vers 5 800 à 6 000 VA d'environ 22 h à 2 h 30, un second vers 3 600 VA jusque vers 6 h, puis un creux de 200 à 400 VA en début de matinée ; l'après-midi, des pointes brèves montent jusqu'à environ 4 100 VA. Le compteur dit quand le logement consomme, pas quel appareil : pour attribuer un palier, il faut isoler l'appareil avec une prise à mesure (§6). Et ce sont des VA : pour la facture, ce sont les index en kWh qui comptent."
+            ]
+          }
         ]
       },
       {
@@ -132,7 +177,7 @@ export const choiceGuides = [
         "id": "section-8",
         "title": "Sources",
         "paragraphs": [
-          "Fiche documentaire : DomoKlub n'a pas réalisé de mesure comparative pour ce guide. Les valeurs de consommation citées sont des calculs, pas des relevés."
+          "Fiche documentaire : DomoKlub n'a pas réalisé de mesure comparative pour ce guide. Les deux captures Home Assistant viennent du compteur de Gérald, relevé par un ZLinky le 9 décembre 2026 ; les autres valeurs de consommation citées sont des calculs, pas des relevés."
         ],
         "bullets": [
           "LiXee — documentation ZLinky TIC, reprise de la fiche produit DomoKlub vérifiée le 17/11/2026.",
@@ -150,7 +195,8 @@ export const choiceGuides = [
       "zlinky-ou-shelly-pro-3em"
     ],
     "publishedAt": "2026-11-28",
-    "updatedAt": "2026-11-28",
+    "updatedAt": "2026-12-10",
+    "ogImage": {"src": "/guides/suivre-consommation-electrique-home-assistant/og-conso-ha-1200x630.jpg", "width": 1200, "height": 630, "alt": "Cartes Home Assistant d’un compteur Linky relevé par un ZLinky : intensité, puissance apparente, option tarifaire, période en cours et courbe sur 24 heures."},
     "decisionTable": {
       "title": "1. Ce que chaque méthode mesure vraiment",
       "columns": [

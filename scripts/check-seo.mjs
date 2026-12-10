@@ -309,6 +309,24 @@ try {
         assert.equal(ogResponse.status, 200, `${path}: image de partage servie`)
         assert.match(ogResponse.headers.get('content-type') || '', /^image\//, `${path}: type de l'image de partage`)
       }
+      // Guide énergie : deux captures Home Assistant réelles (valeurs, puis courbe commentée) et image de partage dédiée.
+      if (guide?.slug === 'suivre-consommation-electrique-home-assistant') {
+        assert.equal(figures.length, 2, `${path}: deux illustrations (${figures.length})`)
+        assert.ok(/isousc-papp-optarif\.webp/.test(figures[0]) && /800 VA/.test(figures[0]) && /compteur_isousc/.test(figures[0]), `${path}: capture des valeurs en premier`)
+        assert.ok(/papp-courbe-24h\.webp/.test(figures[1]) && /24 heures/.test(figures[1]), `${path}: courbe PAPP en second`)
+        assert.ok(html.indexOf('papp-courbe-24h.webp') < html.indexOf('Ce que la courbe montre'), `${path}: commentaire après la courbe`)
+        const ogImage = meta(html, 'og:image')
+        assert.equal(ogImage, 'https://domoklub.fr/guides/suivre-consommation-electrique-home-assistant/og-conso-ha-1200x630.jpg', `${path}: og:image du guide`)
+        assert.equal(meta(html, 'og:image:width'), '1200', `${path}: og:image:width`)
+        assert.equal(meta(html, 'og:image:height'), '630', `${path}: og:image:height`)
+        assert.ok((meta(html, 'og:image:alt') || '').length >= 20, `${path}: og:image:alt`)
+        assert.ok(html.includes(`"image":["${ogImage}"]`), `${path}: image du schéma Article`)
+        const ogFile = resolve(root, `apps/web/public${new URL(ogImage).pathname}`)
+        assert.deepEqual({ width: 1200, height: 630 }, imageSize(ogFile), `${path}: dimensions de l'image de partage`)
+        const ogResponse = await fetch(base + new URL(ogImage).pathname)
+        assert.equal(ogResponse.status, 200, `${path}: image de partage servie`)
+        assert.match(ogResponse.headers.get('content-type') || '', /^image\//, `${path}: type de l'image de partage`)
+      }
       // Comparatif documenté (produit non testé) : garde-fou sur l'en-tête, la note éditoriale et le corps de l'article.
       if (guide?.documentaryComparison) {
         assert.ok(graphTypes.includes('FAQPage'), `${path}: FAQPage JSON-LD`)
