@@ -329,7 +329,7 @@ try {
       }
       // Guides Zigbee : captures réelles du 10/12/2026, dans l'ordre du parcours.
       const zigbeeFigures = {
-        'installer-zigbee2mqtt': ['z2m-parametres-serie.webp', 'z2m-parametres-mqtt.webp', 'ha-appareil-zigbee2mqtt.webp'],
+        'installer-zigbee2mqtt': ['z2m-parametres-mqtt.webp', 'ha-appareil-zigbee2mqtt.webp'],
         'ameliorer-portee-reseau-zigbee': ['carte-reseau-annotee.webp']
       }[guide?.slug]
       if (zigbeeFigures) assert.deepEqual(figures.map(figure => figure.match(/\/([a-z0-9-]+\.webp)"/)?.[1]), zigbeeFigures, `${path}: captures Zigbee`)
