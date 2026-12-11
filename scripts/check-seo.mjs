@@ -110,7 +110,7 @@ function checkAiDisclosure(html, path) {
   assert.equal(mentions.length, 1, `${path}: une seule mention IA`)
   const [mention] = mentions
   assert.ok(mention.index < html.indexOf('<main id="main-content"'), `${path}: mention IA avant le contenu`)
-  assert.match(mention[1], /Contenu rédigé avec une IA\.\s*<a[^>]*href="\/methodologie"[^>]*>Notre méthode<\/a>/, `${path}: texte et lien de la mention IA`)
+  assert.match(mention[1], /Rédigé avec l(?:'|&#39;)aide d(?:'|&#39;)une IA, relu et validé par Gérald\.\s*<a[^>]*href="\/methodologie"[^>]*>Notre méthode<\/a>/, `${path}: texte et lien de la mention IA`)
 }
 
 // Le corps peut contenir des div imbriqués (tableaux, FAQ).
@@ -333,6 +333,22 @@ try {
         'ameliorer-portee-reseau-zigbee': ['carte-reseau-annotee.webp']
       }[guide?.slug]
       if (zigbeeFigures) assert.deepEqual(figures.map(figure => figure.match(/\/([a-z0-9-]+\.webp)"/)?.[1]), zigbeeFigures, `${path}: captures Zigbee`)
+      // Article K : cinq captures dans l'ordre, un seul lien Amazon dans le corps après le tableau, pas de FAQPage ni d'affilié Reolink.
+      if (guide?.slug === 'camera-tapo-home-assistant-sans-abonnement') {
+        assert.deepEqual(figures.map(figure => figure.match(/\/([a-z0-9-]+\.webp)"/)?.[1]), ['tapo-compte-camera.webp', 'vue-de-jour-home-assistant-anonymisee.webp', 'chronologie-microsd-10-12-anonymisee.webp', 'figure-2-trace-home-assistant.webp', 'tapo-stockage-local.webp'], `${path}: captures Tapo`)
+        const prose = html.indexOf('<div class="prose"')
+        const amazon = [...html.matchAll(/href="https:\/\/link\.amazon\/B03V9rokp"/g)].map(match => match.index)
+        assert.ok(amazon.length === 1 && amazon[0] > html.indexOf('</table>', prose) && html.indexOf('</table>', prose) > prose, `${path}: lien Amazon unique, dans le corps, après le tableau`)
+        assert.ok(!graphTypes.includes('FAQPage') && !/href="[^"]*(reolink|awin)[^"]*"[^>]*sponsored/i.test(html), `${path}: ni FAQPage ni lien Reolink affilié`)
+        assert.ok(html.includes('<pre><code>triggers:') && !/meta_description|title_longueur|statut:|relecture finale/.test(html), `${path}: YAML rendu, notes internes absentes`)
+        const finalNote = html.search(/<p class="final-note"[^>]*>(?:<!--[^>]*-->)*J’utilise aussi la (?:<!--[^>]*-->)*<a href="\/produits\/aqara-g410-select"/)
+        const sourcesBlock = html.indexOf('<section class="sources-block"')
+        assert.ok(!html.includes('editorial-note') && finalNote > html.indexOf('id="questions-frequentes"') && finalNote < sourcesBlock && !html.slice(finalNote, sourcesBlock).includes('<section'), `${path}: mention d'affiliation seulement sous le chapô, lien Aqara en paragraphe autonome juste avant les sources`)
+        assert.ok(!html.includes('ouvrent très bientôt') && /id="newsletter-inline"(?:(?!<\/section>)[\s\S])*(?:id="newsletter-email"|href="\/newsletter")/.test(html), `${path}: bloc newsletter en fin d'article, formulaire ou lien`)
+        assert.ok(html.indexOf('id="newsletter-inline"') > html.indexOf('<section class="sources-block"') && html.includes('Ce guide contient un lien affilié vers Amazon. Un achat par ce lien peut rémunérer DomoKlub'), `${path}: newsletter après les sources, mention exacte sous le chapô`)
+        const faqHtml = html.slice(html.indexOf('id="questions-frequentes"'), html.indexOf('class="final-note"'))
+        assert.equal((faqHtml.match(/<h3>[^<]+\?<\/h3>/g) || []).length, 6, `${path}: six questions de FAQ en h3, sans FAQPage`)
+      }
       // Comparatif documenté (produit non testé) : garde-fou sur l'en-tête, la note éditoriale et le corps de l'article.
       if (guide?.documentaryComparison) {
         assert.ok(graphTypes.includes('FAQPage'), `${path}: FAQPage JSON-LD`)

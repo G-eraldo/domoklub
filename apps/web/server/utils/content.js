@@ -16,7 +16,7 @@ function localPage(items, page, pageSize) {
   return { data: items.slice((page - 1) * pageSize, page * pageSize), meta: { pagination: { page, pageSize, pageCount: Math.ceil(total / pageSize), total } }, configured: true }
 }
 function safeSources(items) {
-  return Array.isArray(items) ? items.filter(item => item && typeof item.url === 'string' && /^https:\/\//.test(item.url)).slice(0, 30).map(item => ({ label: cleanText(item.label, 120), url: item.url })) : []
+  return Array.isArray(items) ? items.filter(item => item && typeof item.url === 'string' && /^https:\/\//.test(item.url)).slice(0, 30).map(item => ({ label: cleanText(item.label, 120), url: item.url, note: cleanText(item.note, 400) })) : []
 }
 function safeSlugs(items) {
   return Array.isArray(items) ? items.map(cleanSlug).filter(Boolean).slice(0, 12) : []
@@ -62,6 +62,9 @@ function articleBlocks(blocks) {
     if (block?.type === 'table' && Array.isArray(block.columns) && Array.isArray(block.rows)) return { type: 'table', columns: block.columns.slice(0, 5).map(value => cleanText(value, 80)), rows: block.rows.slice(0, 12).map(row => Array.isArray(row) ? row.slice(0, 5).map(cell => richText(cell, 300)) : []) }
     if (block?.type === 'figure') return articleFigure(block)
     if (block?.type === 'faq') return { type: 'faq' }
+    // Intertitre de niveau 3 (ex. questions d'une FAQ rédigée dans le corps, sans FAQPage).
+    if (block?.type === 'h3') { const text = cleanText(block.text, 200); return text ? { type: 'h3', text } : null }
+    if (block?.type === 'code') { const text = typeof block.text === 'string' ? block.text.slice(0, 4000) : ''; return text ? { type: 'code', text } : null }
     return null
   }).filter(Boolean) : []
 }
@@ -133,6 +136,8 @@ function asPublicArticle(item, detail = false) {
     // Phrase d'introduction des sources et ligne de clôture propres au guide (sinon, texte par défaut du gabarit).
     article.sourcesNote = cleanText(item.sourcesNote, 300)
     article.closingNote = richText(item.closingNote, 400)
+    // Paragraphe autonome affiché juste avant les sources, hors des sections (ex. renvoi vers une fiche).
+    article.finalNote = richText(item.finalNote, 400)
     const table = item.decisionTable
     article.decisionTable = table && Array.isArray(table.columns) && Array.isArray(table.rows) ? {
       title: cleanText(table.title, 120),

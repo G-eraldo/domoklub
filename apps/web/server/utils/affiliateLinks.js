@@ -17,6 +17,10 @@ export const affiliateLinkRules = {
       href: 'https://www.domadoo.fr/fr/eco-energie/7492-lixee-module-tic-vers-zigbee-30-pour-compteur-linky-v2-zlinky-v4000-0014-3770014375179.html?domid=159',
       count: 2
     }
+  ],
+  // Article K : un lien Amazon (fiche Tapo C520WS), dans le corps, sous le tableau de décision. Reolink : aucun lien (Awin en attente).
+  'camera-tapo-home-assistant-sans-abonnement': [
+    { program: 'Amazon Partenaires', href: 'https://link.amazon/B03V9rokp', count: 1 }
   ]
   // Zendure (Awin 68786) et ALLPOWERS FR (Awin 98667) : programmes actifs sur le site,
   // mais aucune URL affiliée exacte fournie à ce jour. D'ici là, tout lien de ces

@@ -1351,5 +1351,397 @@ export const choiceGuides = [
         "em": true
       }
     ]
+  },
+  // Article K (11/12/2026) : texte humanisé de Geraldo repris tel quel ; publishedAt à aligner sur le jour réel de mise en ligne.
+  {
+    "documentId": "local-guide-camera-tapo-home-assistant-sans-abonnement",
+    "editorialStatus": "approved",
+    "type": "guide",
+    "topic": "securite",
+    "slug": "camera-tapo-home-assistant-sans-abonnement",
+    "disclosureInHero": true,
+    "heroDisclosure": "Ce guide contient un lien affilié vers Amazon. Un achat par ce lien peut rémunérer DomoKlub, sans surcoût pour vous.",
+    "title": "Caméra Tapo dans Home Assistant, sans abonnement : mon test",
+    "seoTitle": "Caméra Tapo Home Assistant sans abonnement : test · DomoKlub",
+    "excerpt": "Tapo C520WS dans Home Assistant sans abonnement : ONVIF, compte caméra, microSD, environ 4 s de latence et automatisation testée. Reolink en alternative.",
+    "intro": "Ma Tapo C520WS V2 fonctionne dans Home Assistant sans Tapo Care. Le direct dans Home Assistant passe par le réseau local, les événements arrivent par ONVIF et les clips sont stockés sur la carte microSD. Sur deux essais, Home Assistant a reçu le mouvement environ 4 secondes après la détection par la caméra, puis a allumé la lumière instantanément. Si vous voulez un enregistreur séparé, Reolink est l'alternative documentée, mais je ne l'ai pas testée.",
+    "sections": [
+      {
+        "id": "tableau-de-decision",
+        "title": "Tableau de décision",
+        "blocks": [
+          {
+            "type": "table",
+            "columns": [
+              "Votre besoin",
+              "Ce qu'il faut",
+              "Pourquoi"
+            ],
+            "rows": [
+              [
+                "Voir la caméra dans Home Assistant, sans abonnement",
+                "Tapo C520WS + compte caméra + intégration TP-Link Smart Home",
+                "Testé : direct en local"
+              ],
+              [
+                "Enregistrer sur détection sans payer",
+                "Carte microSD, sans Tapo Care",
+                "Testé : la boucle tourne avec les événements ONVIF"
+              ],
+              [
+                "Déclencher une lumière la nuit",
+                "Événement Cell Motion (intégration ONVIF) + condition nuit",
+                "Testé : réception dans HA environ 4 s après la détection (deux essais), allumage instantané ; extinction automatique après 2 min sans mouvement"
+              ],
+              [
+                "Parler à travers la caméra",
+                "L'appli Tapo",
+                "Testé : la parole passe par l'appli. Depuis Home Assistant, le son arrive mais pas la parole (ONVIF Profile S)"
+              ],
+              [
+                "Plusieurs caméras, historique long",
+                "Enregistreur NVR, Reolink ou autre",
+                "Documenté, non testé ici"
+              ],
+              [
+                "Détection avancée locale",
+                "Frigate",
+                "Cité, non testé ici"
+              ]
+            ]
+          },
+          {
+            "type": "p",
+            "parts": [
+              {
+                "text": "Voir la Tapo C520WS sur Amazon",
+                "href": "https://link.amazon/B03V9rokp"
+              },
+              " (lien affilié). La fiche Amazon ne précise pas la version matérielle livrée."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sans-abonnement",
+        "title": "1. Ce que « sans abonnement » veut dire",
+        "blocks": [
+          {
+            "type": "p",
+            "parts": "Sans Tapo Care, je regarde le direct dans Home Assistant sur mon réseau local et la caméra enregistre les clips sur sa carte microSD. Pour faire pareil, il vous faut :"
+          },
+          {
+            "type": "ul",
+            "items": [
+              "RTSP pour l'image en direct ;",
+              "ONVIF pour les événements (mouvement, personne, véhicule) et parfois le contrôle ;",
+              "un stockage local : une carte microSD dans la caméra ou un enregistreur NVR."
+            ]
+          },
+          {
+            "type": "p",
+            "parts": "Tapo Care est une option payante de TP-Link. Chez moi, la caméra fonctionne sans, avec la carte microSD."
+          }
+        ]
+      },
+      {
+        "id": "rtsp-onvif-profile-s",
+        "title": "2. RTSP, ONVIF et Profile S en clair",
+        "blocks": [
+          {
+            "type": "p",
+            "parts": "RTSP transporte la vidéo : c'est l'adresse que Home Assistant utilise pour afficher l'image."
+          },
+          {
+            "type": "p",
+            "parts": "ONVIF est le protocole avec lequel la caméra annonce ses événements et ses capacités. C'est grâce à lui qu'un capteur de mouvement apparaît dans Home Assistant."
+          },
+          {
+            "type": "p",
+            "parts": "Profile S est le niveau d'ONVIF que les caméras Tapo implémentent. Il couvre la vidéo, l'audio entrant, la configuration réseau, les événements et l'orientation, mais pas la communication bidirectionnelle : depuis Home Assistant, vous entendez la caméra sans pouvoir lui parler."
+          }
+        ]
+      },
+      {
+        "id": "tapo-care-microsd-onvif",
+        "title": "3. Tapo Care, microSD et ONVIF : deux sur trois",
+        "blocks": [
+          {
+            "type": "p",
+            "parts": "D'après la FAQ TP-Link, Tapo Care (le nuage), la carte microSD et un logiciel tiers (NVR, NAS ou ONVIF) ne peuvent pas servir tous les trois en même temps, ni pour le direct ni pour l'enregistrement. Deux seulement fonctionnent ensemble."
+          },
+          {
+            "type": "p",
+            "parts": "Si la carte microSD et Tapo Care enregistrent déjà, l'enregistrement par le logiciel tiers est désactivé automatiquement. Souscrire l'abonnement peut donc couper ce que vous avez mis en place dans Home Assistant."
+          },
+          {
+            "type": "p",
+            "parts": "J'utilise la combinaison microSD + ONVIF, sans Tapo Care. Dans mon essai, la carte enregistre pendant que Home Assistant reçoit les événements et affiche le direct."
+          }
+        ]
+      },
+      {
+        "id": "deux-integrations",
+        "title": "4. Les deux intégrations de la Tapo C520WS V2",
+        "blocks": [
+          {
+            "type": "p",
+            "parts": "J'ai testé une Tapo C520WS V2, firmware 1.2.7. Dans mon installation, j'utilise deux intégrations : TP-Link Smart Home pour le direct et les réglages, et ONVIF pour les événements."
+          },
+          {
+            "type": "p",
+            "parts": "L'intégration officielle TP-Link Smart Home donne le direct avec le son, les commandes, l'orientation, la LED, le niveau de signal et les réglages de détection (mouvement, personnes, sabotage)."
+          },
+          {
+            "type": "p",
+            "parts": "L'intégration ONVIF apporte les événements Cell Motion, Person, Vehicle et Motion Alarm. Ce sont ces capteurs qui déclenchent les automatisations. ONVIF peut aussi afficher le direct, puisque la caméra y expose un flux HD et un flux SD, mais les réglages de la caméra passent par l'intégration TP-Link."
+          },
+          {
+            "type": "p",
+            "parts": "Vérifiez que l'entrée ONVIF est active (Paramètres → Appareils et services → ONVIF) : sans elle, aucun capteur de mouvement ne remonte."
+          },
+          {
+            "type": "p",
+            "parts": "Il y a deux identifiants. Votre compte TP-Link est celui de l'application Tapo ; le compte caméra se crée à part, dans la même application (menu Réglages avancés), avec son propre identifiant et son propre mot de passe. RTSP et ONVIF utilisent le compte caméra. L'intégration TP-Link Smart Home, elle, m'a demandé les deux."
+          },
+          {
+            "type": "figure",
+            "src": "/guides/camera-tapo-home-assistant-sans-abonnement/tapo-compte-camera.webp",
+            "alt": "Écran Compte de la caméra dans l'application Tapo, avec le compte activé.",
+            "width": 800,
+            "height": 746,
+            "caption": "Écran Compte de la caméra dans l'application Tapo, avec le compte activé."
+          },
+          {
+            "type": "figure",
+            "src": "/guides/camera-tapo-home-assistant-sans-abonnement/vue-de-jour-home-assistant-anonymisee.webp",
+            "alt": "Vue en direct depuis la fiche de la caméra dans Home Assistant, avec le flux anonymisé.",
+            "width": 1200,
+            "height": 1026,
+            "caption": "Vue en direct depuis la fiche de la caméra dans Home Assistant, avec le flux anonymisé."
+          }
+        ]
+      },
+      {
+        "id": "mesures",
+        "title": "5. Ce que j'ai mesuré",
+        "blocks": [
+          {
+            "type": "p",
+            "parts": "Le 10 décembre 2026, la carte microSD a enregistré 11 événements sur détection. J'en ai recoupé trois (22 h 56, 23 h 00 et 23 h 04) avec les mouvements que Home Assistant recevait au même moment par ONVIF. La carte tourne en boucle, sur détection, sans Tapo Care."
+          },
+          {
+            "type": "figure",
+            "src": "/guides/camera-tapo-home-assistant-sans-abonnement/chronologie-microsd-10-12-anonymisee.webp",
+            "alt": "Chronologie microSD du 10 décembre avec les heures lisibles et les aperçus masqués.",
+            "width": 800,
+            "height": 1614,
+            "caption": "Chronologie microSD du 10 décembre avec les heures lisibles et les aperçus masqués."
+          },
+          {
+            "type": "p",
+            "parts": "Sur deux essais, Home Assistant a reçu le mouvement environ 4 secondes après l'heure de détection enregistrée par la caméra (22 h 56 min 02 s puis 06 s, et 23 h 00 min 40 s puis 44 s). Une fois le mouvement reçu, Home Assistant allume la lumière instantanément. La lumière s'éteint seule quand le capteur est resté au repos pendant 2 minutes ; je l'ai testé."
+          },
+          {
+            "type": "p",
+            "parts": "L'automatisation allume la lumière sur un mouvement Cell Motion, si la détection est activée et qu'il fait nuit. En mode restart, chaque nouveau mouvement relance l'attente. Cell Motion réagit aussi aux animaux et aux véhicules : à l'extérieur, Person Detection devrait limiter les fausses alertes (non testé)."
+          },
+          {
+            "type": "p",
+            "parts": "Voici le YAML de mon automatisation. Remplacez les noms d'entités par les vôtres."
+          },
+          {
+            "type": "code",
+            "text": "triggers:\n  - trigger: state\n    entity_id: binary_sensor.camera_mouvement\n    to: 'on'\nconditions:\n  - condition: state\n    entity_id: switch.camera_detection_mouvement\n    state: 'on'\n  - condition: state\n    entity_id: sun.sun\n    state: below_horizon\nactions:\n  - action: switch.turn_on\n    target:\n      entity_id: switch.eclairage_exterieur\n  - wait_for_trigger:\n      - trigger: state\n        entity_id: binary_sensor.camera_mouvement\n        to: 'off'\n        for: '00:02:00'\n  - action: switch.turn_off\n    target:\n      entity_id: switch.eclairage_exterieur\nmode: restart"
+          },
+          {
+            "type": "figure",
+            "src": "/guides/camera-tapo-home-assistant-sans-abonnement/figure-2-trace-home-assistant.webp",
+            "alt": "Chronologie Home Assistant montrant l'allumage, l'attente et l'extinction automatique de la lumière.",
+            "width": 1200,
+            "height": 966,
+            "caption": "Trace Home Assistant du 10 décembre 2026 à 23 h 27 min 49 s : la lumière s'allume, puis s'éteint seule après deux minutes sans mouvement."
+          },
+          {
+            "type": "p",
+            "parts": "Depuis Home Assistant, j'entends le son de la caméra mais je ne peux pas lui parler : ONVIF Profile S ne transporte pas la voix. Depuis l'appli Tapo, la parole fonctionne."
+          }
+        ]
+      },
+      {
+        "id": "non-mesure",
+        "title": "6. Ce que je n'ai pas mesuré",
+        "blocks": [
+          {
+            "type": "ul",
+            "items": [
+              "La portée Wi-Fi : aucun test de distance ni d'obstacle.",
+              "La vision de nuit, ni en portée ni en qualité d'image.",
+              "Le taux de détection : faux positifs et faux négatifs ne sont pas chiffrés, et trois événements recoupés ne suffisent pas à juger la fiabilité.",
+              "Le direct par ONVIF seul, sans l'intégration TP-Link.",
+              "Tapo: Cameras Control, l'intégration communautaire disponible via HACS : je ne l'ai pas installée et je ne peux pas la comparer aux deux intégrations officielles."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "reolink",
+        "title": "7. Reolink, alternative documentée mais non testée",
+        "sources": [
+          {
+            "label": "Documentation officielle de Home Assistant : intégration Reolink",
+            "url": "https://www.home-assistant.io/integrations/reolink/"
+          }
+        ],
+        "blocks": [
+          {
+            "type": "p",
+            "parts": "Reolink figure dans la documentation officielle de Home Assistant, avec découverte automatique, et la marque a rejoint le programme « Works with Home Assistant » le 17 avril 2025. Ses caméras enregistrent sur carte microSD ou sur un enregistreur NVR. Je n'en ai pas testé. Reolink peut convenir si vous voulez un enregistreur séparé."
+          }
+        ]
+      },
+      {
+        "id": "stockage-frigate",
+        "title": "8. Stockage local et Frigate",
+        "blocks": [
+          {
+            "type": "p",
+            "parts": "Pendant le test, la carte microSD occupait 20,9 Go sur 55,3 Go, en boucle sur détection. Pour un historique plus long ou plusieurs caméras, un enregistreur NVR prend le relais."
+          },
+          {
+            "type": "figure",
+            "src": "/guides/camera-tapo-home-assistant-sans-abonnement/tapo-stockage-local.webp",
+            "alt": "Écran Tapo montrant l'enregistrement local en boucle et le stockage utilisé.",
+            "width": 800,
+            "height": 835,
+            "caption": "Écran Tapo montrant l'enregistrement local en boucle et le stockage utilisé."
+          },
+          {
+            "type": "p",
+            "parts": "Frigate est souvent cité pour la détection locale avancée dans Home Assistant. Je ne l'ai pas installé, et ce guide n'en explique pas la mise en place."
+          }
+        ]
+      },
+      {
+        "id": "installation-securite",
+        "title": "9. Installation et sécurité",
+        "blocks": [
+          {
+            "type": "p",
+            "parts": "Un compte caméra dédié isole la caméra de vos autres comptes, et vous pouvez le révoquer sans toucher au reste."
+          },
+          {
+            "type": "p",
+            "parts": "N'exposez pas le flux sur Internet par une redirection de port. Pour l'accès à distance, la FAQ TP-Link recommande un réseau privé virtuel (VPN) chiffré et déconseille d'exposer la caméra sur une IP publique pendant de longues périodes."
+          }
+        ]
+      },
+      {
+        "id": "questions-frequentes",
+        "title": "10. Questions fréquentes",
+        "blocks": [
+          {
+            "type": "h3",
+            "text": "Faut-il Tapo Care pour utiliser la caméra dans Home Assistant ?"
+          },
+          {
+            "type": "p",
+            "parts": "Non. La caméra fonctionne en local, avec la carte microSD, sans abonnement. Tapo Care ajoute le nuage, et peut désactiver l'enregistrement NVR ou ONVIF si la carte est aussi active."
+          },
+          {
+            "type": "h3",
+            "text": "Peut-on parler dans la caméra depuis Home Assistant ?"
+          },
+          {
+            "type": "p",
+            "parts": "Non, pas en ONVIF : le Profile S ne transporte pas la communication bidirectionnelle. Le son de la caméra arrive dans Home Assistant, mais pas la parole dans l'autre sens. Depuis l'appli Tapo, oui."
+          },
+          {
+            "type": "h3",
+            "text": "Pourquoi aucun capteur de mouvement n'apparaît dans Home Assistant ?"
+          },
+          {
+            "type": "p",
+            "parts": "Vérifiez que l'entrée ONVIF est active dans Paramètres → Appareils et services → ONVIF. Sans elle, les événements de la caméra n'arrivent pas."
+          },
+          {
+            "type": "h3",
+            "text": "Le flux vidéo est-il en haute définition dans Home Assistant ?"
+          },
+          {
+            "type": "p",
+            "parts": "La caméra expose deux flux, un HD et un SD. Le HD consomme plus de bande passante ; le SD suffit souvent pour une vignette de surveillance."
+          },
+          {
+            "type": "h3",
+            "text": "Quelle différence entre l'intégration TP-Link et ONVIF ?"
+          },
+          {
+            "type": "p",
+            "parts": "L'intégration TP-Link donne le direct, le son et les réglages. ONVIF donne les événements et peut aussi afficher le direct. Dans mon installation, j'utilise les deux."
+          },
+          {
+            "type": "h3",
+            "text": "Peut-on enregistrer sans carte microSD ?"
+          },
+          {
+            "type": "p",
+            "parts": "Oui, vers un enregistreur NVR ou un logiciel comme Frigate, mais l'enregistrement dépend alors de cette machine. Je n'ai pas testé cette configuration. La carte microSD reste le moyen le plus simple."
+          }
+        ]
+      }
+    ],
+    "relatedProducts": [],
+    "relatedArticles": [],
+    "sources": [
+      {
+        "label": "TP-Link, « Comment visualiser le flux vidéo d'une caméra Tapo sur un PC, un NAS ou un NVR via RTSP/ONVIF », FAQ 2680",
+        "url": "https://www.tp-link.com/fr/support/faq/2680/",
+        "note": "port RTSP 554, flux stream1 en haute définition et stream2 en qualité standard, port de service ONVIF 2020, compte appareil photo obligatoire, absence de communication bidirectionnelle en Profile S."
+      },
+      {
+        "label": "TP-Link, « Questions générales sur la visualisation des caméras Tapo via les protocoles RTSP/ONVIF », FAQ 4465",
+        "url": "https://www.tp-link.com/fr/support/faq/4465/",
+        "note": "Q2 (Tapo Care, carte SD et logiciel tiers, deux sur trois pour le direct comme pour l'enregistrement), Q6 (ports 2020 et 554), Q9 (accès à distance : VPN chiffré recommandé)."
+      },
+      {
+        "label": "Home Assistant, intégration Reolink",
+        "url": "https://www.home-assistant.io/integrations/reolink/",
+        "note": "découverte automatique, entités, flux."
+      },
+      {
+        "label": "Home Assistant, Reolink joins Works with Home Assistant, 17 avril 2025.",
+        "url": "https://www.home-assistant.io/blog/2025/04/17/reolink-joins-works-with-home-assistant/",
+        "note": ""
+      },
+      {
+        "label": "Reolink, documentation des caméras RTSP",
+        "url": "https://store.reolink.com/rtsp-camera/",
+        "note": ""
+      },
+      {
+        "label": "Reolink, compatibilité par modèle",
+        "url": "https://support.reolink.com/articles/900000617826-Which-Reolink-Products-Support-CGI-RTSP-ONVIF/",
+        "note": "stockage local, NVR, RTSP."
+      }
+    ],
+    "finalNote": [
+      "J’utilise aussi la ",
+      {
+        "text": "sonnette vidéo Aqara G410",
+        "to": "/produits/aqara-g410-select"
+      },
+      "."
+    ],
+    "sourcesNote": "Toutes consultées le 10 décembre 2026, FAQ 4465 relue le 11 décembre 2026.",
+    "closingNote": [
+      {
+        "text": "Les mesures de latence, d'enregistrement simultané et de déclenchement viennent du relevé sur la Tapo C520WS V2 de Gérald, firmware 1.2.7. Reolink n'a pas été testée. Aucune page marchande ne sert de source à un chiffre.",
+        "em": true
+      }
+    ],
+    "publishedAt": "2026-12-11",
+    "updatedAt": "2026-12-11"
   }
+  
 ]

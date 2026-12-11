@@ -154,6 +154,8 @@ svg { display: block; }
 .page-body h2 { font-size: clamp(1.6rem, 2.5vw, 2.3rem); letter-spacing: -.04em; line-height: 1.2; }
 .page-body p, .prose p { color: #b9c4d0; line-height: 1.75; }
 .page-body .lead { color: #d4dde6; font-size: 1.08rem; }
+.prose ul, .sources-block ul { list-style: disc; }
+.prose ol { list-style: decimal; }
 .page-body ul { padding-left: 1.25rem; color: #b9c4d0; line-height: 1.8; }
 .page-body li + li { margin-top: .5rem; }
 .article-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1rem; }
@@ -314,6 +316,7 @@ svg { display: block; }
 .article-content strong { color: #e6edf3; }
 .article-content code { padding: .05rem .3rem; border-radius: 5px; background: #202d3c; color: #e6edf3; font-size: .88em; }
 .related-block, .sources-block { margin-top: 3rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
+.final-note { margin-top: 2.5rem; }
 .related-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-top: 1rem; }
 .related-links a { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: #e1eaf2; font-size: .85rem; font-weight: 650; text-decoration: none; transition: transform .18s ease, border-color .18s ease; }
 .related-links a:hover { transform: translateY(-2px); border-color: rgba(251,146,60,.5); color: #fff; }
@@ -338,6 +341,10 @@ svg { display: block; }
 .product-detail-photo figcaption { margin-top: .55rem; color: #9caab9; font-size: .75rem; }
 .article-figure { margin: 1.6rem 0; }
 .article-figure img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .08); background: #f3f5f8; }
+/* Captures de téléphone en portrait : hauteur bornée sur bureau, image entière. */
+.article-figure img { max-height: 900px; margin-inline: auto; }
+.article-content pre { overflow-x: auto; margin: 1.2rem 0; padding: .9rem 1rem; border-radius: 10px; background: #202d3c; }
+.article-content pre code { padding: 0; background: none; font-size: .85rem; line-height: 1.55; }
 .article-figure figcaption { margin-top: .55rem; color: #9caab9; font-size: .8rem; line-height: 1.5; }
 .personal-review { margin: 1.6rem 0 2rem; padding: 1.45rem 1.55rem; border: 1px solid rgba(251,146,60,.35); border-radius: 18px; background: linear-gradient(145deg,rgba(251,146,60,.11),rgba(255,255,255,.025)); }
 .personal-review h2 { margin: .5rem 0 1rem; }
@@ -381,6 +388,7 @@ svg { display: block; }
 .offer-card .offer-note { display: block; margin-top: .35rem; color: var(--orange-light); }
 .faq-item { padding: 1rem 0; border-bottom: 1px solid var(--line); }
 .faq-item h3 { margin: 0 0 .4rem; font-size: 1.02rem; }
+.article-part > h3 { margin: 1.6rem 0 .4rem; font-size: 1.02rem; }
 .faq-item p { margin: 0; color: #c9d3de; line-height: 1.6; }
 .newsletter-form { display: grid; gap: .8rem; max-width: 560px; }
 .newsletter-row { display: flex; gap: .6rem; }
