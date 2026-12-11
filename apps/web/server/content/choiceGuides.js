@@ -1363,8 +1363,9 @@ export const choiceGuides = [
     "heroDisclosure": "Ce guide contient un lien affilié vers Amazon. Un achat par ce lien peut rémunérer DomoKlub, sans surcoût pour vous.",
     "title": "Caméra Tapo dans Home Assistant, sans abonnement : mon test",
     "seoTitle": "Caméra Tapo Home Assistant sans abonnement : test · DomoKlub",
-    "excerpt": "Tapo C520WS dans Home Assistant sans abonnement : ONVIF, compte caméra, microSD, environ 4 s de latence et automatisation testée. Reolink en alternative.",
-    "intro": "Ma Tapo C520WS V2 fonctionne dans Home Assistant sans Tapo Care. Le direct dans Home Assistant passe par le réseau local, les événements arrivent par ONVIF et les clips sont stockés sur la carte microSD. Sur deux essais, Home Assistant a reçu le mouvement environ 4 secondes après la détection par la caméra, puis a allumé la lumière instantanément. Si vous voulez un enregistreur séparé, Reolink est l'alternative documentée, mais je ne l'ai pas testée.",
+    "ogImage": {"src": "/guides/camera-tapo-home-assistant-sans-abonnement/vue-de-jour-home-assistant-anonymisee.webp", "width": 1200, "height": 1026, "alt": "Vue en direct depuis la fiche de la caméra dans Home Assistant, avec le flux anonymisé."},
+    "excerpt": "Tapo C520WS dans Home Assistant sans abonnement : ONVIF, microSD, mouvement reçu environ 4 s après la détection (deux essais). Reolink en alternative.",
+    "intro": "Ma Tapo C520WS V2 fonctionne dans Home Assistant sans Tapo Care. Le direct dans Home Assistant passe par le réseau local, les événements arrivent par ONVIF et les clips sont stockés sur la carte microSD. Sur deux essais, Home Assistant a reçu le mouvement environ 4 secondes après la détection par la caméra. Home Assistant envoie la commande d'allumage dès la réception de l'événement. Si vous voulez un enregistreur séparé, Reolink est l'alternative documentée, mais je ne l'ai pas testée.",
     "sections": [
       {
         "id": "tableau-de-decision",
@@ -1391,7 +1392,7 @@ export const choiceGuides = [
               [
                 "Déclencher une lumière la nuit",
                 "Événement Cell Motion (intégration ONVIF) + condition nuit",
-                "Testé : réception dans HA environ 4 s après la détection (deux essais), allumage instantané ; extinction automatique après 2 min sans mouvement"
+                "Testé : réception dans HA environ 4 s après la détection sur deux essais, commande d'allumage envoyée dès la réception ; extinction automatique après 2 min sans mouvement"
               ],
               [
                 "Parler à travers la caméra",
@@ -1409,6 +1410,10 @@ export const choiceGuides = [
                 "Cité, non testé ici"
               ]
             ]
+          },
+          {
+            "type": "p",
+            "parts": "D'après TP-Link, les modèles sur batterie C410, C420 et C425 ne prennent pas en charge le flux RTSP."
           },
           {
             "type": "p",
@@ -1485,8 +1490,16 @@ export const choiceGuides = [
         "title": "4. Les deux intégrations de la Tapo C520WS V2",
         "blocks": [
           {
+            "type": "figure",
+            "src": "/guides/camera-tapo-home-assistant-sans-abonnement/tapo-c520ws-avant-toit.webp",
+            "alt": "Tapo C520WS fixée sous l'avant-toit, à côté de la gouttière.",
+            "width": 800,
+            "height": 1067,
+            "caption": "Ma Tapo C520WS V2, installée sous l'avant-toit."
+          },
+          {
             "type": "p",
-            "parts": "J'ai testé une Tapo C520WS V2, firmware 1.2.7. Dans mon installation, j'utilise deux intégrations : TP-Link Smart Home pour le direct et les réglages, et ONVIF pour les événements."
+            "parts": "J'ai testé une Tapo C520WS V2, firmware 1.2.7. TP-Link a publié la version 1.3.2 le 27 novembre 2026 (compatibilité avec les plateformes tierces améliorée) ; je ne l'ai pas encore testée. Dans mon installation, j'utilise deux intégrations : TP-Link Smart Home pour le direct et les réglages, et ONVIF pour les événements."
           },
           {
             "type": "p",
@@ -1498,7 +1511,7 @@ export const choiceGuides = [
           },
           {
             "type": "p",
-            "parts": "Vérifiez que l'entrée ONVIF est active (Paramètres → Appareils et services → ONVIF) : sans elle, aucun capteur de mouvement ne remonte."
+            "parts": "Vérifiez que l'entrée ONVIF est active (Paramètres → Appareils et services → ONVIF) : dans mon installation, le capteur Cell Motion utilisé par l'automatisation vient de l'intégration ONVIF."
           },
           {
             "type": "p",
@@ -1540,7 +1553,7 @@ export const choiceGuides = [
           },
           {
             "type": "p",
-            "parts": "Sur deux essais, Home Assistant a reçu le mouvement environ 4 secondes après l'heure de détection enregistrée par la caméra (22 h 56 min 02 s puis 06 s, et 23 h 00 min 40 s puis 44 s). Une fois le mouvement reçu, Home Assistant allume la lumière instantanément. La lumière s'éteint seule quand le capteur est resté au repos pendant 2 minutes ; je l'ai testé."
+            "parts": "Sur deux essais, Home Assistant a reçu le mouvement environ 4 secondes après l'heure de détection enregistrée par la caméra (22 h 56 min 02 s puis 06 s, et 23 h 00 min 40 s puis 44 s). L'écart compare l'heure affichée par la caméra et celle de Home Assistant ; je n'ai pas vérifié que leurs horloges étaient synchronisées. Home Assistant envoie la commande d'allumage dès la réception de l'événement. La lumière s'éteint seule quand le capteur est resté au repos pendant 2 minutes ; je l'ai testé."
           },
           {
             "type": "p",
@@ -1625,7 +1638,30 @@ export const choiceGuides = [
       {
         "id": "installation-securite",
         "title": "9. Installation et sécurité",
+        "sources": [
+          {
+            "label": "Documentation officielle de Home Assistant : intégration ONVIF",
+            "url": "https://www.home-assistant.io/integrations/onvif/"
+          },
+          {
+            "label": "Documentation officielle de Home Assistant : intégration TP-Link Smart Home",
+            "url": "https://www.home-assistant.io/integrations/tplink/"
+          }
+        ],
         "blocks": [
+          {
+            "type": "p",
+            "parts": "J'ai suivi ces quatre étapes avec Home Assistant Core 2026.12.0 lors des essais du 10 décembre 2026 :"
+          },
+          {
+            "type": "ol",
+            "items": [
+              "Créez le compte caméra dans l'application Tapo.",
+              "Ajoutez l'intégration TP-Link Smart Home dans Home Assistant et contrôlez que le direct s'affiche.",
+              "Ajoutez l'intégration ONVIF avec le compte caméra.",
+              "Provoquez un mouvement devant la caméra et vérifiez que le capteur Cell Motion passe à l'état détecté."
+            ]
+          },
           {
             "type": "p",
             "parts": "Un compte caméra dédié isole la caméra de vos autres comptes, et vous pouvez le révoquer sans toucher au reste."
@@ -1662,7 +1698,7 @@ export const choiceGuides = [
           },
           {
             "type": "p",
-            "parts": "Vérifiez que l'entrée ONVIF est active dans Paramètres → Appareils et services → ONVIF. Sans elle, les événements de la caméra n'arrivent pas."
+            "parts": "Vérifiez que l'entrée ONVIF est active dans Paramètres → Appareils et services → ONVIF. Dans mon installation, le capteur Cell Motion utilisé par l'automatisation vient de l'intégration ONVIF."
           },
           {
             "type": "h3",
@@ -1697,7 +1733,7 @@ export const choiceGuides = [
       {
         "label": "TP-Link, « Comment visualiser le flux vidéo d'une caméra Tapo sur un PC, un NAS ou un NVR via RTSP/ONVIF », FAQ 2680",
         "url": "https://www.tp-link.com/fr/support/faq/2680/",
-        "note": "port RTSP 554, flux stream1 en haute définition et stream2 en qualité standard, port de service ONVIF 2020, compte appareil photo obligatoire, absence de communication bidirectionnelle en Profile S."
+        "note": "port RTSP 554, flux stream1 en haute définition et stream2 en qualité standard, port de service ONVIF 2020, compte appareil photo obligatoire, absence de communication bidirectionnelle en Profile S ; modèles sur batterie C410, C420 et C425 sans flux RTSP."
       },
       {
         "label": "TP-Link, « Questions générales sur la visualisation des caméras Tapo via les protocoles RTSP/ONVIF », FAQ 4465",
@@ -1723,6 +1759,11 @@ export const choiceGuides = [
         "label": "Reolink, compatibilité par modèle",
         "url": "https://support.reolink.com/articles/900000617826-Which-Reolink-Products-Support-CGI-RTSP-ONVIF/",
         "note": "stockage local, NVR, RTSP."
+      },
+      {
+        "label": "TP-Link, téléchargements de la Tapo C520WS V2 (notes de version du firmware)",
+        "url": "https://www.tp-link.com/fr/support/download/tapo-c520ws/v2/",
+        "note": "version 1.3.2 Build 261029 publiée le 27 novembre 2026 : compatibilité avec les plateformes tierces améliorée."
       }
     ],
     "finalNote": [

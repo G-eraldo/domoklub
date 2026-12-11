@@ -58,7 +58,7 @@ function articleFigure(block) {
 function articleBlocks(blocks) {
   return Array.isArray(blocks) ? blocks.slice(0, 40).map(block => {
     if (block?.type === 'p') { const parts = richText(block.parts); return parts.length ? { type: 'p', parts } : null }
-    if (block?.type === 'ul') { const items = (Array.isArray(block.items) ? block.items.slice(0, 12) : []).map(item => richText(item, 700)).filter(item => item.length); return items.length ? { type: 'ul', items } : null }
+    if (block?.type === 'ul' || block?.type === 'ol') { const items = (Array.isArray(block.items) ? block.items.slice(0, 12) : []).map(item => richText(item, 700)).filter(item => item.length); return items.length ? { type: block.type, items } : null }
     if (block?.type === 'table' && Array.isArray(block.columns) && Array.isArray(block.rows)) return { type: 'table', columns: block.columns.slice(0, 5).map(value => cleanText(value, 80)), rows: block.rows.slice(0, 12).map(row => Array.isArray(row) ? row.slice(0, 5).map(cell => richText(cell, 300)) : []) }
     if (block?.type === 'figure') return articleFigure(block)
     if (block?.type === 'faq') return { type: 'faq' }

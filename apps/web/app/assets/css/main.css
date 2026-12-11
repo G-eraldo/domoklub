@@ -156,7 +156,7 @@ svg { display: block; }
 .page-body .lead { color: #d4dde6; font-size: 1.08rem; }
 .prose ul, .sources-block ul { list-style: disc; }
 .prose ol { list-style: decimal; }
-.page-body ul { padding-left: 1.25rem; color: #b9c4d0; line-height: 1.8; }
+.page-body ul, .page-body ol { padding-left: 1.25rem; color: #b9c4d0; line-height: 1.8; }
 .page-body li + li { margin-top: .5rem; }
 .article-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1rem; }
 .article-card { min-height: 280px; display: flex; flex-direction: column; padding: 1.45rem; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; transition: transform .2s ease, border-color .2s ease; }
