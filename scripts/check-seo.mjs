@@ -333,6 +333,15 @@ try {
         'ameliorer-portee-reseau-zigbee': ['carte-reseau-annotee.webp']
       }[guide?.slug]
       if (zigbeeFigures) assert.deepEqual(figures.map(figure => figure.match(/\/([a-z0-9-]+\.webp)"/)?.[1]), zigbeeFigures, `${path}: captures Zigbee`)
+      // Article K : cinq captures dans l'ordre, un seul lien Amazon dans le corps après le tableau, pas de FAQPage ni d'affilié Reolink.
+      if (guide?.slug === 'camera-tapo-home-assistant-sans-abonnement') {
+        assert.deepEqual(figures.map(figure => figure.match(/\/([a-z0-9-]+\.webp)"/)?.[1]), ['tapo-compte-camera.webp', 'vue-de-jour-home-assistant-anonymisee.webp', 'chronologie-microsd-10-12-anonymisee.webp', 'figure-2-trace-home-assistant.webp', 'tapo-stockage-local.webp'], `${path}: captures Tapo`)
+        const prose = html.indexOf('<div class="prose"')
+        const amazon = [...html.matchAll(/href="https:\/\/link\.amazon\/B03V9rokp"/g)].map(match => match.index)
+        assert.ok(amazon.length === 1 && amazon[0] > html.indexOf('</table>', prose) && html.indexOf('</table>', prose) > prose, `${path}: lien Amazon unique, dans le corps, après le tableau`)
+        assert.ok(!graphTypes.includes('FAQPage') && !/href="[^"]*(reolink|awin)[^"]*"[^>]*sponsored/i.test(html), `${path}: ni FAQPage ni lien Reolink affilié`)
+        assert.ok(html.includes('<pre><code>triggers:') && !/meta_description|title_longueur|statut:|relecture finale/.test(html), `${path}: YAML rendu, notes internes absentes`)
+      }
       // Comparatif documenté (produit non testé) : garde-fou sur l'en-tête, la note éditoriale et le corps de l'article.
       if (guide?.documentaryComparison) {
         assert.ok(graphTypes.includes('FAQPage'), `${path}: FAQPage JSON-LD`)

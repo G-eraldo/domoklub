@@ -338,6 +338,10 @@ svg { display: block; }
 .product-detail-photo figcaption { margin-top: .55rem; color: #9caab9; font-size: .75rem; }
 .article-figure { margin: 1.6rem 0; }
 .article-figure img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .08); background: #f3f5f8; }
+/* Captures de téléphone en portrait : hauteur bornée sur bureau, image entière. */
+.article-figure img { max-height: 900px; object-fit: contain; }
+.article-content pre { overflow-x: auto; margin: 1.2rem 0; padding: .9rem 1rem; border-radius: 10px; background: #202d3c; }
+.article-content pre code { padding: 0; background: none; font-size: .85rem; line-height: 1.55; }
 .article-figure figcaption { margin-top: .55rem; color: #9caab9; font-size: .8rem; line-height: 1.5; }
 .personal-review { margin: 1.6rem 0 2rem; padding: 1.45rem 1.55rem; border: 1px solid rgba(251,146,60,.35); border-radius: 18px; background: linear-gradient(145deg,rgba(251,146,60,.11),rgba(255,255,255,.025)); }
 .personal-review h2 { margin: .5rem 0 1rem; }

@@ -16,7 +16,7 @@ function localPage(items, page, pageSize) {
   return { data: items.slice((page - 1) * pageSize, page * pageSize), meta: { pagination: { page, pageSize, pageCount: Math.ceil(total / pageSize), total } }, configured: true }
 }
 function safeSources(items) {
-  return Array.isArray(items) ? items.filter(item => item && typeof item.url === 'string' && /^https:\/\//.test(item.url)).slice(0, 30).map(item => ({ label: cleanText(item.label, 120), url: item.url })) : []
+  return Array.isArray(items) ? items.filter(item => item && typeof item.url === 'string' && /^https:\/\//.test(item.url)).slice(0, 30).map(item => ({ label: cleanText(item.label, 120), url: item.url, note: cleanText(item.note, 400) })) : []
 }
 function safeSlugs(items) {
   return Array.isArray(items) ? items.map(cleanSlug).filter(Boolean).slice(0, 12) : []
@@ -62,6 +62,7 @@ function articleBlocks(blocks) {
     if (block?.type === 'table' && Array.isArray(block.columns) && Array.isArray(block.rows)) return { type: 'table', columns: block.columns.slice(0, 5).map(value => cleanText(value, 80)), rows: block.rows.slice(0, 12).map(row => Array.isArray(row) ? row.slice(0, 5).map(cell => richText(cell, 300)) : []) }
     if (block?.type === 'figure') return articleFigure(block)
     if (block?.type === 'faq') return { type: 'faq' }
+    if (block?.type === 'code') { const text = typeof block.text === 'string' ? block.text.slice(0, 4000) : ''; return text ? { type: 'code', text } : null }
     return null
   }).filter(Boolean) : []
 }
