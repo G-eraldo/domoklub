@@ -1360,7 +1360,7 @@ export const choiceGuides = [
     "topic": "securite",
     "slug": "camera-tapo-home-assistant-sans-abonnement",
     "disclosureInHero": true,
-    "heroDisclosure": "Ce guide contient un lien affilié, vers Amazon. Un achat par ce lien peut rémunérer DomoKlub, sans surcoût pour vous.",
+    "heroDisclosure": "Ce guide contient un lien affilié vers Amazon. Un achat par ce lien peut rémunérer DomoKlub, sans surcoût pour vous.",
     "title": "Caméra Tapo dans Home Assistant, sans abonnement : mon test",
     "seoTitle": "Caméra Tapo Home Assistant sans abonnement : test · DomoKlub",
     "excerpt": "Tapo C520WS dans Home Assistant sans abonnement : ONVIF, compte caméra, microSD, environ 4 s de latence et automatisation testée. Reolink en alternative.",

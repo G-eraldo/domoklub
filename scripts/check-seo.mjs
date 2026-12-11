@@ -345,6 +345,7 @@ try {
         const sourcesBlock = html.indexOf('<section class="sources-block"')
         assert.ok(!html.includes('editorial-note') && finalNote > html.indexOf('id="questions-frequentes"') && finalNote < sourcesBlock && !html.slice(finalNote, sourcesBlock).includes('<section'), `${path}: mention d'affiliation seulement sous le chapô, lien Aqara en paragraphe autonome juste avant les sources`)
         assert.ok(!html.includes('ouvrent très bientôt') && /id="newsletter-inline"(?:(?!<\/section>)[\s\S])*(?:id="newsletter-email"|href="\/newsletter")/.test(html), `${path}: bloc newsletter en fin d'article, formulaire ou lien`)
+        assert.ok(html.indexOf('id="newsletter-inline"') > html.indexOf('<section class="sources-block"') && html.includes('Ce guide contient un lien affilié vers Amazon. Un achat par ce lien peut rémunérer DomoKlub'), `${path}: newsletter après les sources, mention exacte sous le chapô`)
       }
       // Comparatif documenté (produit non testé) : garde-fou sur l'en-tête, la note éditoriale et le corps de l'article.
       if (guide?.documentaryComparison) {
