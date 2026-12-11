@@ -110,7 +110,7 @@ function checkAiDisclosure(html, path) {
   assert.equal(mentions.length, 1, `${path}: une seule mention IA`)
   const [mention] = mentions
   assert.ok(mention.index < html.indexOf('<main id="main-content"'), `${path}: mention IA avant le contenu`)
-  assert.match(mention[1], /Contenu rédigé avec une IA\.\s*<a[^>]*href="\/methodologie"[^>]*>Notre méthode<\/a>/, `${path}: texte et lien de la mention IA`)
+  assert.match(mention[1], /Rédigé avec l(?:'|&#39;)aide d(?:'|&#39;)une IA, relu et validé par Gérald\.\s*<a[^>]*href="\/methodologie"[^>]*>Notre méthode<\/a>/, `${path}: texte et lien de la mention IA`)
 }
 
 // Le corps peut contenir des div imbriqués (tableaux, FAQ).
@@ -341,6 +341,8 @@ try {
         assert.ok(amazon.length === 1 && amazon[0] > html.indexOf('</table>', prose) && html.indexOf('</table>', prose) > prose, `${path}: lien Amazon unique, dans le corps, après le tableau`)
         assert.ok(!graphTypes.includes('FAQPage') && !/href="[^"]*(reolink|awin)[^"]*"[^>]*sponsored/i.test(html), `${path}: ni FAQPage ni lien Reolink affilié`)
         assert.ok(html.includes('<pre><code>triggers:') && !/meta_description|title_longueur|statut:|relecture finale/.test(html), `${path}: YAML rendu, notes internes absentes`)
+        const aqara = html.search(/J’utilise aussi la (?:<!--[^>]*-->)*<a href="\/produits\/aqara-g410-select"/)
+        assert.ok(!html.includes('editorial-note') && aqara > html.indexOf('id="questions-frequentes"') && aqara < html.indexOf('id="sources-heading"'), `${path}: mention d'affiliation seulement sous le chapô, lien Aqara en fin d'article avant les sources`)
       }
       // Comparatif documenté (produit non testé) : garde-fou sur l'en-tête, la note éditoriale et le corps de l'article.
       if (guide?.documentaryComparison) {

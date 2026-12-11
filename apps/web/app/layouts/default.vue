@@ -41,7 +41,7 @@ watch(() => route.fullPath, () => { menuOpen.value = false })
       </nav>
     </header>
     <p class="container ai-disclosure">
-      Contenu rédigé avec une IA. <NuxtLink to="/methodologie" class="text-link">Notre méthode</NuxtLink>
+      Rédigé avec l'aide d'une IA, relu et validé par Gérald. <NuxtLink to="/methodologie" class="text-link">Notre méthode</NuxtLink>
     </p>
     <main id="main-content"><slot /></main>
     <footer class="site-footer">

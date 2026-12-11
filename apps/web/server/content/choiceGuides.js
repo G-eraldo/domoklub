@@ -1365,13 +1365,6 @@ export const choiceGuides = [
     "seoTitle": "Caméra Tapo Home Assistant sans abonnement : test · DomoKlub",
     "excerpt": "Tapo C520WS dans Home Assistant sans abonnement : ONVIF, compte caméra, microSD, environ 4 s de latence et automatisation testée. Reolink en alternative.",
     "intro": "Ma Tapo C520WS V2 fonctionne dans Home Assistant sans Tapo Care. Le direct dans Home Assistant passe par le réseau local, les événements arrivent par ONVIF et les clips sont stockés sur la carte microSD. Sur deux essais, Home Assistant a reçu le mouvement environ 4 secondes après la détection par la caméra, puis a allumé la lumière instantanément. Si vous voulez un enregistreur séparé, Reolink est l'alternative documentée, mais je ne l'ai pas testée.",
-    "editorialNote": [
-      {
-        "text": "Affiliation.",
-        "strong": true
-      },
-      " Ce guide peut contenir des liens affiliés. Si vous achetez via l'un de ces liens, DomoKlub peut toucher une commission, sans surcoût pour vous."
-    ],
     "sections": [
       {
         "id": "tableau-de-decision",
@@ -1626,17 +1619,6 @@ export const choiceGuides = [
           {
             "type": "p",
             "parts": "Frigate est souvent cité pour la détection locale avancée dans Home Assistant. Je ne l'ai pas installé, et ce guide n'en explique pas la mise en place."
-          },
-          {
-            "type": "p",
-            "parts": [
-              "Pour l’entrée de la maison, j’ai aussi testé la ",
-              {
-                "text": "sonnette vidéo Aqara G410",
-                "to": "/produits/aqara-g410-select"
-              },
-              "."
-            ]
           }
         ]
       },
@@ -1735,6 +1717,17 @@ export const choiceGuides = [
           {
             "type": "p",
             "parts": "Oui, vers un enregistreur NVR ou un logiciel comme Frigate, mais l'enregistrement dépend alors de cette machine. Je n'ai pas testé cette configuration. La carte microSD reste le moyen le plus simple."
+          },
+          {
+            "type": "p",
+            "parts": [
+              "J’utilise aussi la ",
+              {
+                "text": "sonnette vidéo Aqara G410",
+                "to": "/produits/aqara-g410-select"
+              },
+              "."
+            ]
           }
         ]
       }
