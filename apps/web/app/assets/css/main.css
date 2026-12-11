@@ -342,7 +342,7 @@ svg { display: block; }
 .article-figure { margin: 1.6rem 0; }
 .article-figure img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .08); background: #f3f5f8; }
 /* Captures de téléphone en portrait : hauteur bornée sur bureau, image entière. */
-.article-figure img { max-height: 900px; width: auto; max-width: 100%; margin-inline: auto; }
+.article-figure img { max-height: 900px; margin-inline: auto; }
 .article-content pre { overflow-x: auto; margin: 1.2rem 0; padding: .9rem 1rem; border-radius: 10px; background: #202d3c; }
 .article-content pre code { padding: 0; background: none; font-size: .85rem; line-height: 1.55; }
 .article-figure figcaption { margin-top: .55rem; color: #9caab9; font-size: .8rem; line-height: 1.5; }
