@@ -1641,78 +1641,48 @@ export const choiceGuides = [
         "title": "10. Questions fréquentes",
         "blocks": [
           {
-            "type": "p",
-            "parts": [
-              {
-                "text": "Faut-il Tapo Care pour utiliser la caméra dans Home Assistant ?",
-                "strong": true
-              }
-            ]
+            "type": "h3",
+            "text": "Faut-il Tapo Care pour utiliser la caméra dans Home Assistant ?"
           },
           {
             "type": "p",
             "parts": "Non. La caméra fonctionne en local, avec la carte microSD, sans abonnement. Tapo Care ajoute le nuage, et peut désactiver l'enregistrement NVR ou ONVIF si la carte est aussi active."
           },
           {
-            "type": "p",
-            "parts": [
-              {
-                "text": "Peut-on parler dans la caméra depuis Home Assistant ?",
-                "strong": true
-              }
-            ]
+            "type": "h3",
+            "text": "Peut-on parler dans la caméra depuis Home Assistant ?"
           },
           {
             "type": "p",
             "parts": "Non, pas en ONVIF : le Profile S ne transporte pas la communication bidirectionnelle. Le son de la caméra arrive dans Home Assistant, mais pas la parole dans l'autre sens. Depuis l'appli Tapo, oui."
           },
           {
-            "type": "p",
-            "parts": [
-              {
-                "text": "Pourquoi aucun capteur de mouvement n'apparaît dans Home Assistant ?",
-                "strong": true
-              }
-            ]
+            "type": "h3",
+            "text": "Pourquoi aucun capteur de mouvement n'apparaît dans Home Assistant ?"
           },
           {
             "type": "p",
             "parts": "Vérifiez que l'entrée ONVIF est active dans Paramètres → Appareils et services → ONVIF. Sans elle, les événements de la caméra n'arrivent pas."
           },
           {
-            "type": "p",
-            "parts": [
-              {
-                "text": "Le flux vidéo est-il en haute définition dans Home Assistant ?",
-                "strong": true
-              }
-            ]
+            "type": "h3",
+            "text": "Le flux vidéo est-il en haute définition dans Home Assistant ?"
           },
           {
             "type": "p",
             "parts": "La caméra expose deux flux, un HD et un SD. Le HD consomme plus de bande passante ; le SD suffit souvent pour une vignette de surveillance."
           },
           {
-            "type": "p",
-            "parts": [
-              {
-                "text": "Quelle différence entre l'intégration TP-Link et ONVIF ?",
-                "strong": true
-              }
-            ]
+            "type": "h3",
+            "text": "Quelle différence entre l'intégration TP-Link et ONVIF ?"
           },
           {
             "type": "p",
             "parts": "L'intégration TP-Link donne le direct, le son et les réglages. ONVIF donne les événements et peut aussi afficher le direct. Dans mon installation, j'utilise les deux."
           },
           {
-            "type": "p",
-            "parts": [
-              {
-                "text": "Peut-on enregistrer sans carte microSD ?",
-                "strong": true
-              }
-            ]
+            "type": "h3",
+            "text": "Peut-on enregistrer sans carte microSD ?"
           },
           {
             "type": "p",

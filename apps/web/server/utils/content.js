@@ -62,6 +62,8 @@ function articleBlocks(blocks) {
     if (block?.type === 'table' && Array.isArray(block.columns) && Array.isArray(block.rows)) return { type: 'table', columns: block.columns.slice(0, 5).map(value => cleanText(value, 80)), rows: block.rows.slice(0, 12).map(row => Array.isArray(row) ? row.slice(0, 5).map(cell => richText(cell, 300)) : []) }
     if (block?.type === 'figure') return articleFigure(block)
     if (block?.type === 'faq') return { type: 'faq' }
+    // Intertitre de niveau 3 (ex. questions d'une FAQ rédigée dans le corps, sans FAQPage).
+    if (block?.type === 'h3') { const text = cleanText(block.text, 200); return text ? { type: 'h3', text } : null }
     if (block?.type === 'code') { const text = typeof block.text === 'string' ? block.text.slice(0, 4000) : ''; return text ? { type: 'code', text } : null }
     return null
   }).filter(Boolean) : []
