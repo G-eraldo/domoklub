@@ -299,7 +299,7 @@ try {
         assert.match(meta(html, 'og:image:alt') || '', /Courbe de la puissance apparente relevée sur 24 heures/, `${path}: og:image:alt`)
         assert.ok(html.includes('"image":["https://domoklub.fr/guides/zlinky-ou-shelly-pro-3em/og-papp-24h-1200x630.jpg"]'), `${path}: image du schéma Article`)
         assert.ok(/"jobTitle":"Éditeur de DomoKlub"/.test(html), `${path}: jobTitle de la Person`)
-        assert.ok(/"description":"Gérald François documente la domotique[^"]*volets roulants, éclairage, capteurs et prises connectées/.test(html), `${path}: description de la Person`)
+        assert.ok(/"description":"Gérald François documente la domotique[^"]*volets roulants, éclairage, capteurs, prises connectées et caméra Tapo/.test(html), `${path}: description de la Person`)
         // L'URL publique n'existe qu'après déploiement : on interroge le serveur de contrôle sur le même chemin.
         // Dimensions déclarées de l'image de partage = dimensions réelles du fichier.
         const ogFile = resolve(root, `apps/web/public${new URL(ogImage).pathname}`)
@@ -333,9 +333,9 @@ try {
         'ameliorer-portee-reseau-zigbee': ['carte-reseau-annotee.webp']
       }[guide?.slug]
       if (zigbeeFigures) assert.deepEqual(figures.map(figure => figure.match(/\/([a-z0-9-]+\.webp)"/)?.[1]), zigbeeFigures, `${path}: captures Zigbee`)
-      // Article K : cinq captures dans l'ordre, un seul lien Amazon dans le corps après le tableau, pas de FAQPage ni d'affilié Reolink.
+      // Article K : photo d'installation puis cinq captures dans l'ordre, un seul lien Amazon dans le corps après le tableau, pas de FAQPage ni d'affilié Reolink.
       if (guide?.slug === 'camera-tapo-home-assistant-sans-abonnement') {
-        assert.deepEqual(figures.map(figure => figure.match(/\/([a-z0-9-]+\.webp)"/)?.[1]), ['tapo-compte-camera.webp', 'vue-de-jour-home-assistant-anonymisee.webp', 'chronologie-microsd-10-12-anonymisee.webp', 'figure-2-trace-home-assistant.webp', 'tapo-stockage-local.webp'], `${path}: captures Tapo`)
+        assert.deepEqual(figures.map(figure => figure.match(/\/([a-z0-9-]+\.webp)"/)?.[1]), ['tapo-c520ws-avant-toit.webp', 'tapo-compte-camera.webp', 'vue-de-jour-home-assistant-anonymisee.webp', 'chronologie-microsd-10-12-anonymisee.webp', 'figure-2-trace-home-assistant.webp', 'tapo-stockage-local.webp'], `${path}: captures Tapo`)
         const prose = html.indexOf('<div class="prose"')
         const amazon = [...html.matchAll(/href="https:\/\/link\.amazon\/B03V9rokp"/g)].map(match => match.index)
         assert.ok(amazon.length === 1 && amazon[0] > html.indexOf('</table>', prose) && html.indexOf('</table>', prose) > prose, `${path}: lien Amazon unique, dans le corps, après le tableau`)
@@ -348,6 +348,16 @@ try {
         assert.ok(html.indexOf('id="newsletter-inline"') > html.indexOf('<section class="sources-block"') && html.includes('Ce guide contient un lien affilié vers Amazon. Un achat par ce lien peut rémunérer DomoKlub'), `${path}: newsletter après les sources, mention exacte sous le chapô`)
         const faqHtml = html.slice(html.indexOf('id="questions-frequentes"'), html.indexOf('class="final-note"'))
         assert.equal((faqHtml.match(/<h3>[^<]+\?<\/h3>/g) || []).length, 6, `${path}: six questions de FAQ en h3, sans FAQPage`)
+        // Corrections du 11/12 : meta exacte, 4 s toujours rapportées aux deux essais, plus d'« instantané », installation en 4 étapes, image de partage.
+        assert.equal(meta(html, 'description'), "Tapo C520WS dans Home Assistant sans abonnement : ONVIF, microSD, mouvement reçu environ 4 s après la détection (deux essais). Reolink en alternative.", `${path}: meta description exacte`)
+        const text = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'")
+        const fourSeconds = [...text.matchAll(/[^.]*\b4 (?:s|secondes)\b[^.]*\./g)].map(match => match[0])
+        assert.ok(fourSeconds.length >= 3 && fourSeconds.every(sentence => /deux essais/.test(sentence)) && !/instantan/i.test(text), `${path}: 4 s rapportées aux deux essais, aucun « instantané »`)
+        const steps = html.match(/id="installation-securite"[\s\S]*?<ol>([\s\S]*?)<\/ol>/)
+        assert.equal((steps?.[1].match(/<li>/g) || []).length, 4, `${path}: installation en quatre étapes`)
+        const share = 'https://domoklub.fr/guides/camera-tapo-home-assistant-sans-abonnement/vue-de-jour-home-assistant-anonymisee.webp'
+        const articleNode = scripts.flatMap(schema => schema['@graph'] || [schema]).find(entity => entity['@type'] === 'Article')
+        assert.ok(meta(html, 'og:image') === share && articleNode?.image?.includes(share) && /caméra Tapo/.test(articleNode?.author?.description || ''), `${path}: og:image, image Article et bio auteur`)
       }
       // Comparatif documenté (produit non testé) : garde-fou sur l'en-tête, la note éditoriale et le corps de l'article.
       if (guide?.documentaryComparison) {
