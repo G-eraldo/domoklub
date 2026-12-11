@@ -388,6 +388,7 @@ svg { display: block; }
 .offer-card .offer-note { display: block; margin-top: .35rem; color: var(--orange-light); }
 .faq-item { padding: 1rem 0; border-bottom: 1px solid var(--line); }
 .faq-item h3 { margin: 0 0 .4rem; font-size: 1.02rem; }
+.article-part > h3 { margin: 1.6rem 0 .4rem; font-size: 1.02rem; }
 .faq-item p { margin: 0; color: #c9d3de; line-height: 1.6; }
 .newsletter-form { display: grid; gap: .8rem; max-width: 560px; }
 .newsletter-row { display: flex; gap: .6rem; }
