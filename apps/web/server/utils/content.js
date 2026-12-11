@@ -134,6 +134,8 @@ function asPublicArticle(item, detail = false) {
     // Phrase d'introduction des sources et ligne de clôture propres au guide (sinon, texte par défaut du gabarit).
     article.sourcesNote = cleanText(item.sourcesNote, 300)
     article.closingNote = richText(item.closingNote, 400)
+    // Paragraphe autonome affiché juste avant les sources, hors des sections (ex. renvoi vers une fiche).
+    article.finalNote = richText(item.finalNote, 400)
     const table = item.decisionTable
     article.decisionTable = table && Array.isArray(table.columns) && Array.isArray(table.rows) ? {
       title: cleanText(table.title, 120),

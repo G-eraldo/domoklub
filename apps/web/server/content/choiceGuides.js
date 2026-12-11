@@ -1717,17 +1717,6 @@ export const choiceGuides = [
           {
             "type": "p",
             "parts": "Oui, vers un enregistreur NVR ou un logiciel comme Frigate, mais l'enregistrement dépend alors de cette machine. Je n'ai pas testé cette configuration. La carte microSD reste le moyen le plus simple."
-          },
-          {
-            "type": "p",
-            "parts": [
-              "J’utilise aussi la ",
-              {
-                "text": "sonnette vidéo Aqara G410",
-                "to": "/produits/aqara-g410-select"
-              },
-              "."
-            ]
           }
         ]
       }
@@ -1765,6 +1754,14 @@ export const choiceGuides = [
         "url": "https://support.reolink.com/articles/900000617826-Which-Reolink-Products-Support-CGI-RTSP-ONVIF/",
         "note": "stockage local, NVR, RTSP."
       }
+    ],
+    "finalNote": [
+      "J’utilise aussi la ",
+      {
+        "text": "sonnette vidéo Aqara G410",
+        "to": "/produits/aqara-g410-select"
+      },
+      "."
     ],
     "sourcesNote": "Toutes consultées le 10 décembre 2026, FAQ 4465 relue le 11 décembre 2026.",
     "closingNote": [

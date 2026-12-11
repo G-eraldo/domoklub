@@ -341,8 +341,10 @@ try {
         assert.ok(amazon.length === 1 && amazon[0] > html.indexOf('</table>', prose) && html.indexOf('</table>', prose) > prose, `${path}: lien Amazon unique, dans le corps, après le tableau`)
         assert.ok(!graphTypes.includes('FAQPage') && !/href="[^"]*(reolink|awin)[^"]*"[^>]*sponsored/i.test(html), `${path}: ni FAQPage ni lien Reolink affilié`)
         assert.ok(html.includes('<pre><code>triggers:') && !/meta_description|title_longueur|statut:|relecture finale/.test(html), `${path}: YAML rendu, notes internes absentes`)
-        const aqara = html.search(/J’utilise aussi la (?:<!--[^>]*-->)*<a href="\/produits\/aqara-g410-select"/)
-        assert.ok(!html.includes('editorial-note') && aqara > html.indexOf('id="questions-frequentes"') && aqara < html.indexOf('id="sources-heading"'), `${path}: mention d'affiliation seulement sous le chapô, lien Aqara en fin d'article avant les sources`)
+        const finalNote = html.search(/<p class="final-note"[^>]*>(?:<!--[^>]*-->)*J’utilise aussi la (?:<!--[^>]*-->)*<a href="\/produits\/aqara-g410-select"/)
+        const sourcesBlock = html.indexOf('<section class="sources-block"')
+        assert.ok(!html.includes('editorial-note') && finalNote > html.indexOf('id="questions-frequentes"') && finalNote < sourcesBlock && !html.slice(finalNote, sourcesBlock).includes('<section'), `${path}: mention d'affiliation seulement sous le chapô, lien Aqara en paragraphe autonome juste avant les sources`)
+        assert.ok(!html.includes('ouvrent très bientôt') && /id="newsletter-inline"(?:(?!<\/section>)[\s\S])*(?:id="newsletter-email"|href="\/newsletter")/.test(html), `${path}: bloc newsletter en fin d'article, formulaire ou lien`)
       }
       // Comparatif documenté (produit non testé) : garde-fou sur l'en-tête, la note éditoriale et le corps de l'article.
       if (guide?.documentaryComparison) {
