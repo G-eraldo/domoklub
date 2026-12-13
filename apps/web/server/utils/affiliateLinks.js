@@ -9,34 +9,36 @@ export const affiliateLinkRules = {
   'zlinky-ou-shelly-pro-3em': [
     {
       program: 'Shelly (Awin 121790)',
+      productSlug: 'shelly-pro-3em-v2',
       href: 'https://www.awin1.com/cread.php?awinmid=121790&awinaffid=3176953&ued=https%3A%2F%2Fwww.shelly.com%2Ffr%2Fproducts%2Fshelly-pro-3em-v2',
       count: 2
     },
     {
       program: 'Domadoo',
+      productSlug: 'lixee-zlinky-tic',
       href: 'https://www.domadoo.fr/fr/eco-energie/7492-lixee-module-tic-vers-zigbee-30-pour-compteur-linky-v2-zlinky-v4000-0014-3770014375179.html?domid=159',
       count: 2
     }
   ],
   // Article K : un lien Amazon (fiche Tapo C520WS), dans le corps, sous le tableau de décision. Reolink : aucun lien (Awin en attente).
   'camera-tapo-home-assistant-sans-abonnement': [
-    { program: 'Amazon Partenaires', href: 'https://link.amazon/B03V9rokp', count: 1 }
+    { program: 'Amazon Partenaires', productSlug: 'tapo-c520ws', href: 'https://link.amazon/B03V9rokp', count: 1 }
   ]
   // Zendure (Awin 68786) et ALLPOWERS FR (Awin 98667) : programmes actifs sur le site,
   // mais aucune URL affiliée exacte fournie à ce jour. D'ici là, tout lien de ces
   // programmes dans un guide fait échouer `check:seo` avec « lien marchand non déclaré ».
-  // Pour les autoriser : ajouter ici { program, href, count } avec l'URL exacte créée
+  // Pour les autoriser : ajouter ici { program, productSlug, href, count } avec l'URL exacte créée
   // dans Awin (awinmid, awinaffid=3176953, ued= la fiche produit) et le nombre attendu.
 }
 
-export const affiliateHrefs = new Set(Object.values(affiliateLinkRules).flat().map(rule => rule.href))
+const rulesByHref = new Map(Object.values(affiliateLinkRules).flat().map(rule => [rule.href, rule]))
 
-export function isAllowedAffiliateHref(href) {
-  return typeof href === 'string' && affiliateHrefs.has(href)
+export function affiliateRuleFor(href) {
+  return rulesByHref.get(href)
 }
 
 // Boutiques et réseaux d'affiliation : un lien de ces hôtes doit être déclaré ci-dessus.
-const merchantHost = /(^|\.)(awin1\.com|awin\.com|domadoo\.fr|amazon\.[a-z.]+|amzn\.to|amzn\.eu|a\.co|tidd\.ly|shelly\.com|zendure\.[a-z.]+|allpowers\.[a-z.]+|cdiscount\.com|fnac\.com|leroymerlin\.fr)$/i
+const merchantHost = /(^|\.)(awin1\.com|awin\.com|domadoo\.fr|amazon\.[a-z.]+|link\.amazon|amzn\.to|amzn\.eu|a\.co|tidd\.ly|shelly\.com|zendure\.[a-z.]+|allpowers\.[a-z.]+|cdiscount\.com|fnac\.com|leroymerlin\.fr)$/i
 // Exception documentaire : le blog Zendure est une source citée, pas une boutique (comme kb.shelly.cloud).
 const documentationPath = /^\/(www\.)?blogs\//i
 
@@ -91,6 +93,7 @@ export function auditAffiliateLinks(slug, disclosure, content) {
       : `lien externe retiré au rendu : ${href} — seuls les liens affiliés déclarés dans affiliateLinks.js sont rendus (guide ${slug})`)
   }
   for (const rule of rules) {
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(rule.productSlug || '')) issues.push(`identifiant produit manquant ou invalide pour ${rule.program} (guide ${slug})`)
     const found = hrefs.filter(href => href === rule.href).length
     if (found !== rule.count) issues.push(`liens ${rule.program} : ${found} au lieu de ${rule.count} (guide ${slug})`)
   }

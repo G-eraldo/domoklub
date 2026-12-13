@@ -29,7 +29,7 @@ export const choiceGuides = [
     "title": "Suivre sa consommation électrique dans Home Assistant : Linky et prises",
     "seoTitle": "Linky et consommation dans Home Assistant · DomoKlub",
     "excerpt": "Suivre sa consommation électrique dans Home Assistant avec le compteur Linky ou une prise à mesure : ce que chaque méthode donne, et ce qu'elle ne dit pas.",
-    "intro": "Deux moyens suffisent, et ils ne mesurent pas la même chose : le module ZLinky TIC lit les index du compteur Linky sans électricien et donne le total du logement ; une prise à mesure isole un appareil à l'intérieur de ce total, elle ne s'y ajoute pas. Le prix du kWh sert à convertir ces kilowattheures en euros. Aucun des deux ne remplace le relevé de votre facture. Ce guide contient des liens vers des fiches qui proposent des liens affiliés. Un achat après un clic peut rémunérer DomoKlub, sans surcoût pour vous.",
+    "intro": "Pour suivre la consommation de tout le logement, le ZLinky TIC lit les index de votre compteur Linky. Pour connaître la part du sèche-linge dans ce total, utilisez une prise à mesure. Multipliez les kilowattheures relevés par le prix du kWh pour estimer le coût. Votre facture reste la référence.",
     "sections": [
       {
         "id": "section-1",
@@ -200,33 +200,38 @@ export const choiceGuides = [
     "decisionTable": {
       "title": "1. Ce que chaque méthode mesure vraiment",
       "columns": [
+        "Produit",
+        "Données mesurées",
         "Méthode",
-        "Ce qu'elle mesure",
         "Installation",
-        "Ce qu'elle ne dit pas",
-        "Produit DomoKlub"
+        "Limites"
+      ],
+      "note": [
+        "Vous voulez suivre la puissance par phase ? ",
+        { "text": "Comparez le ZLinky et le Shelly Pro 3EM", "to": "/guides/zlinky-ou-shelly-pro-3em" },
+        "."
       ],
       "rows": [
         [
-          "Module sur la prise TIC du Linky",
+          { "text": "LiXee ZLinky TIC V2", "to": "/produits/lixee-zlinky-tic" },
           "Index de consommation (kWh), puissance apparente, période tarifaire",
+          "Module sur la prise TIC du Linky",
           "Se clipse sur le compteur, aucun câblage",
-          "Le détail par appareil",
-          "LiXee ZLinky TIC V2"
+          "Le détail par appareil"
         ],
         [
-          "Prise connectée à mesure",
+          { "text": "NOUS A7Z", "to": "/produits/nous-a7z" },
           "Puissance, courant, tension, énergie d'un seul appareil",
+          "Prise connectée à mesure",
           "Se branche entre la prise murale et l'appareil",
-          "Rien de ce qui n'est pas branché dessus",
-          "NOUS A7Z"
+          "Rien de ce qui n'est pas branché dessus"
         ],
         [
-          "Pince ampèremétrique",
+          "Hors sélection DomoKlub",
           "Courant sur un circuit, souvent au tableau",
+          "Pince ampèremétrique",
           "Ouverture du tableau, donc électricien",
-          "La tension et le facteur de puissance sans second capteur",
-          "Hors sélection DomoKlub"
+          "La tension et le facteur de puissance sans second capteur"
         ]
       ]
     }
@@ -240,7 +245,13 @@ export const choiceGuides = [
     seoTitle: 'ZHA ou Zigbee2MQTT : lequel choisir ? · DomoKlub',
     excerpt: 'ZHA est intégré à Home Assistant ; Zigbee2MQTT ajoute MQTT et une interface dédiée. Lequel choisir avant d’acheter votre dongle Zigbee.',
     intro: 'ZHA est intégré à Home Assistant : rien à installer, et c’est le choix le plus simple pour un premier réseau. Zigbee2MQTT ajoute un broker MQTT, une interface dédiée et davantage de réglages par appareil. La décision se prend avant l’achat du dongle : changer de logiciel ensuite oblige en général à réassocier tous les appareils.',
-    decisionTable: { title: 'ZHA ou Zigbee2MQTT selon votre profil', columns: ['Votre situation', 'Logiciel conseillé', 'Pourquoi'], rows: [
+    decisionTable: { title: 'ZHA ou Zigbee2MQTT selon votre profil', columns: ['Votre situation', 'Logiciel conseillé', 'Pourquoi'], note: [
+      'Vous créez votre premier réseau ? ',
+      { text: 'Comparez les trois coordinateurs Zigbee', to: '/guides/choisir-coordinateur-zigbee-home-assistant' },
+      '. Pour Zigbee2MQTT, consultez aussi ',
+      { text: 'l’avis de Gérald sur le SONOFF ZBDongle-P', to: '/produits/sonoff-zbdongle-p' },
+      ', utilisé chez lui avec une vingtaine d’appareils.'
+    ], rows: [
       ['Première installation, peu d’appareils', 'ZHA', 'Intégré, aucun broker MQTT à installer'],
       ['Appareils Tuya, Aqara ou peu courants', 'Zigbee2MQTT', 'Base d’appareils et convertisseurs très fournie, à vérifier modèle par modèle'],
       ['Zigbee utilisé hors de Home Assistant', 'Zigbee2MQTT', 'Fonctionne avec tout système qui parle MQTT'],
@@ -291,6 +302,8 @@ export const choiceGuides = [
     updatedAt: '2026-12-07T12:00:00+01:00',
     title: 'Home Assistant Green, Raspberry Pi ou mini PC : quelle machine choisir ?',
     seoTitle: 'Home Assistant Green, Raspberry Pi ou mini-PC ? · DomoKlub',
+    disclosureInHero: true,
+    heroDisclosure: 'Les liens vers Domadoo et Amazon sont affiliés. Un achat après un clic peut rémunérer DomoKlub, sans surcoût pour vous.',
     excerpt: 'Box prête à l’emploi, Raspberry Pi à préparer ou mini PC plus puissant : comment choisir la machine qui fera tourner Home Assistant OS chez vous.',
     intro: 'Pour la plupart des foyers, Home Assistant Green est le choix le plus simple : le système est préinstallé et le matériel est conçu pour lui. Un Raspberry Pi 4 ou 5 convient si vous en avez déjà un. Un mini PC x86-64 se justifie si vous prévoyez des usages lourds, comme l’analyse vidéo locale ou de nombreuses applications.',
     // Tableau d'achat (lot ChatSEO du 07/12/2026, GO Nestor) : aucun prix ; liens vers les fiches existantes seulement.
@@ -341,10 +354,10 @@ export const choiceGuides = [
     excerpt: 'Interrupteur Zigbee sans neutre : comment vérifier votre boîte d’encastrement et choisir entre SONOFF ZBMINIL2-E (sans neutre) et ZBMINIR2 (avec neutre).',
     intro: 'Pour un interrupteur Zigbee sans neutre, il faut un module conçu pour, comme le SONOFF ZBMINIL2-E, en tenant compte d’une charge minimale de 3 W. Si un fil neutre (en général bleu) est présent dans la boîte d’encastrement, un module avec neutre comme le SONOFF ZBMINIR2 est le plus polyvalent. Coupez toujours le courant au disjoncteur avant d’ouvrir, et faites appel à un électricien en cas de doute.',
     decisionTable: { title: 'Quel module selon votre boîtier ?', columns: ['Dans la boîte d’interrupteur', 'Module adapté', 'Point de vigilance'], rows: [
-      ['Phase, retour lampe et neutre', 'SONOFF ZBMINIR2 (neutre requis)', 'Charge maximale 10 A résistifs'],
-      ['Phase et retour lampe uniquement', 'SONOFF ZBMINIL2-E (sans neutre)', 'Charge minimale 3 W : attention aux petites LED'],
-      ['Volet roulant motorisé', 'SONOFF MINI-ZBRBS', 'Moteur 1 A maximum, calibration du trajet'],
-      ['Portail, chaudière, VMC (contact sec)', 'NodOn SIN-4-1-20', 'Vérifier l’entrée de commande de l’équipement']
+      ['Phase, retour lampe et neutre', { text: 'SONOFF ZBMINIR2 (neutre requis)', to: '/produits/sonoff-zbmini-r2' }, 'Charge maximale 10 A résistifs'],
+      ['Phase et retour lampe uniquement', { text: 'SONOFF ZBMINIL2-E (sans neutre)', to: '/produits/sonoff-zbminil2-e' }, 'Charge minimale 3 W : attention aux petites LED'],
+      ['Volet roulant motorisé', { text: 'SONOFF MINI-ZBRBS', to: '/produits/sonoff-mini-zbrbs' }, 'Moteur 1 A maximum, calibration du trajet'],
+      ['Portail, chaudière, VMC (contact sec)', { text: 'NodOn SIN-4-1-20', to: '/produits/nodon-sin-4-1-20' }, 'Vérifier l’entrée de commande de l’équipement']
     ] },
     sections: [
       { id: 'pourquoi', title: 'Pourquoi le neutre change tout', paragraphs: [

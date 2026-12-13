@@ -68,9 +68,9 @@ export const launchArticles = [
     updatedAt: contentUpdatedAt,
     intro: 'Un coordinateur Zigbee relie vos appareils radio à Home Assistant. Le nom du dongle ne suffit pas : il faut aussi vérifier le logiciel choisi, le firmware, la portée réelle chez vous et la possibilité de maintenir le réseau.',
     decisionTable: { title: 'Quel dongle selon votre configuration ?', columns: ['Configuration', 'Produit à examiner', 'Vérification décisive'], rows: [
-      ['Premier réseau ZHA', 'Home Assistant Connect ZBT-2', 'Firmware Zigbee et procédure officielle Home Assistant'],
-      ['Installation Zigbee2MQTT', 'Connect ZBT-2 ou SONOFF Dongle-PP10', 'Liste des adaptateurs et firmware du logiciel'],
-      ['Zigbee2MQTT déjà utilisé par l’éditeur', 'SONOFF ZBDongle-P', 'Modèle P exact et support zStack'],
+      ['Premier réseau ZHA', { text: 'Home Assistant Connect ZBT-2', to: '/produits/home-assistant-connect-zbt-2' }, 'Firmware Zigbee et procédure officielle Home Assistant'],
+      ['Installation Zigbee2MQTT', { prefix: 'Connect ZBT-2 ou', text: 'SONOFF Dongle-PP10', to: '/produits/sonoff-dongle-pp10' }, 'Liste des adaptateurs et firmware du logiciel'],
+      ['Zigbee2MQTT chez Gérald', { text: 'SONOFF ZBDongle-P', to: '/produits/sonoff-zbdongle-p' }, 'Modèle P exact et support zStack'],
       ['Zigbee et Thread en parallèle', 'Deux radios ou un routeur Thread déjà présent', 'Un dongle ZBT-2 ne fait pas les deux simultanément']
     ] },
     sections: [
@@ -177,7 +177,7 @@ export const launchProducts = [
       'Zigbee avec Connect ZBT-2': compatible('confirmed', haGreen),
       'Matter sur Wi-Fi': compatible('confirmed', haGreen)
     },
-    relatedArticles: ['installer-home-assistant', 'demarrer-home-assistant-green', 'choisir-coordinateur-zigbee-home-assistant'],
+    relatedArticles: ['home-assistant-green-raspberry-pi-ou-mini-pc', 'installer-home-assistant', 'demarrer-home-assistant-green', 'choisir-coordinateur-zigbee-home-assistant'],
     sources: [{ label: 'Home Assistant — fiche officielle Green', url: haGreen }, { label: 'Home Assistant — installation', url: haInstall }]
   },
   {

@@ -1,9 +1,9 @@
 // Mesure des clics vers les marchands (liens rel="sponsored"), uniquement après
 // consentement. Un clic = un événement GA4 `affiliate_click`. Les URL marchandes
-// ne sont ni lues en entier ni modifiées : seul le domaine du marchand est envoyé.
+// et les identifiants partenaires ne sont jamais envoyés à Google.
 import { readStoredConsent, useAnalyticsConsent, STORAGE_KEY, clearAnalyticsCookies } from '~/composables/useAnalyticsConsent.js'
 
-const MERCHANTS = { 'amazon.fr': 'amazon', 'domadoo.fr': 'domadoo' }
+const MERCHANTS = { 'amazon.fr': 'amazon', 'link.amazon': 'amazon', 'domadoo.fr': 'domadoo' }
 const AWIN_MERCHANTS = { 121790: 'shelly' }
 
 function merchantOf(href) {
@@ -19,6 +19,7 @@ function merchantOf(href) {
 function locationOf(link) {
   if (link.classList.contains('hero-affiliate-button')) return 'en_tete_fiche'
   if (link.closest('.offer-card')) return 'liste_offres'
+  if (link.closest('.table-offers')) return 'tableau_guide'
   if (link.closest('.prose') || link.closest('.lead')) return 'texte_guide'
   return 'autre'
 }
@@ -110,14 +111,14 @@ export default defineNuxtPlugin(nuxtApp => {
     const link = event.target instanceof Element ? event.target.closest('a[rel~="sponsored"]') : null
     if (!link || choice.value !== true || typeof window.gtag !== 'function' || !granted()) return
     const path = currentPath()
-    const product = path?.match(/^\/produits\/([a-z0-9-]+)$/)?.[1]
+    const product = path?.match(/^\/produits\/([a-z0-9-]+)$/)?.[1] || link.dataset.productSlug
     window.gtag('event', 'affiliate_click', {
       merchant: merchantOf(link.href),
       link_location: locationOf(link),
       page_path: path ?? GENERIC_PATH,
       page_location: location.origin + (path ?? GENERIC_PATH),
       page_referrer: currentReferrer,
-      ...(product ? { product_slug: product } : {}),
+      ...(product && /^[a-z0-9-]{1,80}$/.test(product) ? { product_slug: product } : {}),
       transport_type: 'beacon'
     })
   }

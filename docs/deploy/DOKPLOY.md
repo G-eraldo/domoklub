@@ -159,8 +159,8 @@ Désactivée tant que la variable n'est pas renseignée : ni bandeau, ni script 
 Ce qui est réellement envoyé sur `affiliate_click` (ni URL marchande ni
 identifiant partenaire) :
 
-- `merchant` : domaine du marchand (amazon, domadoo…) ;
-- `link_location` : en_tete_fiche, liste_offres ou autre ;
+- `merchant` identifie le marchand. Les domaines `amazon.fr` et `link.amazon` comptent tous deux comme `amazon`. Le lien Awin de Shelly donne `shelly`.
+- `link_location` distingue les boutons des fiches (`en_tete_fiche`, `liste_offres`), les liens des guides (`texte_guide`, `tableau_guide`) et les autres emplacements (`autre`).
 - `page_path` : chemin de la page, seulement s'il correspond à une route connue
   rendue sans erreur, sinon `/404` ;
 - `page_location` : origine du site + ce même chemin, sans paramètres ni ancre ;
@@ -174,7 +174,7 @@ identifiant partenaire) :
     revanche, **rien ne vérifie que ce chemin correspond à une route existante** :
     un chemin bien formé mais inconnu (par exemple
     `/produits/un-slug-inexistant`) est transmis tel quel ;
-- `product_slug` : seulement sur une fiche `/produits/…` ;
+- `product_slug` identifie le produit de la fiche consultée ou celui du lien cliqué dans le guide. Dans un guide, il provient du catalogue ou du registre des liens affiliés.
 - `transport_type: beacon` (réglage technique d'envoi).
 
 Les liens eux-mêmes ne sont pas modifiés (aucun UTM ajouté). L'accord est relu

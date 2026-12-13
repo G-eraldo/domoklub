@@ -1,5 +1,5 @@
 import { launchArticles, launchProducts, launchOffers } from '../content/launch.js'
-import { isAllowedAffiliateHref } from './affiliateLinks.js'
+import { affiliateRuleFor } from './affiliateLinks.js'
 import { figureAltMax, figureCaptionMax, isLocalFigureSrc } from './figures.js'
 
 const articleTypes = new Set(['test', 'guide', 'tutorial', 'comparison', 'deal'])
@@ -38,7 +38,11 @@ function richText(value, max = 2000) {
     budget -= text.length
     if (!text) return null
     if (typeof part === 'string') return { text }
-    return { text, ...(typeof part.to === 'string' && internalPath.test(part.to) ? { to: part.to } : typeof part.href === 'string' && isAllowedAffiliateHref(part.href) ? { href: part.href } : {}), ...(part.strong ? { strong: true } : {}), ...(part.em ? { em: true } : {}), ...(part.code ? { code: true } : {}) }
+    if (typeof part.to === 'string' && internalPath.test(part.to)) return { text, to: part.to }
+    // L'identifiant de mesure provient du registre, jamais d'un paramètre de l'URL marchande.
+    const rule = affiliateRuleFor(part.href)
+    if (rule) return { text, href: rule.href, productSlug: rule.productSlug }
+    return { text, ...(part.strong ? { strong: true } : {}), ...(part.em ? { em: true } : {}), ...(part.code ? { code: true } : {}) }
   }).filter(Boolean)
 }
 // Illustration d'un guide : fichier du dépôt uniquement, jamais une URL distante, avec ses dimensions réelles.
@@ -144,6 +148,7 @@ function asPublicArticle(item, detail = false) {
       columns: table.columns.slice(0, 5).map(value => cleanText(value, 80)),
       // Fiche produit dont les offres vérifiées s'affichent sous le tableau (slug seulement).
       offerProduct: /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(table.offerProduct || '') ? table.offerProduct : '',
+      note: richText(table.note, 400),
       // Cellule texte, ou { prefix?, text, to } pour un lien interne (chemin du site uniquement).
       rows: table.rows.slice(0, 12).map(row => Array.isArray(row) ? row.slice(0, 5).map(value => value?.to && /^\/[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(value.to) ? { prefix: cleanText(value.prefix, 200), text: cleanText(value.text, 200), to: value.to } : cleanText(value, 200)) : [])
     } : null

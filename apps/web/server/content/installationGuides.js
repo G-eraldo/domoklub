@@ -9,7 +9,11 @@ export const installationGuides = [
     seoTitle: 'Installer Home Assistant : toutes les méthodes · DomoKlub',
     excerpt: 'Home Assistant OS ou Container ? Choisissez selon votre matériel, suivez les étapes de la bonne installation et terminez la configuration commune.',
     intro: 'Il existe plusieurs façons de faire tourner Home Assistant. Le choix décisif est entre Home Assistant OS, conseillé pour la plupart des foyers, et Home Assistant Container, destiné aux personnes qui gèrent déjà un hôte Docker. Une fois le système lancé, la création du compte, les intégrations et les sauvegardes suivent le même parcours.',
-    decisionTable: { title: 'Quelle installation choisir ?', columns: ['Votre situation', 'Méthode', 'Ce que vous gérez'], rows: [
+    decisionTable: { title: 'Quelle installation choisir ?', columns: ['Votre situation', 'Méthode', 'Ce que vous gérez'], note: [
+      'Vous hésitez encore sur le matériel ? ',
+      { text: 'Comparez la Green, le Raspberry Pi et le mini PC', to: '/guides/home-assistant-green-raspberry-pi-ou-mini-pc' },
+      ' avant de choisir votre méthode d’installation.'
+    ], rows: [
       ['Vous voulez une box prête à l’emploi', 'Home Assistant Green avec OS préinstallé', 'Branchement réseau et configuration initiale'],
       ['Vous avez un Raspberry Pi, un Odroid ou un mini PC dédié', 'Home Assistant OS installé sur ce matériel', 'Image système, stockage et démarrage'],
       ['Vous avez un Mac, un PC Windows ou un serveur de virtualisation', 'Home Assistant OS dans une machine virtuelle', 'VM, réseau et éventuel passage USB'],

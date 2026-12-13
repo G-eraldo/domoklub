@@ -92,6 +92,7 @@ try {
   assert.equal(sent.length, count + 1, `un événement par clic gauche ou molette (${sent.length} pour ${count + 1})`)
   const allowed = new Set(['merchant', 'link_location', 'page_path', 'page_location', 'page_referrer', 'product_slug', 'transport_type'])
   for (const e of sent) {
+    assert.equal(e.product_slug, product.split('/').at(-1), 'produit de la fiche courante')
     assert.deepEqual(Object.keys(e).filter(k => !allowed.has(k)), [], 'aucun paramètre hors liste')
     assert.equal(e.page_location, on.base + product, 'page_location = fiche courante, sans paramètres')
     assert.ok(!JSON.stringify({ ...e, page_location: '', page_referrer: '' }).includes('http'), 'aucune autre URL transmise')
@@ -339,6 +340,7 @@ try {
     for (const e of sent16) tally16[`${e.merchant}/${e.link_location}`] = (tally16[`${e.merchant}/${e.link_location}`] || 0) + 1
     assert.deepEqual(tally16, { 'domadoo/texte_guide': 2, 'shelly/texte_guide': 2 }, `guide : ventilation ${JSON.stringify(tally16)}`)
     for (const e of sent16) {
+      assert.equal(e.product_slug, e.merchant === 'shelly' ? 'shelly-pro-3em-v2' : 'lixee-zlinky-tic', 'guide : référence du lien cliqué')
       assert.equal(e.page_location, on.base + guidePath, 'guide : page_location propre')
       assert.ok(!/awin|cread|ued=|domid=|shelly\.com/.test(JSON.stringify(e)), 'guide : ni URL Awin ni identifiant partenaire transmis')
     }
@@ -346,6 +348,35 @@ try {
     assert.ok(hrefs16.filter(h => h.includes('awinmid=121790&awinaffid=3176953')).length === 2 && hrefs16.filter(h => h.endsWith('?domid=159')).length === 2, 'guide : identifiants partenaires présents dans les liens')
     console.log(`Guide ZLinky/Shelly : 4 clics → ${JSON.stringify(tally16)} ; liens intacts — OK`)
     await s.context.close()
+  }
+  // Les offres de catalogue et le lien court Amazon ont le même format de mesure sur mobile.
+  for (const [slug, model, placement, merchants] of [
+    ['home-assistant-green-raspberry-pi-ou-mini-pc', 'home-assistant-green', 'tableau_guide', ['amazon', 'domadoo']],
+    ['camera-tapo-home-assistant-sans-abonnement', 'tapo-c520ws', 'texte_guide', ['amazon']]
+  ]) {
+    const path = '/guides/' + slug
+    s = await newPage(browser, on.base)
+    await s.page.setViewportSize({ width: 375, height: 812 })
+    await s.page.goto(on.base + path + '?utm_source=test#offres', { waitUntil: 'networkidle' })
+    const offers = s.page.locator('.article-content a[rel~="sponsored"]')
+    assert.equal(await offers.count(), merchants.length, path)
+    const urls = await offers.evaluateAll(links => links.map(link => link.href))
+    await offers.first().click()
+    assert.deepEqual(await events(s.page), [], 'avant choix : pas de clic envoyé')
+    await s.page.getByRole('button', { name: 'Accepter' }).click()
+    await s.page.waitForFunction(() => window.__gaLoads === 1)
+    for (const offer of await offers.all()) await offer.click()
+    const clicks = await events(s.page)
+    assert.deepEqual(clicks.map(e => e.merchant).sort(), merchants, path + ' : marchands')
+    for (const click of clicks) {
+      assert.equal(click.product_slug, model)
+      assert.equal(click.link_location, placement)
+      assert.equal(click.page_location, on.base + path)
+      assert.doesNotMatch(JSON.stringify(click), /utm_source|#offres|domid=|tag=|link\.amazon/)
+    }
+    assert.deepEqual(await offers.evaluateAll(links => links.map(link => link.href)), urls)
+    await s.context.close()
+    console.log(`Guide ${model} sur mobile, suivi par produit et par emplacement OK`)
   }
   console.log('Mesure des clics marchands : contrôles OK.')
 } finally {

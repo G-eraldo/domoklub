@@ -215,6 +215,7 @@ try {
   }
   assert.equal(announcedAffiliateCount('Aucun lien affilié dans ce guide.'), 0, 'registre : « aucun lien affilié » annonce zéro')
   assert.equal(announcedAffiliateCount('Ce guide contient trois liens affiliés.'), 3, 'registre : nombre écrit en lettres')
+  assert.ok(isMerchantHref('https://link.amazon/exemple'), 'le domaine court Amazon est marchand même sans rel sponsored')
   console.log(`  registre : ${launchArticles.length} guides audités (contenu source)`)
   const registrySlug = 'zlinky-ou-shelly-pro-3em'
   const registryShelly = affiliateLinkRules[registrySlug][0].href
@@ -470,7 +471,29 @@ try {
     assert.ok((await page(path)).includes('href="/themes/eclairage"'), path + ' : lien vers le thème éclairage')
   }
   await page('/themes/eclairage')
+  // Les accès aux fiches doivent exister dans le HTML du tableau ou juste dessous, avant le sommaire.
+  for (const [slug, destinations] of [
+    ['suivre-consommation-electrique-home-assistant', ['/produits/lixee-zlinky-tic', '/produits/nous-a7z', '/guides/zlinky-ou-shelly-pro-3em']],
+    ['zha-ou-zigbee2mqtt', ['/guides/choisir-coordinateur-zigbee-home-assistant', '/produits/sonoff-zbdongle-p']],
+    ['choisir-coordinateur-zigbee-home-assistant', ['/produits/home-assistant-connect-zbt-2', '/produits/sonoff-dongle-pp10', '/produits/sonoff-zbdongle-p']],
+    ['interrupteur-zigbee-avec-ou-sans-neutre', ['/produits/sonoff-zbmini-r2', '/produits/sonoff-zbminil2-e', '/produits/sonoff-mini-zbrbs', '/produits/nodon-sin-4-1-20']],
+    ['installer-home-assistant', ['/guides/home-assistant-green-raspberry-pi-ou-mini-pc']]
+  ]) {
+    const html = await page('/guides/' + slug)
+    const summary = html.match(/<section class="decision-summary"[^>]*>([\s\S]*?)<\/section>/)?.[1]
+    assert.ok(summary, slug + ' : tableau présent')
+    assert.doesNotMatch(summary, /rel="[^"]*sponsored/, slug + ' : uniquement des renvois internes')
+    for (const path of destinations) {
+      assert.ok(contentPaths.includes(path) && summary.includes('href="' + path + '"'), slug + ' : lien vers ' + path)
+    }
+  }
+  const greenGuide = await page('/guides/home-assistant-green-raspberry-pi-ou-mini-pc')
+  const disclosure = greenGuide.match(/<p class="affiliate-disclosure"[^>]*>([\s\S]*?)<\/p>/)?.[1] || ''
+  assert.ok(disclosure.includes('Les liens vers Domadoo et Amazon sont affiliés'), 'Green : liens directs annoncés dans l’en-tête')
+  assert.ok(greenGuide.includes('comme le <a href="/produits/home-assistant-connect-zbt-2"'), 'espace avant le lien du ZBT-2')
+  for (const theme of ['energie', 'securite']) assert.doesNotMatch(await page('/themes/' + theme), /Les contenus de ce thème sont en préparation/)
   const energyGuide = await page('/guides/suivre-consommation-electrique-home-assistant')
+  assert.equal(energyGuide.split('</article>')[0].match(/peut rémunérer DomoKlub/g)?.length, 1, 'une seule mention dans le guide énergie')
   for (const url of ['https://github.com/fairecasoimeme/Zlinky_TIC', 'https://www.zigbee2mqtt.io/devices/ZLinky_TIC.html', 'https://www.home-assistant.io/docs/energy/faq/']) {
     assert.ok(energyGuide.includes('href="' + url + '"'), 'Guide énergie : lien vers ' + url)
   }
