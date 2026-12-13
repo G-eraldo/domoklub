@@ -26,8 +26,8 @@ export const choiceGuides = [
     "type": "guide",
     "topic": "energie",
     "slug": "suivre-consommation-electrique-home-assistant",
-    "title": "Suivre sa consommation électrique dans Home Assistant",
-    "seoTitle": "Consommation électrique dans Home Assistant · DomoKlub",
+    "title": "Suivre sa consommation électrique dans Home Assistant : Linky et prises",
+    "seoTitle": "Linky et consommation dans Home Assistant · DomoKlub",
     "excerpt": "Suivre sa consommation électrique dans Home Assistant avec le compteur Linky ou une prise à mesure : ce que chaque méthode donne, et ce qu'elle ne dit pas.",
     "intro": "Deux moyens suffisent, et ils ne mesurent pas la même chose : le module ZLinky TIC lit les index du compteur Linky sans électricien et donne le total du logement ; une prise à mesure isole un appareil à l'intérieur de ce total, elle ne s'y ajoute pas. Le prix du kWh sert à convertir ces kilowattheures en euros. Aucun des deux ne remplace le relevé de votre facture. Ce guide contient des liens vers des fiches qui proposent des liens affiliés. Un achat après un clic peut rémunérer DomoKlub, sans surcoût pour vous.",
     "sections": [
@@ -195,7 +195,7 @@ export const choiceGuides = [
       "zlinky-ou-shelly-pro-3em"
     ],
     "publishedAt": "2026-11-28",
-    "updatedAt": "2026-12-10",
+    "updatedAt": "2026-12-13",
     "ogImage": {"src": "/guides/suivre-consommation-electrique-home-assistant/og-conso-ha-1200x630.jpg", "width": 1200, "height": 630, "alt": "Cartes Home Assistant d’un compteur Linky relevé par un ZLinky : intensité, puissance apparente, option tarifaire, période en cours et courbe sur 24 heures."},
     "decisionTable": {
       "title": "1. Ce que chaque méthode mesure vraiment",
@@ -334,10 +334,12 @@ export const choiceGuides = [
   {
     ...base,
     documentId: 'local-guide-interrupteur-zigbee-neutre', type: 'guide', topic: 'eclairage', slug: 'interrupteur-zigbee-avec-ou-sans-neutre',
-    title: 'Interrupteur Zigbee avec ou sans neutre : comment choisir ?',
-    seoTitle: 'Module Zigbee avec ou sans neutre ? · DomoKlub',
-    excerpt: 'Pas de fil neutre derrière votre interrupteur ? Il faut un module adapté. Comment vérifier votre boîtier et choisir entre ZBMINIL2 et ZBMINIR2.',
-    intro: 'Tout se joue dans la boîte d’encastrement : si un fil neutre (en général bleu) y est présent, un module avec neutre comme le SONOFF ZBMINIR2 est le plus polyvalent. Sans neutre, il faut un modèle conçu pour, comme le SONOFF ZBMINIL2-E, en tenant compte d’une charge minimale de 3 W. Coupez toujours le courant au disjoncteur avant d’ouvrir, et faites appel à un électricien en cas de doute.',
+    // Title, meta et chapeau ajustés le 13/12/2026 d’après Search Console (page en position 10-25) ; faits inchangés.
+    updatedAt: '2026-12-13T12:00:00+01:00',
+    title: 'Interrupteur Zigbee sans neutre ou avec neutre : comment choisir ?',
+    seoTitle: 'Interrupteur Zigbee sans neutre : quel module ? · DomoKlub',
+    excerpt: 'Interrupteur Zigbee sans neutre : comment vérifier votre boîte d’encastrement et choisir entre SONOFF ZBMINIL2-E (sans neutre) et ZBMINIR2 (avec neutre).',
+    intro: 'Pour un interrupteur Zigbee sans neutre, il faut un module conçu pour, comme le SONOFF ZBMINIL2-E, en tenant compte d’une charge minimale de 3 W. Si un fil neutre (en général bleu) est présent dans la boîte d’encastrement, un module avec neutre comme le SONOFF ZBMINIR2 est le plus polyvalent. Coupez toujours le courant au disjoncteur avant d’ouvrir, et faites appel à un électricien en cas de doute.',
     decisionTable: { title: 'Quel module selon votre boîtier ?', columns: ['Dans la boîte d’interrupteur', 'Module adapté', 'Point de vigilance'], rows: [
       ['Phase, retour lampe et neutre', 'SONOFF ZBMINIR2 (neutre requis)', 'Charge maximale 10 A résistifs'],
       ['Phase et retour lampe uniquement', 'SONOFF ZBMINIL2-E (sans neutre)', 'Charge minimale 3 W : attention aux petites LED'],
@@ -374,11 +376,12 @@ export const choiceGuides = [
   {
     ...base,
     documentId: 'local-guide-portee-zigbee', type: 'guide', topic: 'zigbee', slug: 'ameliorer-portee-reseau-zigbee',
-    updatedAt: '2026-12-10',
-    title: 'Améliorer la portée Zigbee : placement du dongle, routeurs et interférences',
-    seoTitle: 'Améliorer la portée de son réseau Zigbee · DomoKlub',
-    excerpt: 'Appareils qui se déconnectent, appairage difficile ? Rallonge USB, ports USB 3, canal Wi-Fi et routeurs : les correctifs recommandés par la documentation.',
-    intro: 'La plupart des problèmes de portée Zigbee viennent du placement du coordinateur et du manque de routeurs. Branchez le dongle sur une rallonge USB, loin des ports USB 3 et du routeur Wi-Fi, puis ajoutez des appareils Zigbee sur secteur, qui relaient le signal. Ce sont les deux premiers conseils des documentations ZHA et Zigbee2MQTT.',
+    // Title, meta et chapeau ajustés le 13/12/2026 d’après Search Console (page en position 10-25) ; faits inchangés.
+    updatedAt: '2026-12-13T12:00:00+01:00',
+    title: 'Étendre son réseau Zigbee : placement du dongle, routeurs et interférences',
+    seoTitle: 'Étendre son réseau Zigbee et sa portée · DomoKlub',
+    excerpt: 'Étendre un réseau Zigbee qui décroche : rallonge USB, ports USB 3, canal Wi-Fi et routeurs sur secteur. Les correctifs recommandés par ZHA et Zigbee2MQTT.',
+    intro: 'Pour étendre un réseau Zigbee, commencez par le placement du coordinateur et le nombre de routeurs : c’est là que se jouent la plupart des problèmes de portée. Branchez le dongle sur une rallonge USB, loin des ports USB 3 et du routeur Wi-Fi, puis ajoutez des appareils Zigbee sur secteur, qui relaient le signal. Ce sont les deux premiers conseils des documentations ZHA et Zigbee2MQTT.',
     decisionTable: { title: 'Symptôme et premier correctif', columns: ['Symptôme', 'Cause fréquente', 'À essayer d’abord'], rows: [
       ['Appareils proches du dongle instables', 'Interférences USB 3 ou boîtier métallique', 'Rallonge USB blindée sur un port USB 2.0'],
       ['Appareils éloignés qui décrochent', 'Pas assez de routeurs', 'Ajouter un module ou une prise Zigbee sur secteur'],
@@ -1298,6 +1301,7 @@ export const choiceGuides = [
     ],
     "publishedAt": "2026-12-09T11:22:00+01:00",
     "updatedAt": "2026-12-09T18:35:00+01:00",
+    "relatedArticles": ["suivre-consommation-electrique-home-assistant"],
     "documentaryComparison": true,
     "disclosureInHero": true,
     "heroDisclosure": "Ce guide contient quatre liens affiliés : deux vers la boutique Shelly (via Awin), deux vers Domadoo. Un achat par l’un d’eux, ou par la fiche DomoKlub liée, peut rémunérer DomoKlub, sans surcoût pour vous.",

@@ -81,8 +81,8 @@ export const experiencedProducts = [
   ),
   base(
     'aqara-g410-select', 'Aqara Doorbell Camera Hub G410 Select', 'Aqara', 'Sonnette vidéo',
-    'Aqara G410 Select : avis et portée · DomoKlub',
-    'Avis personnel sur la sonnette Aqara G410 Select utilisée avec HomeKit : liaison avec le carillon, alimentation, vidéo et limites observées.',
+    'Aqara G410 Select : avis sonnette vidéo HomeKit · DomoKlub',
+    'Avis personnel sur la sonnette vidéo intelligente Aqara G410 Select utilisée avec HomeKit : liaison avec le carillon, alimentation, vidéo et limites observées.',
     'Sonnette vidéo 2K avec carillon et fonctions de hub. Gérald l’utilise avec HomeKit et signale une limite de distance dans son logement.',
     'Pour une entrée équipée de HomeKit. Prévoyez une position du carillon qui conserve une liaison fiable avec la sonnette.',
     ['Dans l’installation de Gérald, la liaison avec le carillon devient problématique vers 10 m ; ce n’est pas une portée maximale universelle.', 'Le flux RTSP annoncé par Aqara exige une alimentation filaire de la sonnette.', 'Les fonctions disponibles dans Home Assistant diffèrent de celles de HomeKit et dépendent du mode d’intégration.'],
@@ -93,8 +93,8 @@ export const experiencedProducts = [
   ),
   base(
     'sonoff-snzb-04p', 'SONOFF SNZB-04P', 'SONOFF', 'Capteur Zigbee',
-    'SONOFF SNZB-04P : avis capteur porte · DomoKlub',
-    'Avis personnel sur le capteur de porte SONOFF SNZB-04P : détection ouverture et fermeture, pile, compatibilité Zigbee2MQTT et limites à connaître.',
+    'SONOFF SNZB-04P : avis capteur d’ouverture Zigbee · DomoKlub',
+    'Avis personnel sur le SONOFF SNZB-04P, capteur d’ouverture Zigbee pour porte ou fenêtre : détection, pile, compatibilité Zigbee2MQTT et limites à connaître.',
     'Capteur d’ouverture de porte ou fenêtre Zigbee alimenté par pile. Zigbee2MQTT documente aussi l’état de sabotage et la batterie.',
     'Pour déclencher des automatisations à l’ouverture d’une porte ou fenêtre, après vérification de la place disponible pour les deux parties du capteur.',
     ['L’écart entre les deux parties doit respecter la notice SONOFF.', 'La durée de pile annoncée par le fabricant n’a pas été mesurée ici.'],
@@ -156,7 +156,7 @@ experiencedProducts.push(
     usage('Branché sur le compteur Linky de Gérald et intégré à son réseau Zigbee2MQTT, où il apparaît sous le nom « Compteur ».', 'Les données du compteur remontent dans Home Assistant sans problème rencontré.', 'Aucune comparaison avec les index de la facture ni mesure de fréquence de remontée n’a été fournie.'),
     { 'Radio': spec('Zigbee 3.0', zlinkyShop), 'Alimentation': spec('Par la téléinformation du compteur, sans pile', zlinkyDoc), 'Modes TIC': spec('Historique et standard', zlinkyDoc), 'Rôle Zigbee': spec('Routeur par défaut à partir du firmware V7 (5 appareils au plus)', zlinkyDoc) },
     { 'Zigbee2MQTT': compatible('confirmed', zlinkyZ2m) },
-    ['ameliorer-portee-reseau-zigbee', 'zha-ou-zigbee2mqtt', 'zlinky-ou-shelly-pro-3em'],
+    ['suivre-consommation-electrique-home-assistant', 'zlinky-ou-shelly-pro-3em', 'ameliorer-portee-reseau-zigbee', 'zha-ou-zigbee2mqtt'],
     [{ label: 'LiXee — documentation ZLinky TIC', url: zlinkyDoc }, { label: 'Zigbee2MQTT — ZLinky_TIC', url: zlinkyZ2m }, { label: 'Domadoo — fiche ZLinky V2', url: zlinkyShop }]
   ),
   base(
@@ -169,7 +169,7 @@ experiencedProducts.push(
     usage('Plusieurs prises utilisées dans l’installation Zigbee2MQTT de Gérald.', 'Fonctionnent bien, avec la mesure de consommation disponible dans Home Assistant ; aucun problème rencontré.', 'La précision de la mesure d’énergie n’a pas été comparée à un appareil de référence.'),
     { 'Radio': spec('Zigbee 3.0', plugShop), 'Intensité maximale': spec('16 A', plugShop), 'Mesures': spec('Puissance, courant, tension, énergie', plugZ2m), 'Options Zigbee2MQTT': spec('Mémoire après coupure, verrouillage enfant, mises à jour OTA', plugZ2m) },
     { 'Zigbee2MQTT': compatible('confirmed', plugZ2m) },
-    ['ameliorer-portee-reseau-zigbee', 'modules-zigbee-pour-debuter', 'zha-ou-zigbee2mqtt'],
+    ['suivre-consommation-electrique-home-assistant', 'ameliorer-portee-reseau-zigbee', 'modules-zigbee-pour-debuter', 'zha-ou-zigbee2mqtt'],
     [{ label: 'Zigbee2MQTT — NOUS A7Z', url: plugZ2m }, { label: 'Domadoo — fiche NOUS A7Z', url: plugShop }]
   ),
   base(

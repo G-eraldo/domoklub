@@ -216,8 +216,8 @@ export const launchProducts = [
   },
   {
     documentId: 'local-sonoff-dongle-pp10', editorialStatus: 'approved',
-    slug: 'sonoff-dongle-pp10', name: 'SONOFF Dongle-PP10', seoTitle: 'SONOFF Dongle-PP10 : compatibilité · DomoKlub',
-    seoDescription: 'SONOFF Dongle-PP10 : fiche documentaire des compatibilités Home Assistant et Zigbee2MQTT, du firmware requis et des limites connues avant l’achat.', brand: 'SONOFF', category: 'Coordinateur Zigbee',
+    slug: 'sonoff-dongle-pp10', name: 'SONOFF Dongle-PP10', seoTitle: 'SONOFF Dongle-PP10 : Zigbee ou Thread ? · DomoKlub',
+    seoDescription: 'SONOFF Dongle-PP10 (CC2674P10) : compatibilité Home Assistant et Zigbee2MQTT, firmware Zigbee ou Thread, différences avec le ZBDongle-P et limites connues.', brand: 'SONOFF', category: 'Coordinateur Zigbee',
     summary: 'Dongle USB à puce CC2674P10 présenté par SONOFF pour Zigbee ou Thread. Vérifier le firmware et le logiciel prévus avant l’achat.',
     evidenceLevel: 'documentary', updatedAt: checkedAt,
     buyerNote: 'Une option à examiner pour Home Assistant ou Zigbee2MQTT si vous acceptez de vérifier la configuration et le firmware requis.',
