@@ -28,6 +28,9 @@ export async function resendRequest(path, body, config) {
   })
 }
 
+// Traefik ajoute l'IP du client EN FIN de X-Forwarded-For ; les valeurs précédentes viennent du client et sont falsifiables.
+export const lastForwardedIp = header => String(header || '').split(',').pop().trim()
+
 // Limite simple en mémoire : 5 demandes par heure et par adresse IP.
 const attempts = new Map()
 export function allowAttempt(key, now = Date.now()) {

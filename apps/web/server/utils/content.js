@@ -13,7 +13,7 @@ function localVisible(item) {
 }
 function localPage(items, page, pageSize) {
   const total = items.length
-  return { data: items.slice((page - 1) * pageSize, page * pageSize), meta: { pagination: { page, pageSize, pageCount: Math.ceil(total / pageSize), total } }, configured: true }
+  return { data: items.slice((page - 1) * pageSize, page * pageSize), meta: { pagination: { page, pageSize, pageCount: Math.ceil(total / pageSize), total } } }
 }
 function safeSources(items) {
   return Array.isArray(items) ? items.filter(item => item && typeof item.url === 'string' && /^https:\/\//.test(item.url)).slice(0, 30).map(item => ({ label: cleanText(item.label, 120), url: item.url, note: cleanText(item.note, 400) })) : []
@@ -205,63 +205,28 @@ function asPublicProduct(item) {
   }
 }
 
-async function fetchCmsCollection(collection, { fields, filters = {}, page = 1, pageSize = 24, sort = 'publishedAt:desc' }) {
-  const config = useRuntimeConfig()
-  if (!config.strapiUrl) return { data: [], meta: { pagination: { page, pageSize, pageCount: 0, total: 0 } }, configured: false }
-  const base = new URL(config.strapiUrl)
-  if (!['http:', 'https:'].includes(base.protocol)) throw createError({ statusCode: 500, statusMessage: 'Configuration du CMS invalide' })
-  const url = new URL(`/api/${collection}`, base)
-  url.searchParams.set('status', 'published')
-  url.searchParams.set('filters[approvalState][$eq]', 'approved')
-  url.searchParams.set('pagination[page]', String(page))
-  url.searchParams.set('pagination[pageSize]', String(pageSize))
-  url.searchParams.set('sort[0]', sort)
-  fields.forEach((field, index) => url.searchParams.set(`fields[${index}]`, field))
-  Object.entries(filters).forEach(([key, value]) => url.searchParams.set(`filters[${key}][$eq]`, String(value)))
-  try {
-    const response = await $fetch(url.toString(), { timeout: 5000, headers: config.strapiToken ? { Authorization: `Bearer ${config.strapiToken}` } : undefined })
-    return { data: Array.isArray(response.data) ? response.data : [], meta: response.meta || {}, configured: true }
-  } catch {
-    throw createError({ statusCode: 503, statusMessage: 'Les contenus sont temporairement indisponibles' })
-  }
-}
-
-const articleListFields = ['title', 'seoTitle', 'slug', 'type', 'topic', 'excerpt', 'publishedAt', 'updatedAt']
-const articleDetailFields = [...articleListFields, 'body', 'sources', 'decisionTable', 'faq']
-const productFields = ['name', 'seoTitle', 'seoDescription', 'slug', 'brand', 'category', 'summary', 'evidenceLevel', 'usageEvidenceApproved', 'specs', 'compatibilities', 'updatedAt']
-
 export async function getArticles({ type, topic, page = 1, pageSize = 12 } = {}) {
-  const filters = { ...(type ? { type } : {}), ...(topic ? { topic } : {}) }
-  const result = !useRuntimeConfig().strapiUrl
-    ? localPage(launchArticles.filter(item => localVisible(item) && (!type || item.type === type) && (!topic || item.topic === topic)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)), page, pageSize)
-    : await fetchCmsCollection('articles', { fields: articleListFields, filters, page, pageSize })
-  return { items: result.data.map(item => asPublicArticle(item)).filter(item => item?.slug && item.title), pagination: result.meta.pagination || {}, configured: result.configured }
+  const result = localPage(launchArticles.filter(item => localVisible(item) && (!type || item.type === type) && (!topic || item.topic === topic)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)), page, pageSize)
+  return { items: result.data.map(item => asPublicArticle(item)).filter(item => item?.slug && item.title), pagination: result.meta.pagination }
 }
 
 export async function getArticle(slug, type) {
-  const result = !useRuntimeConfig().strapiUrl
-    ? localPage(launchArticles.filter(item => localVisible(item) && item.slug === slug && item.type === type), 1, 1)
-    : await fetchCmsCollection('articles', { fields: articleDetailFields, filters: { slug, type }, pageSize: 1 })
-  const item = result.data[0]
+  const item = launchArticles.find(item => localVisible(item) && item.slug === slug && item.type === type)
   return item ? asPublicArticle(item, true) : null
 }
 
 export async function getProducts({ page = 1, pageSize = 24 } = {}) {
-  const result = !useRuntimeConfig().strapiUrl
-    ? localPage(launchProducts.filter(localVisible).sort((a, b) => {
-      const first = launchProductOrder.indexOf(a.slug)
-      const second = launchProductOrder.indexOf(b.slug)
-      return (first < 0 ? 999 : first) - (second < 0 ? 999 : second) || a.name.localeCompare(b.name, 'fr')
-    }), page, pageSize)
-    : await fetchCmsCollection('products', { fields: productFields, page, pageSize, sort: 'name:asc' })
-  return { items: result.data.map(asPublicProduct).filter(item => item.slug && item.name), pagination: result.meta.pagination || {}, configured: result.configured }
+  const result = localPage(launchProducts.filter(localVisible).sort((a, b) => {
+    const first = launchProductOrder.indexOf(a.slug)
+    const second = launchProductOrder.indexOf(b.slug)
+    return (first < 0 ? 999 : first) - (second < 0 ? 999 : second) || a.name.localeCompare(b.name, 'fr')
+  }), page, pageSize)
+  return { items: result.data.map(asPublicProduct).filter(item => item.slug && item.name), pagination: result.meta.pagination }
 }
 
 export async function getProduct(slug) {
-  const result = !useRuntimeConfig().strapiUrl
-    ? localPage(launchProducts.filter(item => localVisible(item) && item.slug === slug), 1, 1)
-    : await fetchCmsCollection('products', { fields: productFields, filters: { slug }, pageSize: 1 })
-  return result.data[0] ? asPublicProduct(result.data[0]) : null
+  const item = launchProducts.find(item => localVisible(item) && item.slug === slug)
+  return item ? asPublicProduct(item) : null
 }
 
 // Lien Amazon.fr construit à la demande : l'identifiant Partenaire reste une variable d'environnement.
@@ -274,12 +239,8 @@ export function amazonUrl(asin) {
 
 export async function getOffersForProduct(productDocumentId) {
   if (!/^[a-zA-Z0-9_-]{1,100}$/.test(productDocumentId)) return []
-  const fields = ['merchantName', 'url', 'productDocumentId', 'active', 'checkedAt', 'expiresAt']
-  const result = !useRuntimeConfig().strapiUrl
-    ? localPage(launchOffers.filter(item => localVisible(item) && item.productDocumentId === productDocumentId && item.active === true), 1, 20)
-    : await fetchCmsCollection('offers', { fields, filters: { productDocumentId, active: true }, pageSize: 20, sort: 'checkedAt:desc' })
   const now = Date.now()
-  return result.data.flatMap(item => {
+  return launchOffers.filter(item => localVisible(item) && item.productDocumentId === productDocumentId).slice(0, 20).flatMap(item => {
     const merchantName = cleanText(item.merchantName, 80)
     const checkedAt = cleanText(item.checkedAt, 40)
     const expiresAt = cleanText(item.expiresAt, 40)
@@ -293,50 +254,18 @@ export async function getOffersForProduct(productDocumentId) {
 }
 
 export async function searchProducts(query, category = '') {
-  const q = cleanText(query, 80)
+  const q = cleanText(query, 80).toLowerCase()
   if (q.length < 2) return []
-  const config = useRuntimeConfig()
-  if (!config.strapiUrl) return launchProducts.filter(item => localVisible(item) && (!category || item.category.toLowerCase() === category.toLowerCase()) && `${item.name} ${item.brand} ${item.category}`.toLowerCase().includes(q.toLowerCase())).slice(0, 20).map(asPublicProduct)
-  const base = new URL(config.strapiUrl)
-  const url = new URL('/api/products', base)
-  url.searchParams.set('status', 'published')
-  url.searchParams.set('filters[approvalState][$eq]', 'approved')
-  url.searchParams.set('filters[$or][0][name][$containsi]', q)
-  url.searchParams.set('filters[$or][1][brand][$containsi]', q)
-  if (category) url.searchParams.set('filters[category][$eq]', category)
-  url.searchParams.set('pagination[pageSize]', '20')
-  productFields.forEach((field, index) => url.searchParams.set(`fields[${index}]`, field))
-  try {
-    const result = await $fetch(url.toString(), { timeout: 5000, headers: config.strapiToken ? { Authorization: `Bearer ${config.strapiToken}` } : undefined })
-    return (result.data || []).map(asPublicProduct).filter(item => item.slug && item.name)
-  } catch {
-    throw createError({ statusCode: 503, statusMessage: 'Recherche de produits indisponible' })
-  }
+  return launchProducts.filter(item => localVisible(item) && (!category || item.category.toLowerCase() === category.toLowerCase()) && `${item.name} ${item.brand} ${item.category}`.toLowerCase().includes(q)).slice(0, 20).map(asPublicProduct)
 }
 
 export async function searchPublished(query) {
-  const q = cleanText(query, 80)
+  const q = cleanText(query, 80).toLowerCase()
   if (q.length < 2) return { articles: [], products: [] }
-  const config = useRuntimeConfig()
-  if (!config.strapiUrl) return {
-    articles: launchArticles.filter(item => localVisible(item) && `${item.title} ${item.excerpt}`.toLowerCase().includes(q.toLowerCase())).slice(0, 24).map(asPublicArticle),
-    products: launchProducts.filter(item => localVisible(item) && `${item.name} ${item.brand}`.toLowerCase().includes(q.toLowerCase())).slice(0, 24).map(asPublicProduct)
+  return {
+    articles: launchArticles.filter(item => localVisible(item) && `${item.title} ${item.excerpt}`.toLowerCase().includes(q)).slice(0, 24).map(item => asPublicArticle(item)),
+    products: launchProducts.filter(item => localVisible(item) && `${item.name} ${item.brand}`.toLowerCase().includes(q)).slice(0, 24).map(asPublicProduct)
   }
-  const base = new URL(config.strapiUrl)
-  async function search(collection, fields, keys) {
-    const url = new URL(`/api/${collection}`, base)
-    url.searchParams.set('status', 'published')
-    url.searchParams.set('filters[approvalState][$eq]', 'approved')
-    url.searchParams.set('pagination[pageSize]', '24')
-    fields.forEach((field, index) => url.searchParams.set(`fields[${index}]`, field))
-    keys.forEach((key, index) => url.searchParams.set(`filters[$or][${index}][${key}][$containsi]`, q))
-    try { return (await $fetch(url.toString(), { timeout: 5000, headers: config.strapiToken ? { Authorization: `Bearer ${config.strapiToken}` } : undefined })).data || [] } catch { throw createError({ statusCode: 503, statusMessage: 'La recherche est temporairement indisponible' }) }
-  }
-  const [articles, products] = await Promise.all([
-    search('articles', articleListFields, ['title', 'excerpt']),
-    search('products', productFields, ['name', 'brand'])
-  ])
-  return { articles: articles.map(item => asPublicArticle(item)).filter(item => item?.slug && item.title), products: products.map(asPublicProduct).filter(item => item.slug && item.name) }
 }
 
 export { articleTypes }

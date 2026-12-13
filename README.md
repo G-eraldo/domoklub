@@ -57,8 +57,7 @@ le site ne la garantit pas et ne donne aucun prix.
 - `apps/web/public/products/` : photos des onze produits.
 - `apps/web/server/content/launch.js` : contenus de démarrage approuvés.
 - `apps/web/server/api/public/` : données filtrées et recherche.
-- `apps/web/server/utils/content.js` : catalogue local ; adaptateur Strapi
-  prévu si `NUXT_STRAPI_URL` est configurée.
+- `apps/web/server/utils/content.js` : lecture et filtrage du catalogue local.
 - `docs/seo/` : application de la formation SEO, hypothèses éditoriales et
   plan de travail sur 90 jours.
 - `docs/deploy/DOKPLOY.md` : déploiement GitHub → Dokploy → IONOS.

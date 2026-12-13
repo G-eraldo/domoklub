@@ -24,6 +24,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Vérifier les offres
         run: pnpm run check:offers
+      - name: Vérifier les garde-fous de la newsletter
+        run: pnpm run check:newsletter
       - name: Compiler le site
         run: pnpm run build
       - name: Vérifier le HTML SEO rendu

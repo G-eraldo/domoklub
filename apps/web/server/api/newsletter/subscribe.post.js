@@ -1,4 +1,4 @@
-import { allowAttempt, newsletterConfig, normalizeEmail, resendRequest } from '../../utils/newsletter.js'
+import { allowAttempt, lastForwardedIp, newsletterConfig, normalizeEmail, resendRequest } from '../../utils/newsletter.js'
 
 export default defineEventHandler(async event => {
   const config = newsletterConfig()
@@ -9,7 +9,7 @@ export default defineEventHandler(async event => {
   const email = normalizeEmail(body?.email)
   if (!email) throw createError({ statusCode: 400, statusMessage: 'Adresse e-mail invalide' })
   if (body?.consent !== true) throw createError({ statusCode: 400, statusMessage: 'Consentement requis' })
-  const ip = getRequestIP(event, { xForwardedFor: true }) || 'inconnue'
+  const ip = lastForwardedIp(getRequestHeader(event, 'x-forwarded-for')) || getRequestIP(event) || 'inconnue'
   if (!allowAttempt(ip)) throw createError({ statusCode: 429, statusMessage: 'Trop de demandes, réessayez plus tard' })
 
   let alreadySubscribed = false

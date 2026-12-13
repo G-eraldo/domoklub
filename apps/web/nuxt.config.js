@@ -5,8 +5,6 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
   vite: { plugins: [tailwindcss()] },
   runtimeConfig: {
-    strapiUrl: '',
-    strapiToken: '',
     public: {
       siteUrl: 'https://domoklub.fr',
       siteLive: false,
