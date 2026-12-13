@@ -1437,7 +1437,7 @@ export const choiceGuides = [
             "parts": [
               {
                 "text": "Voir la Tapo C520WS sur Amazon",
-                "href": "https://link.amazon/B03V9rokp"
+                "href": "https://www.amazon.fr/dp/B0CCW8GHT8?tag=domoklub-21"
               },
               " (lien affilié). La fiche Amazon ne précise pas la version matérielle livrée."
             ]

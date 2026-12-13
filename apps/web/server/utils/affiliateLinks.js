@@ -22,7 +22,7 @@ export const affiliateLinkRules = {
   ],
   // Article K : un lien Amazon (fiche Tapo C520WS), dans le corps, sous le tableau de décision. Reolink : aucun lien (Awin en attente).
   'camera-tapo-home-assistant-sans-abonnement': [
-    { program: 'Amazon Partenaires', productSlug: 'tapo-c520ws', href: 'https://link.amazon/B03V9rokp', count: 1 }
+    { program: 'Amazon Partenaires', productSlug: 'tapo-c520ws', href: 'https://www.amazon.fr/dp/B0CCW8GHT8?tag=domoklub-21', count: 1 }
   ]
   // Zendure (Awin 68786) et ALLPOWERS FR (Awin 98667) : programmes actifs sur le site,
   // mais aucune URL affiliée exacte fournie à ce jour. D'ici là, tout lien de ces
