@@ -5,6 +5,8 @@ const spec = (value, sourceUrl) => ({ value, sourceUrl, checkedAt })
 const compatible = (status, sourceUrl) => ({ status, sourceUrl, checkedAt })
 const sonoffP = 'https://dongle.sonoff.tech/guide/zbdongle-p/hardware_specification-2/'
 const z2mP = 'https://www.zigbee2mqtt.io/guide/adapters/zstack.html'
+const sonoffE = 'https://dongle.sonoff.tech/guide/zbdongle-e/hardware_specification/'
+const z2mE = 'https://www.zigbee2mqtt.io/guide/adapters/emberznet.html'
 const orbManual = 'https://support.sonoff.tech/zbminil2-e-usermanual/'
 const orbBundle = 'https://www.domadoo.fr/fr/produits-de-domotique/8412-sonoff-module-zigbee-sans-neutre-interrupteur-zbminil2-e-orb-zbw1l.html'
 const socketManual = 'https://support.sonoff.tech/ws01tpe-e-usermanual/'
@@ -31,8 +33,8 @@ const base = (slug, name, brand, category, seoTitle, seoDescription, summary, bu
 export const experiencedProducts = [
   base(
     'sonoff-zbdongle-p', 'SONOFF ZBDongle-P CC2652P', 'SONOFF', 'Coordinateur Zigbee',
-    'ZBDongle-P : avis après 18 mois sous Zigbee2MQTT · DomoKlub',
-    'Avis personnel sur le SONOFF ZBDongle-P utilisé avec Zigbee2MQTT depuis juin 2025 : installation, limites et caractéristiques vérifiées avant achat.',
+    'Clé Zigbee ZBDongle-P : avis et écart avec le E · DomoKlub',
+    'Clé USB Zigbee pour Home Assistant : avis sur le SONOFF ZBDongle-P après 18 mois sous Zigbee2MQTT, et ce qui le distingue du ZBDongle-E.',
     'Clé USB Zigbee 3.0 avec puce CC2652P et antenne externe. Gérald l’utilise avec Zigbee2MQTT depuis juin 2025.',
     'Un choix concret pour créer un réseau Zigbee sous Zigbee2MQTT. Vérifiez que vous achetez le modèle P, à distinguer du ZBDongle-E.',
     ['Dongle Zigbee : il ne remplace pas un routeur de bordure Thread.', 'La portée réelle dépend du logement et du placement USB ; elle n’a pas été mesurée ici.'],
@@ -40,7 +42,7 @@ export const experiencedProducts = [
     { 'Puce': spec('Texas Instruments CC2652P', sonoffP), 'Radio': spec('Zigbee 3.0', sonoffP), 'Connexion': spec('USB avec interface série CP2102(N)', sonoffP), 'Antenne': spec('Externe', sonoffP) },
     { 'Zigbee2MQTT / adaptateur zStack': compatible('confirmed', z2mP) },
     ['zha-ou-zigbee2mqtt', 'choisir-coordinateur-zigbee-home-assistant', 'ameliorer-portee-reseau-zigbee', 'modules-zigbee-pour-debuter'],
-    [{ label: 'SONOFF — fiche matérielle ZBDongle-P', url: sonoffP }, { label: 'Zigbee2MQTT — adaptateurs zStack', url: z2mP }]
+    [{ label: 'SONOFF — fiche matérielle ZBDongle-P', url: sonoffP }, { label: 'Zigbee2MQTT — adaptateurs zStack', url: z2mP }, { label: 'SONOFF — fiche matérielle ZBDongle-E', url: sonoffE }, { label: 'Zigbee2MQTT — adaptateurs EmberZNet', url: z2mE }]
   ),
   base(
     'sonoff-zbminil2-e', 'SONOFF Orb-ZBW1L / ZBMINIL2-E', 'SONOFF', 'Interrupteur Zigbee',
@@ -224,6 +226,11 @@ const editorialSections = {
       'La référence P utilise une puce TI CC2652P. Dans Zigbee2MQTT, elle figure parmi les adaptateurs zStack. Le nom ZBDongle désigne aussi d’autres variantes : contrôlez la lettre du modèle avant de suivre un tutoriel de firmware ou de migration.',
       'Chez Gérald, ce dongle coordonne depuis juin 2025 un réseau Zigbee2MQTT d’une vingtaine d’appareils, dont douze modules de volets ; il lui attribue la note de 5/5. Ce retour ne permet pas de conclure sur la portée ou la capacité maximale du réseau. Pour un réseau existant, préparez une sauvegarde et consultez la procédure de migration du logiciel avant de changer de coordinateur.'
     ] },
+    { title: 'ZBDongle-P ou ZBDongle-E : la différence', paragraphs: [
+      'Les deux clés se ressemblent mais n’ont pas la même puce. Le P utilise une Texas Instruments CC2652P ; le E une Silicon Labs EFR32MG21. Toutes deux passent par un convertisseur USB CP2102(N) et ont une antenne externe.',
+      'Dans Zigbee2MQTT, le P se déclare avec l’adaptateur zstack, le E avec l’adaptateur ember (l’ancienne valeur ezsp est dépréciée). Les deux familles figurent parmi les adaptateurs recommandés. ZHA prend aussi en charge les deux types de radio. Le réglage à saisir n’est donc pas le même : notez la lettre exacte du modèle avant de suivre un tutoriel.',
+      'Le E peut aussi être flashé avec un firmware OpenThread pour servir de coordinateur Thread, selon SONOFF. Chez Gérald, seul le P est en service : aucun test comparatif des deux clés n’a été fait. Pour un réseau Zigbee seul sous Zigbee2MQTT, son retour porte sur le P.'
+    ] },
     { title: 'Le bon usage dans Home Assistant', paragraphs: [
       'Ce dongle sert de coordinateur Zigbee relié au serveur. Il ne remplace ni Home Assistant lui-même ni un routeur Thread. Le placement de la clé et les interférences USB ou Wi-Fi peuvent compter davantage que la portée annoncée sur une fiche commerciale.'
     ] },
@@ -341,6 +348,8 @@ const editorialSections = {
 }
 
 for (const product of experiencedProducts) product.editorialSections = editorialSections[product.slug] || []
+// Section P ou E ajoutée le 14/12/2026 (requêtes Search Console « zbdongle-p vs zbdongle-e »).
+experiencedProducts.find(product => product.slug === 'sonoff-zbdongle-p').updatedAt = '2026-12-14T12:00:00+01:00'
 
 // Notes personnelles attribuées par Gérald François le 27 novembre 2026, motivées par son usage réel
 // (appareils visibles dans son installation Zigbee2MQTT). Orb Socket et Aqara G410 restent sans note.
