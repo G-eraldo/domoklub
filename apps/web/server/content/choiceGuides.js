@@ -11,6 +11,7 @@ const haInstall = 'https://www.home-assistant.io/installation/'
 const haGreen = 'https://www.home-assistant.io/green/'
 const haRpi = 'https://www.home-assistant.io/installation/raspberrypi'
 const haX86 = 'https://www.home-assistant.io/installation/generic-x86-64'
+const appleMacMini2012 = 'https://support.apple.com/kb/SP659'
 const orbManual = 'https://support.sonoff.tech/zbminil2-e-usermanual/'
 const relayManual = 'https://support.sonoff.tech/zbminir2-usermanual/'
 const blindManual = 'https://support.sonoff.tech/mini-zbrbs-usermanual/'
@@ -299,18 +300,19 @@ export const choiceGuides = [
     ...base,
     documentId: 'local-guide-machine-home-assistant', type: 'guide', topic: 'home-assistant', slug: 'home-assistant-green-raspberry-pi-ou-mini-pc',
     // Titre et tableau d’achat du 07/12/2026 ; documentations Home Assistant (Green, Raspberry Pi, x86-64, machine virtuelle) relues ce jour.
-    updatedAt: '2026-12-07T12:00:00+01:00',
+    // 14/12/2026 : retour de Gérald sur son Mac mini 2012 sous Home Assistant OS (et non en machine virtuelle, erreur corrigée).
+    updatedAt: '2026-12-14T12:00:00+01:00',
     title: 'Home Assistant Green, Raspberry Pi ou mini PC : quelle machine choisir ?',
     seoTitle: 'Home Assistant Green, Raspberry Pi ou mini-PC ? · DomoKlub',
     disclosureInHero: true,
     heroDisclosure: 'Les liens vers Domadoo et Amazon sont affiliés. Un achat après un clic peut rémunérer DomoKlub, sans surcoût pour vous.',
     excerpt: 'Box prête à l’emploi, Raspberry Pi à préparer ou mini PC plus puissant : comment choisir la machine qui fera tourner Home Assistant OS chez vous.',
-    intro: 'Pour la plupart des foyers, Home Assistant Green est le choix le plus simple : le système est préinstallé et le matériel est conçu pour lui. Un Raspberry Pi 4 ou 5 convient si vous en avez déjà un. Un mini PC x86-64 se justifie si vous prévoyez des usages lourds, comme l’analyse vidéo locale ou de nombreuses applications.',
+    intro: 'Pour la plupart des foyers, Home Assistant Green est le choix le plus simple : le système est préinstallé et le matériel est conçu pour lui. Un Raspberry Pi 4 ou 5 convient si vous en avez déjà un. Un mini PC x86-64 se justifie si vous prévoyez des usages lourds, comme l’analyse vidéo locale ou de nombreuses applications. Un ancien ordinateur Intel peut aussi servir : l’éditeur utilise un Mac mini de 2012 depuis 2024.',
     // Tableau d'achat (lot ChatSEO du 07/12/2026, GO Nestor) : aucun prix ; liens vers les fiches existantes seulement.
     decisionTable: { title: 'Ce que chaque machine oblige à acheter en plus', offerProduct: 'home-assistant-green', columns: ['Machine', 'Ce qui est prévu', 'Ce qu’il reste à acheter', 'Pour qui c’est bloquant'], rows: [
       [{ text: 'Home Assistant Green', to: '/produits/home-assistant-green' }, 'Hub, câble Ethernet, alimentation 12 V 1 A avec adaptateurs, guide de démarrage', { prefix: 'Rien pour démarrer en filaire ; pour Zigbee ou Thread, un dongle USB comme le ', text: 'Home Assistant Connect ZBT-2', to: '/produits/home-assistant-connect-zbt-2' }, 'Ceux qui veulent du Zigbee sans dongle'],
       ['Raspberry Pi 4 ou 5 (2 Go de RAM minimum)', 'La carte seule', 'Alimentation adaptée, microSD 32 Go A2, lecteur de carte, câble Ethernet', 'Ceux qui comptent sur le Wi-Fi pendant l’installation : le câble est obligatoire'],
-      ['Mini PC x86-64', 'La machine', 'Une clé USB d’au moins 8 Go pour l’installation', 'Ceux qui ne veulent pas toucher au BIOS (UEFI, Secure Boot désactivé) ; ceux dont le disque est en 4Kn'],
+      ['Mini PC x86-64 ou ancien Mac Intel', 'La machine', 'Une clé USB d’au moins 8 Go pour l’installation', 'Ceux qui ne veulent pas toucher au BIOS (UEFI, Secure Boot désactivé) ; ceux dont le disque est en 4Kn'],
       ['Machine virtuelle', 'L’hôte déjà allumé et l’hyperviseur', 'Rien, si l’hôte réserve 2 Go de RAM et 2 processeurs virtuels', 'Ceux dont l’hôte ne transmet pas le port USB du dongle, ou s’éteint la nuit']
     ] },
     sections: [
@@ -326,8 +328,19 @@ export const choiceGuides = [
         'Home Assistant OS s’installe sur la plupart des machines Intel ou AMD 64 bits capables de démarrer en UEFI, ce qui concerne la majorité des ordinateurs des dix dernières années selon la documentation. Certains SSD NVMe ou disques en secteurs natifs de 4K (4Kn) ne permettent pas le démarrage : évitez-les comme support système.',
         'Un mini PC apporte plus de puissance pour la vidéosurveillance locale, l’assistant vocal local ou de nombreuses applications. En contrepartie, l’installation demande de préparer le BIOS et d’écrire l’image du système sur le disque.'
       ] },
+      { id: 'mac-mini', title: 'Chez Gérald : un Mac mini de 2012 reconverti', blocks: [
+        { type: 'p', parts: 'Gérald fait tourner Home Assistant OS sur un Mac mini Intel de fin 2012, avec 8 Go de RAM et un disque de 320 Go. macOS a été effacé : la machine ne sert plus qu’à Home Assistant, avec le SONOFF ZBDongle-P branché directement sur l’un de ses ports USB 3, sans rallonge. Elle fonctionne ainsi depuis 2024 environ, sans problème rencontré. Pourquoi un Mac mini ? Pour l’esthétique : il est rangé dans le meuble télé, où son boîtier en aluminium s’intègre mieux qu’un mini PC ordinaire.' },
+        { type: 'figure', src: '/guides/home-assistant-green-raspberry-pi-ou-mini-pc/mac-mini-meuble-tele.webp', width: 1200, height: 686,
+          alt: 'Étagère en bois d’un meuble télé : le Mac mini argenté de 2012, l’antenne de la clé Zigbee qui dépasse derrière, et une petite plante dans un pot jaune.',
+          caption: 'Le Mac mini de Gérald dans le meuble télé, où il fait tourner Home Assistant OS depuis 2024 environ. Photo : Gérald François.' },
+        { type: 'p', parts: 'Il a suivi la méthode que la documentation de Home Assistant recommande pour les PC x86-64. On démarre Ubuntu en mode d’essai depuis une clé USB, on télécharge l’image generic-x86-64 de Home Assistant OS, puis on l’écrit sur le disque interne avec l’utilitaire Disques. Il n’y a pas d’installateur : l’image remplace tout le contenu du disque, donc sauvegardez d’abord ce que vous voulez garder.' },
+        { type: 'figure', src: '/guides/home-assistant-green-raspberry-pi-ou-mini-pc/mac-mini-arriere-zbdongle-p.webp', width: 1200, height: 900,
+          alt: 'Arrière du Mac mini : câble d’alimentation, ports HDMI et Thunderbolt libres, puis un câble USB et la clé SONOFF Zigbee 3.0 USB Dongle Plus avec son antenne.',
+          caption: 'À l’arrière, la clé SONOFF ZBDongle-P est branchée directement sur un port USB 3, à côté d’un autre câble USB, sans rallonge. Le port Ethernet d’origine, hors service, reste vide : le réseau passe par un adaptateur USB. Photo : Gérald François.' },
+        { type: 'p', parts: 'Prévoyez un câble Ethernet. Chez Gérald, le Mac mini doit être relié en filaire, et la documentation demande aussi un câble pour l’installation. Le port Ethernet d’origine de son Mac mini ne fonctionne plus : il passe par un adaptateur USB-Ethernet, sans souci. Sur une machine de cet âge, c’est une solution simple si un port est hors service. La consommation n’a pas été mesurée : Apple indique seulement une puissance continue maximale de 85 W pour ce modèle, une valeur de pointe et non de repos. Ce retour vaut pour cette machine ; vérifiez qu’un autre ordinateur démarre bien en UEFI avant de l’effacer.' }
+      ] },
       { id: 'vm', title: 'Et une machine virtuelle ?', paragraphs: [
-        'Si un serveur ou un ordinateur tourne déjà en permanence chez vous, Home Assistant OS peut fonctionner dans une machine virtuelle. C’est la configuration de l’éditeur, qui utilise Home Assistant OS sur un Mac avec un dongle Zigbee. Il faut alors transmettre le port USB du dongle à la machine virtuelle et s’assurer que l’ordinateur hôte reste allumé.'
+        'Si un serveur ou un ordinateur tourne déjà en permanence chez vous, Home Assistant OS peut fonctionner dans une machine virtuelle. Il faut alors transmettre le port USB du dongle à la machine virtuelle et s’assurer que l’ordinateur hôte reste allumé.'
       ] },
       { id: 'verdict', title: 'Notre recommandation', paragraphs: [
         'Vous débutez et voulez que ça marche : Home Assistant Green, plus un dongle Zigbee si vos appareils l’exigent. Vous avez un Raspberry Pi 4 ou 5 dans un tiroir : commencez avec lui, vous pourrez migrer plus tard grâce aux sauvegardes. Vous visez la vidéo locale ou un grand nombre d’intégrations : un mini PC x86-64.',
@@ -341,7 +354,8 @@ export const choiceGuides = [
       { label: 'Home Assistant — Green : caractéristiques', url: haGreen },
       { label: 'Home Assistant — installation sur Raspberry Pi', url: haRpi },
       { label: 'Home Assistant — installation sur x86-64', url: haX86 },
-      { label: 'Home Assistant — installation dans une machine virtuelle', url: 'https://www.home-assistant.io/installation/linux/' }
+      { label: 'Home Assistant — installation dans une machine virtuelle', url: 'https://www.home-assistant.io/installation/linux/' },
+      { label: 'Apple — caractéristiques du Mac mini (fin 2012)', url: appleMacMini2012 }
     ]
   },
   {

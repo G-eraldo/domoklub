@@ -45,7 +45,7 @@ export const faqs = {
   ],
   'installer-home-assistant': [
     { q: 'Quelle installation de Home Assistant choisir ?', a: 'Home Assistant OS, recommandé pour la plupart des utilisateurs : il gère les mises à jour et les applications. Home Assistant Container convient si vous gérez déjà Docker.' },
-    { q: 'Peut-on installer Home Assistant sur un Mac ou un PC Windows ?', a: 'Oui, dans une machine virtuelle. L’ordinateur doit rester allumé en permanence.' }
+    { q: 'Peut-on installer Home Assistant sur un Mac ou un PC Windows ?', a: 'Oui, dans une machine virtuelle, sur un ordinateur allumé en permanence. Sur un Mac Intel, on peut aussi remplacer macOS par Home Assistant OS, comme l’éditeur sur un Mac mini de 2012.' }
   ],
   'installer-zigbee2mqtt': [
     { q: 'Zigbee2MQTT a-t-il besoin d’un broker MQTT ?', a: 'Oui. Mosquitto est le broker recommandé par le projet ; sur Home Assistant OS, il s’installe comme application.' },
