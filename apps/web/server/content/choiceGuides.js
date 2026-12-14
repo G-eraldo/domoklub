@@ -330,8 +330,8 @@ export const choiceGuides = [
       ] },
       { id: 'mac-mini', title: 'Chez Gérald : un Mac mini de 2012 reconverti', blocks: [
         { type: 'p', parts: 'Gérald fait tourner Home Assistant OS sur un Mac mini Intel de fin 2012, avec 8 Go de RAM et un disque de 320 Go. macOS a été effacé : la machine ne sert plus qu’à Home Assistant, avec le SONOFF ZBDongle-P branché directement sur l’un de ses ports USB 3, sans rallonge. Elle fonctionne ainsi depuis 2024 environ, sans problème rencontré. Pourquoi un Mac mini ? Pour l’esthétique : il est rangé dans le meuble télé, où son boîtier en aluminium s’intègre mieux qu’un mini PC ordinaire.' },
-        { type: 'figure', src: '/guides/home-assistant-green-raspberry-pi-ou-mini-pc/mac-mini-meuble-tele.webp', width: 900, height: 1200,
-          alt: 'Meuble télé en bois : le Mac mini argenté de 2012 sur l’étagère du haut, l’antenne de la clé Zigbee dépassant derrière, à côté d’une petite plante ; une console de jeux sur l’étagère du bas.',
+        { type: 'figure', src: '/guides/home-assistant-green-raspberry-pi-ou-mini-pc/mac-mini-meuble-tele.webp', width: 1200, height: 686,
+          alt: 'Étagère en bois d’un meuble télé : le Mac mini argenté de 2012, l’antenne de la clé Zigbee qui dépasse derrière, et une petite plante dans un pot jaune.',
           caption: 'Le Mac mini de Gérald dans le meuble télé, où il fait tourner Home Assistant OS depuis 2024 environ. Photo : Gérald François.' },
         { type: 'p', parts: 'Il a suivi la méthode que la documentation de Home Assistant recommande pour les PC x86-64. On démarre Ubuntu en mode d’essai depuis une clé USB, on télécharge l’image generic-x86-64 de Home Assistant OS, puis on l’écrit sur le disque interne avec l’utilitaire Disques. Il n’y a pas d’installateur : l’image remplace tout le contenu du disque, donc sauvegardez d’abord ce que vous voulez garder.' },
         { type: 'figure', src: '/guides/home-assistant-green-raspberry-pi-ou-mini-pc/mac-mini-arriere-zbdongle-p.webp', width: 1200, height: 900,
