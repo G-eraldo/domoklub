@@ -2,3 +2,9 @@ packages:
   - 'apps/*'
 allowBuilds:
   esbuild: true
+overrides:
+  tar: ^8.0.2
+  minimatch: ^11.0.10
+  cross-spawn: ^7.1.2
+  terser: ^5.51.3
+  node-forge: ^1.4.4
