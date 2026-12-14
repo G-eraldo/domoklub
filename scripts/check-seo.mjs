@@ -501,6 +501,14 @@ try {
   for (const path of contentPaths) {
     assert.ok(sitemap.includes(`<loc>https://domoklub.fr${path}</loc><lastmod>`), `${path}: sitemap et lastmod`)
   }
+  // Pages de liste : lastmod = contenu listé le plus récent. Pages fixes : volontairement sans lastmod.
+  for (const path of ['/', '/guides', '/comparatifs', '/produits', '/themes/eclairage', '/themes/zigbee', '/themes/energie', '/themes/securite', '/themes/home-assistant', '/themes/matter']) {
+    const entry = sitemap.match(new RegExp(`<loc>https://domoklub\\.fr${path === '/' ? '/' : path}</loc>(<lastmod>[^<]+</lastmod>)?`))
+    assert.ok(entry?.[1], `${path}: sitemap et lastmod de la page de liste`)
+  }
+  for (const path of ['/methodologie', '/a-propos', '/affiliation', '/newsletter']) {
+    assert.ok(sitemap.includes(`<loc>https://domoklub.fr${path}</loc></url>`), `${path}: page fixe sans lastmod inventé`)
+  }
   assert.ok(!sitemap.includes('/recherche') && !sitemap.includes('/comparer'), 'pages utilitaires hors sitemap')
   for (const path of ['/recherche', '/comparer']) assert.equal(meta(await page(path), 'robots'), 'noindex,follow', `${path}: noindex visible`)
   const robots = await page('/robots.txt')
