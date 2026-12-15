@@ -16,7 +16,7 @@ les audits dans [`docs/seo/audits/`](../docs/seo/audits/).
 ## Maintenant
 
 - [x] GA4 : `affiliate_click` événement clé + dimensions Marchand, Emplacement du lien, Produit (portée événement), vérifié le 15/12. Premier clic marchand pas encore reçu.
-- [ ] Nouveau guide : volets roulants Zigbee dans Home Assistant (retour d'usage des 12 MINI-ZBRBS).
+- [x] Guide publié : `/guides/volets-roulants-zigbee-home-assistant` (15/12), deux captures Zigbee2MQTT de Gérald ; fiche MINI-ZBRBS corrigée (souci du mode pulse). Fin décembre : confirmer qu'aucun volet ne repasse « indisponible », sinon mettre le guide à jour.
   - Notes de Gérald (15/12) : depuis juillet 2026 ; moteurs d'origine, marque inconnue ; modules dans une boîte à côté du coffre, câblés par lui sans souci ; inters muraux à position fixe tous conservés ; étalonnage Z2M facile et fiable ; pilotage HomeKit/Siri via HomeKit Bridge ; scène « tout ouvrir / tout fermer ».
   - Souci : 2 volets sur 12 (Petite fenêtre, Chambre) réagissent mal à l'inter, passent indisponibles, à réappairer parfois. Ce sont les 2 seuls en `external_trigger_mode: pulse` (les 10 autres en `edge`). Hypothèse : `pulse` attend un poussoir. 15/12 : les 2 passés en `edge` par Gérald, les volets répondent nettement mieux. À confirmer sur quelques jours (plus de passage « indisponible » ?).
   - Photos : pas celles des avis Amazon (droits). Attendre des photos personnelles (module en place, réglage Z2M, carte réseau).

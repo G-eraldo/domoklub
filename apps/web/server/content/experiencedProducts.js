@@ -113,10 +113,10 @@ export const experiencedProducts = [
     'Micromodule Zigbee pour motorisation de volet roulant. Zigbee2MQTT expose ouverture, fermeture et position après calibration.',
     'Pour piloter un volet motorisé avec Zigbee. Vérifiez le type de moteur, sa charge et la place disponible avant achat.',
     ['Commande de position en pourcentage : calibration du trajet nécessaire dans Zigbee2MQTT.', 'Charge moteur maximale de 1 A selon SONOFF.', 'Module secteur : installation électrique à réaliser selon la notice.'],
-    usage('Douze modules installés : ils pilotent tous les volets roulants de la maison de Gérald (chambre, cuisine, salon, bureau, salle de bain, cellier, baies et fenêtres coulissantes), sous Zigbee2MQTT.', 'Fonctionne bien dans son installation ; aucun problème rencontré à ce jour.'),
+    usage('Douze modules installés depuis juillet 2026 : ils pilotent tous les volets roulants de la maison de Gérald (chambre, cuisine, salon, bureau, salle de bain, cellier, baies et fenêtres coulissantes), sous Zigbee2MQTT, avec les interrupteurs muraux conservés.', 'Fonctionne bien dans son installation. Deux volets réagissaient mal à l’interrupteur et se déconnectaient : leur module était en mode « pulse » (bouton poussoir) au lieu de « edge » (interrupteur à position fixe). Corrigé le 15 décembre 2026.'),
     { 'Radio': spec('Zigbee 3.0', blindManual), 'Charge moteur': spec('1 A max.', blindManual), 'Dimensions': spec('39,5 × 33 × 16,8 mm', blindManual) },
     { 'Zigbee2MQTT': compatible('confirmed', blindZ2m) },
-    ['modules-zigbee-pour-debuter', 'interrupteur-zigbee-avec-ou-sans-neutre', 'zha-ou-zigbee2mqtt'],
+    ['volets-roulants-zigbee-home-assistant', 'modules-zigbee-pour-debuter', 'interrupteur-zigbee-avec-ou-sans-neutre', 'zha-ou-zigbee2mqtt'],
     [{ label: 'SONOFF — manuel MINI-ZBRBS', url: blindManual }, { label: 'Zigbee2MQTT — MINI-ZBRBS', url: blindZ2m }]
   ),
   base(
@@ -289,7 +289,7 @@ const editorialSections = {
       'Le module est compact, mais il faut aussi prendre en compte les conducteurs et l’espace dans la boîte. Comme pour tout équipement de volet alimenté sur secteur, l’installation doit suivre la notice du fabricant.'
     ] },
     { title: 'Ce que couvre l’avis', paragraphs: [
-      'Avec douze exemplaires installés, c’est l’appareil le plus représenté chez Gérald : tous ses volets roulants passent par un MINI-ZBRBS piloté par Zigbee2MQTT, sans incident signalé. Il lui attribue la note de 5/5. Les moteurs et la précision de position obtenue ne sont pas documentés.'
+      'Avec douze exemplaires installés, c’est l’appareil le plus représenté chez Gérald : tous ses volets roulants passent par un MINI-ZBRBS piloté par Zigbee2MQTT. Le seul souci venait d’un réglage : deux modules en mode « pulse » avec des interrupteurs à position fixe. Il lui attribue la note de 5/5. Les moteurs et la précision de position obtenue ne sont pas documentés.'
     ] }
   ],
   'lixee-zlinky-tic': [
@@ -354,7 +354,7 @@ experiencedProducts.find(product => product.slug === 'sonoff-zbdongle-p').update
 // (appareils visibles dans son installation Zigbee2MQTT). Orb Socket et Aqara G410 restent sans note.
 const ratings = {
   'sonoff-zbdongle-p': 'Coordinateur de tout le réseau depuis juin 2025, mise en service immédiate et aucun incident.',
-  'sonoff-mini-zbrbs': 'Douze volets pilotés au quotidien, sans incident signalé.',
+  'sonoff-mini-zbrbs': 'Douze volets pilotés au quotidien ; vérifier le mode d’interrupteur à la pose.',
   'sonoff-zbmini-r2': 'Quatre circuits d’éclairage pilotés au quotidien, sans incident signalé.',
   'sonoff-zbminil2-e': 'Éclairage du garage piloté sans neutre, sans incident signalé.',
   'nodon-sin-4-1-20': 'Commande du portail fiable, sans dysfonctionnement rapporté.',

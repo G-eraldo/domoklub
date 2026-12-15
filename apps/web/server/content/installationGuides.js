@@ -137,5 +137,63 @@ export const installationGuides = [
       { label: 'Zigbee2MQTT — autoriser l’association', url: 'https://www.zigbee2mqtt.io/guide/usage/pairing_devices.html' },
       { label: 'Zigbee2MQTT — FAQ et migration', url: 'https://www.zigbee2mqtt.io/guide/faq/' }
     ]
+  },
+  {
+    // Retour d'usage de Gérald (12 MINI-ZBRBS depuis juillet 2026), recueilli le 15/12/2026 ; captures de son Zigbee2MQTT.
+    documentId: 'local-guide-volets-roulants-zigbee-home-assistant', editorialStatus: 'approved',
+    publishedAt: '2026-12-15T14:00:00+01:00', updatedAt: '2026-12-15T14:00:00+01:00', type: 'guide', topic: 'zigbee', slug: 'volets-roulants-zigbee-home-assistant',
+    title: 'Volets roulants Zigbee dans Home Assistant : 12 modules SONOFF chez moi',
+    seoTitle: 'Volet roulant Zigbee et Home Assistant · DomoKlub',
+    excerpt: 'Câblage, appairage, étalonnage et le réglage d’interrupteur qui faisait décrocher deux volets : retour sur 12 modules SONOFF MINI-ZBRBS sous Zigbee2MQTT.',
+    intro: 'Tous les volets roulants de la maison de Gérald passent par un module SONOFF MINI-ZBRBS piloté par Zigbee2MQTT : douze modules, en service depuis juillet 2026. Les interrupteurs muraux sont restés en place, l’étalonnage s’est fait sans difficulté et les volets répondent à Siri. Un seul vrai piège est apparu : le mode d’interrupteur réglé dans le module. Mal choisi, il rend le volet capricieux, jusqu’à le faire disparaître de Home Assistant.',
+    decisionTable: { title: 'Ce module convient-il à votre volet ?', columns: ['Votre volet', 'Solution', 'À vérifier'], rows: [
+      ['Motorisé, commandé par un interrupteur montée/descente filaire', 'Un module MINI-ZBRBS par volet', 'Neutre disponible, moteur de 1 A maximum, place dans la boîte'],
+      ['Motorisé, commandé uniquement par une télécommande radio', 'Le module filaire ne s’applique pas', 'Protocole du moteur et intégration Home Assistant correspondante'],
+      ['Manuel (sangle ou manivelle)', 'Motoriser d’abord le volet', 'Le moteur choisi et son câblage']
+    ] },
+    sections: [
+      { id: 'materiel', title: 'Ce qu’il faut avant de commencer', paragraphs: [
+        'Il faut un réseau Zigbee déjà en place : un coordinateur, comme le SONOFF ZBDongle-P utilisé chez Gérald, et Zigbee2MQTT ou ZHA dans Home Assistant. Le MINI-ZBRBS figure dans la liste des appareils pris en charge par Zigbee2MQTT. Ce guide s’appuie sur Zigbee2MQTT, le logiciel utilisé ici.',
+        'Comptez un module par volet. Selon SONOFF, il accepte des moteurs de 100 à 240 V jusqu’à 1 A, demande un neutre et mesure 39,5 × 33 × 16,8 mm. Chez Gérald, les moteurs sont ceux d’origine de la maison, dont la marque n’a pas été relevée : les douze ont fonctionné avec le module.'
+      ] },
+      { id: 'cablage', title: 'Le câblage, interrupteur mural conservé', paragraphs: [
+        'Le module a six bornes : N (neutre), L (phase), L out1 et L out2 vers les deux fils de commande du moteur, puis S1 (montée) et S2 (descente) pour l’interrupteur mural. L’interrupteur existant reste donc utilisable en plus de Home Assistant. Chez Gérald, les douze interrupteurs ont été gardés, et chaque module est logé dans une boîte à côté du coffre du volet.',
+        'Si le volet descend quand on appuie sur « montée », SONOFF indique de couper le courant puis d’inverser les fils L out1 et L out2. Coupez toujours le circuit au tableau avant d’intervenir : SONOFF recommande une pose par un électricien. Gérald a câblé lui-même ses modules, sans difficulté particulière.'
+      ] },
+      { id: 'appairage-etalonnage', title: 'Appairage et étalonnage dans Zigbee2MQTT', blocks: [
+        { type: 'p', parts: 'Ouvrez l’appairage dans Zigbee2MQTT, puis maintenez le bouton du module environ 5 secondes. Une fois le module en place, la documentation de Zigbee2MQTT indique aussi qu’on peut l’appairer depuis l’interrupteur mural, en l’actionnant rapidement plusieurs fois. Le volet apparaît ensuite dans Home Assistant comme un volet avec ouverture, fermeture, arrêt et position.' },
+        { type: 'p', parts: 'La position en pourcentage n’est disponible qu’après l’étalonnage de la course du moteur. Dans l’onglet Exposes du module, l’action « Motor travel calibration » propose start_automatic : le module fait faire au volet une course complète et mesure le temps. Le mode manuel (start_manual) demande d’ouvrir entièrement le volet, de valider, puis de valider à nouveau une fois le volet fermé. Chez Gérald, l’étalonnage a été simple et la position reste juste depuis.' },
+        { type: 'figure', src: '/guides/volets-roulants-zigbee-home-assistant/z2m-reglages-volet-salon.webp', width: 1200, height: 1191,
+          alt: 'Onglet Exposes du volet du salon dans Zigbee2MQTT : boutons OPEN, CLOSE, STOP, position à 100 %, étalonnage « Calibrated », mode de déclenchement externe sur edge et qualité de liaison de 224.',
+          caption: 'Le volet du salon de Gérald dans Zigbee2MQTT : étalonnage terminé, mode « edge » adapté à un interrupteur à position fixe. Capture : Gérald François.' }
+      ] },
+      { id: 'mode-interrupteur', title: 'Le piège : le mode d’interrupteur du module', paragraphs: [
+        'Le module doit savoir quel type d’interrupteur est branché sur S1 et S2. Zigbee2MQTT l’affiche sous le nom « External trigger mode », avec quatre valeurs : edge, pulse, following(off) et following(on). Selon la notice SONOFF, edge correspond à l’interrupteur de volet à trois positions, qui reste enfoncé en haut ou en bas ; c’est le réglage d’usine. Pulse correspond au bouton poussoir, qui revient au centre quand on le lâche.',
+        'Chez Gérald, dix modules étaient en edge et deux en pulse, alors que tous ses interrupteurs sont à position fixe. Ce sont précisément les deux volets qui posaient problème : réaction aléatoire à l’interrupteur, volet indisponible dans Home Assistant, et parfois un nouvel appairage nécessaire. La notice explique une cause probable : trois appuis courts sur le bouton du module font passer au mode suivant, ce qui peut arriver pendant la pose.',
+        'Le 15 décembre, les deux modules ont été repassés en edge depuis l’onglet Exposes de Zigbee2MQTT. Les volets ont aussitôt répondu nettement mieux ; l’absence de nouvelle déconnexion reste à confirmer sur la durée. Avant d’accuser le réseau ou le moteur, vérifiez donc ce réglage sur chaque module.'
+      ] },
+      { id: 'reseau', title: 'Douze modules qui renforcent le réseau Zigbee', blocks: [
+        { type: 'p', parts: 'Alimenté sur secteur, chaque MINI-ZBRBS relaie aussi le signal Zigbee : SONOFF le présente comme un répéteur. Avec un module par fenêtre, le maillage couvre toute la maison. La carte du réseau de Zigbee2MQTT le montre : plusieurs volets communiquent entre eux avant de rejoindre le coordinateur.' },
+        { type: 'figure', src: '/guides/volets-roulants-zigbee-home-assistant/z2m-carte-reseau-volets.webp', width: 1200, height: 1488,
+          alt: 'Carte du réseau Zigbee2MQTT de Gérald : le coordinateur en jaune, les volets et autres routeurs en bleu, les capteurs à pile en vert, reliés par des liens annotés de leur qualité de signal.',
+          caption: 'Carte du réseau Zigbee de Gérald dans Zigbee2MQTT. En bleu, les routeurs, dont les douze volets ; en vert, les appareils à pile ; en jaune, le coordinateur. Capture : Gérald François.' },
+        { type: 'p', parts: [ 'Si un volet éloigné répond mal, regardez d’abord la qualité de liaison (linkquality) dans Zigbee2MQTT, puis suivez notre guide pour ', { text: 'améliorer la portée du réseau Zigbee', to: '/guides/ameliorer-portee-reseau-zigbee' }, '.' ] }
+      ] },
+      { id: 'usage', title: 'Au quotidien : Siri et une scène « tout fermer »', paragraphs: [
+        'Zigbee2MQTT crée automatiquement une entité volet dans Home Assistant pour chaque module. Gérald les expose à l’application Maison d’Apple avec l’intégration HomeKit Bridge de Home Assistant : chaque volet se commande alors par Siri ou depuis l’iPhone.',
+        'Son usage principal est une scène qui ouvre ou ferme tous les volets d’un coup. Les interrupteurs muraux restent disponibles pour une commande pièce par pièce. Avec la position étalonnée, d’autres automatisations restent possibles, comme une fermeture partielle aux heures chaudes ou une ouverture au lever du soleil.'
+      ] },
+      { id: 'limites', title: 'Ce que ce retour ne couvre pas', paragraphs: [
+        'Ce retour porte sur cinq mois d’usage et douze volets d’une même maison. La marque des moteurs n’a pas été relevée et la précision de la position n’a pas été mesurée. La charge maximale de 1 A est celle annoncée par SONOFF : vérifiez la plaque de votre moteur avant l’achat.'
+      ] }
+    ],
+    relatedProducts: ['sonoff-mini-zbrbs', 'sonoff-zbdongle-p'],
+    relatedArticles: ['installer-zigbee2mqtt', 'interrupteur-zigbee-avec-ou-sans-neutre', 'ameliorer-portee-reseau-zigbee', 'zha-ou-zigbee2mqtt'],
+    sources: [
+      { label: 'SONOFF — manuel du MINI-ZBRBS (bornes, types d’interrupteur, sens du moteur)', url: 'https://support.sonoff.tech/mini-zbrbs-usermanual/' },
+      { label: 'Zigbee2MQTT — MINI-ZBRBS (appairage, étalonnage, mode de déclenchement)', url: 'https://www.zigbee2mqtt.io/devices/MINI-ZBRBS.html' },
+      { label: 'Zigbee2MQTT — découverte Home Assistant', url: 'https://www.zigbee2mqtt.io/guide/usage/integrations/home_assistant.html' },
+      { label: 'Home Assistant — HomeKit Bridge', url: 'https://www.home-assistant.io/integrations/homekit/' }
+    ]
   }
 ]
