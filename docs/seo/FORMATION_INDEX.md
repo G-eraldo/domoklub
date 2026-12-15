@@ -1,7 +1,7 @@
 # Formation SEO et affiliation — index de travail
 
 Source : 125 captures `SCR-*.png` dans `/Users/geraldo/Documents/formation seo/`.
-L'inventaire exhaustif des noms de fichiers est dans `SUPPORTS_INVENTAIRE.txt`.
+L'inventaire exhaustif des noms de fichiers est dans `../archive/SUPPORTS_INVENTAIRE.txt`.
 Les captures contiennent une formation de 12 modules. Cet index résume les
 passages consultés utiles à DomoKlub ; il ne reproduit pas le cours.
 
@@ -44,8 +44,8 @@ passages consultés utiles à DomoKlub ; il ne reproduit pas le cours.
 - Les captures de la formation ne sont pas copiées dans le projet ; seuls leurs
   noms et résumés nécessaires à la traçabilité sont conservés ici.
 - Avant les workflows de recherche de mots-clés, briefs, audit et suivi SEO,
-  consulter `CHECKLIST_FORMATION_2026-11-17.md` et compléter les données réelles de Search Console et Domadoo.
+  consulter `../archive/CHECKLIST_FORMATION_2026-11-17.md` et compléter les données réelles de Search Console et Domadoo.
 
 ## Reprise des captures « prompts » et « checklists » du 17 novembre
 
-La grille de couverture, les dix requêtes examinées, les trois pages concurrentes, la carte de 30 sujets et les données économiques manquantes sont consignées dans `CHECKLIST_FORMATION_2026-11-17.md`. Les prompts de la formation ont été utilisés comme **méthodes de travail** : lecture de la SERP, regroupement par intention, rédaction contrainte aux sources, relecture critique, fiche produit maître et diagnostic de conversion. Leurs exemples chiffrés et injonctions de format ne sont pas des faits DomoKlub.
+La grille de couverture, les dix requêtes examinées, les trois pages concurrentes, la carte de 30 sujets et les données économiques manquantes sont consignées dans `../archive/CHECKLIST_FORMATION_2026-11-17.md`. Les prompts de la formation ont été utilisés comme **méthodes de travail** : lecture de la SERP, regroupement par intention, rédaction contrainte aux sources, relecture critique, fiche produit maître et diagnostic de conversion. Leurs exemples chiffrés et injonctions de format ne sont pas des faits DomoKlub.

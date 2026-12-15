@@ -17,7 +17,7 @@
 | /mentions-legales | apps/web/app/pages/mentions-legales.vue | Non |
 | /confidentialite | apps/web/app/pages/confidentialite.vue | Non |
 | /cookies | apps/web/app/pages/cookies.vue | Non |
-| /newsletter | apps/web/app/pages/newsletter.vue | Non tant que le service est inactif |
+| /newsletter | apps/web/app/pages/newsletter.vue | Oui |
 | /robots.txt | apps/web/server/routes/robots.txt.get.js | Piloté par NUXT_PUBLIC_SITE_LIVE |
 | /sitemap.xml | apps/web/server/routes/sitemap.xml.get.js | Vide hors mode live |
 | /api/public/* | apps/web/server/api/public/*.get.js | Données pour les pages |
