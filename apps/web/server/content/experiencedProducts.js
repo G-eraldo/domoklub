@@ -83,8 +83,8 @@ export const experiencedProducts = [
   ),
   base(
     'aqara-g410-select', 'Aqara Doorbell Camera Hub G410 Select', 'Aqara', 'Sonnette vidéo',
-    'Aqara G410 Select : avis sonnette vidéo HomeKit · DomoKlub',
-    'Avis personnel sur la sonnette vidéo intelligente Aqara G410 Select utilisée avec HomeKit : liaison avec le carillon, alimentation, vidéo et limites observées.',
+    'Sonnette vidéo Aqara G410 : avis avec HomeKit · DomoKlub',
+    'Sonnette vidéo intelligente Aqara G410 Select au quotidien avec HomeKit : vidéo 2K, piles ou filaire, RTSP local, et la limite de portée du carillon observée vers 10 m.',
     'Sonnette vidéo 2K avec carillon et fonctions de hub. Gérald l’utilise avec HomeKit et signale une limite de distance dans son logement.',
     'Pour une entrée équipée de HomeKit. Prévoyez une position du carillon qui conserve une liaison fiable avec la sonnette.',
     ['Dans l’installation de Gérald, la liaison avec le carillon devient problématique vers 10 m ; ce n’est pas une portée maximale universelle.', 'Le flux RTSP annoncé par Aqara exige une alimentation filaire de la sonnette.', 'Les fonctions disponibles dans Home Assistant diffèrent de celles de HomeKit et dépendent du mode d’intégration.'],

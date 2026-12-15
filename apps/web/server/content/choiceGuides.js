@@ -509,8 +509,8 @@ export const choiceGuides = [
     "topic": "energie",
     "slug": "zlinky-ou-shelly-pro-3em",
     "title": "ZLinky ou Shelly Pro 3EM : quel matériel pour suivre sa consommation ?",
-    "seoTitle": "ZLinky ou Shelly Pro 3EM : lequel choisir ? · DomoKlub",
-    "excerpt": "ZLinky TIC ou Shelly Pro 3EM pour suivre sa consommation : ce que chacun mesure, la cadence, Tempo, le solaire et l'installation au tableau.",
+    "seoTitle": "ZLinky ou Shelly Pro 3EM pour son Linky ? · DomoKlub",
+    "excerpt": "ZLinky sans électricien ou Shelly Pro 3EM au tableau ? Ce que chacun mesure dans Home Assistant, Tempo, solaire et batterie : le bon choix selon votre Linky.",
     "intro": [
       "Le ",
       { "text": "ZLinky", "href": "https://www.domadoo.fr/fr/eco-energie/7492-lixee-module-tic-vers-zigbee-30-pour-compteur-linky-v2-zlinky-v4000-0014-3770014375179.html?domid=159" },
@@ -1393,9 +1393,9 @@ export const choiceGuides = [
     "disclosureInHero": true,
     "heroDisclosure": "Ce guide contient un lien affilié vers Amazon. Un achat par ce lien peut rémunérer DomoKlub, sans surcoût pour vous.",
     "title": "Caméra Tapo dans Home Assistant, sans abonnement : mon test",
-    "seoTitle": "Caméra Tapo Home Assistant sans abonnement : test · DomoKlub",
+    "seoTitle": "Tapo dans Home Assistant sans abonnement · DomoKlub",
     "ogImage": {"src": "/guides/camera-tapo-home-assistant-sans-abonnement/vue-de-jour-home-assistant-anonymisee.webp", "width": 1200, "height": 1026, "alt": "Vue en direct depuis la fiche de la caméra dans Home Assistant, avec le flux anonymisé."},
-    "excerpt": "Tapo C520WS dans Home Assistant sans abonnement : ONVIF, microSD, mouvement reçu environ 4 s après la détection (deux essais). Reolink en alternative.",
+    "excerpt": "Ma Tapo C520WS tourne dans Home Assistant sans Tapo Care : flux local, ONVIF, clips sur microSD, mouvement reçu en 4 s environ (deux essais). Reolink en alternative.",
     "intro": "Ma Tapo C520WS V2 fonctionne dans Home Assistant sans Tapo Care. Le direct dans Home Assistant passe par le réseau local, les événements arrivent par ONVIF et les clips sont stockés sur la carte microSD. Sur deux essais, Home Assistant a reçu le mouvement environ 4 secondes après la détection par la caméra. Home Assistant envoie la commande d'allumage dès la réception de l'événement. Si vous voulez un enregistreur séparé, Reolink est l'alternative documentée, mais je ne l'ai pas testée.",
     "sections": [
       {
