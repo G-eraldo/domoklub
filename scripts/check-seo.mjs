@@ -350,7 +350,7 @@ try {
         const faqHtml = html.slice(html.indexOf('id="questions-frequentes"'), html.indexOf('class="final-note"'))
         assert.equal((faqHtml.match(/<h3>[^<]+\?<\/h3>/g) || []).length, 6, `${path}: six questions de FAQ en h3, sans FAQPage`)
         // Corrections du 11/12 : meta exacte, 4 s toujours rapportées aux deux essais, plus d'« instantané », installation en 4 étapes, image de partage.
-        assert.equal(meta(html, 'description'), "Tapo C520WS dans Home Assistant sans abonnement : ONVIF, microSD, mouvement reçu environ 4 s après la détection (deux essais). Reolink en alternative.", `${path}: meta description exacte`)
+        assert.equal(meta(html, 'description'), "Ma Tapo C520WS tourne dans Home Assistant sans Tapo Care : flux local, ONVIF, clips sur microSD, mouvement reçu en 4 s environ (deux essais). Reolink en alternative.", `${path}: meta description exacte`)
         const text = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'")
         const fourSeconds = [...text.matchAll(/[^.]*\b4 (?:s|secondes)\b[^.]*\./g)].map(match => match[0])
         assert.ok(fourSeconds.length >= 3 && fourSeconds.every(sentence => /deux essais/.test(sentence)) && !/instantan/i.test(text), `${path}: 4 s rapportées aux deux essais, aucun « instantané »`)
