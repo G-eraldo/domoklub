@@ -39,7 +39,9 @@ for (const offer of launchOffers) {
   }
 }
 
-for (const product of expectedProducts) for (const merchant of ['Domadoo']) if (!seenProducts.has(`${merchant}:${product}`)) errors.push(`Offre ${merchant} manquante : ${product}`)
+// Domadoo ne vend plus Philips Hue (contrôle du 15/12/2026) : ces fiches n'ont qu'une offre Amazon.
+const withoutDomadoo = new Set(['local-philips-hue-motion-sensor', 'local-philips-hue-dimmer-switch', 'local-philips-hue-white-color-e27'])
+for (const product of expectedProducts) if (!withoutDomadoo.has(product) && !seenProducts.has(`Domadoo:${product}`)) errors.push(`Offre Domadoo manquante : ${product}`)
 
 if (errors.length) {
   for (const error of errors) console.error(error)
