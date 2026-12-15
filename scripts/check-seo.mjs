@@ -437,9 +437,12 @@ try {
         assert.ok(html.includes('og:image" content="https://domoklub.fr/og-default.jpg'), `${path}: visuel de partage générique`)
       }
       assert.ok(scripts.some(schema => schema['@graph']?.some(entity => entity['@type'] === 'BreadcrumbList')), `${path}: fil d’Ariane JSON-LD`)
-      assert.ok(html.includes('Lien affilié'), `${path}: signalement affilié`)
-      assert.ok(/rel="[^"]*sponsored[^"]*"/i.test(html), `${path}: rel sponsored`)
       const product = launchProducts.find(item => `/produits/${item.slug}` === path)
+      // Fiches Hue : offre Amazon seulement, absente ici faute d'AMAZON_PARTNER_TAG.
+      if (launchOffers.some(offer => offer.productDocumentId === product.documentId && offer.merchantName !== 'Amazon')) {
+        assert.ok(html.includes('Lien affilié'), `${path}: signalement affilié`)
+        assert.ok(/rel="[^"]*sponsored[^"]*"/i.test(html), `${path}: rel sponsored`)
+      }
       const photo = productImages[product.slug]
       assert.ok(photo?.src, `${path}: image mappée`)
       const imageResponse = await fetch(`${base}${photo.src}`)

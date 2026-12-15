@@ -139,7 +139,6 @@ const zlinkyZ2m = 'https://www.zigbee2mqtt.io/devices/ZLinky_TIC.html'
 const zlinkyDoc = 'https://github.com/fairecasoimeme/Zlinky_TIC'
 const zlinkyShop = 'https://www.domadoo.fr/fr/eco-energie/7492-lixee-module-tic-vers-zigbee-30-pour-compteur-linky-v2-zlinky-v4000-0014-3770014375179.html'
 const dimmerZ2m = 'https://www.zigbee2mqtt.io/devices/929002398602.html'
-const dimmerShop = 'https://www.domadoo.fr/fr/telecommandes-badges-claviers-a-code/6848-philips-hue-telecommande-zigbee-dimmer-switch-8719514274617.html'
 const motionZ2m = 'https://www.zigbee2mqtt.io/devices/9290012607.html'
 const motionShop = 'https://www.domadoo.fr/fr/objets-communicants/3889-philips-detecteur-de-mouvement-intelligent-hue-motion-sensor-8718696595190.html'
 const bulbZ2m = 'https://www.zigbee2mqtt.io/devices/9290012573A.html'
@@ -180,12 +179,12 @@ experiencedProducts.push(
     'Avis personnel sur le détecteur de mouvement Philips Hue utilisé sans pont Hue, avec Zigbee2MQTT : présence, luminosité, température et limites.',
     'Détecteur de mouvement intérieur à piles qui remonte aussi la luminosité et la température. Il fonctionne avec Zigbee2MQTT sans pont Hue.',
     'Pour allumer automatiquement une pièce de passage comme un garage ou un couloir, avec un seuil de luminosité pour éviter d’éclairer en plein jour.',
-    ['Usage intérieur selon le marchand.', 'Fonctionne sur deux piles AAA ; leur autonomie n’a pas été mesurée ici.', 'Domadoo signale cette référence indisponible lors de notre contrôle ; Philips commercialise une génération plus récente.'],
+    ['Usage intérieur selon le marchand.', 'Fonctionne sur deux piles AAA ; leur autonomie n’a pas été mesurée ici.', 'Ce modèle n’est plus vendu chez Domadoo, qui ne propose plus Philips Hue (contrôle du 15 décembre 2026) ; le lien d’achat renvoie vers la génération actuelle.'],
     usage('Installé dans le garage de Gérald (« Détecteur garage » dans Zigbee2MQTT), relié directement à son coordinateur, sans pont Hue.', 'Détection fiable pour l’éclairage du garage ; aucun problème rencontré.'),
     { 'Modèle': spec('9290012607', motionZ2m), 'Piles': spec('2 × AAA', motionZ2m), 'Mesures': spec('Mouvement, luminosité, température', motionZ2m), 'Usage': spec('Intérieur', motionShop) },
     { 'Zigbee2MQTT': compatible('confirmed', motionZ2m) },
     ['zha-ou-zigbee2mqtt', 'ameliorer-portee-reseau-zigbee'],
-    [{ label: 'Zigbee2MQTT — Hue motion sensor 9290012607', url: motionZ2m }, { label: 'Domadoo — fiche Hue Motion Sensor', url: motionShop }]
+    [{ label: 'Zigbee2MQTT — Hue motion sensor 9290012607', url: motionZ2m }]
   ),
   base(
     'philips-hue-dimmer-switch', 'Philips Hue Dimmer Switch', 'Philips Hue', 'Télécommande Zigbee',
@@ -193,12 +192,12 @@ experiencedProducts.push(
     'Avis personnel sur la télécommande Philips Hue Dimmer Switch (929002398602) utilisée sans pont Hue avec Zigbee2MQTT : boutons, pile et automatisations.',
     'Télécommande murale à quatre boutons, aimantée sur son support. Avec Zigbee2MQTT, chaque appui devient une action utilisable dans Home Assistant.',
     'Pour garder une commande physique simple dans une pièce pilotée par Home Assistant, sans percer ni tirer de câble.',
-    ['Pile CR2032 : la télécommande ne relaie pas le signal Zigbee.', 'Sans pont Hue, les actions des boutons se programment dans Home Assistant.', 'Domadoo signale cette référence indisponible lors de notre contrôle.'],
+    ['Pile CR2032 : la télécommande ne relaie pas le signal Zigbee.', 'Sans pont Hue, les actions des boutons se programment dans Home Assistant.', 'Domadoo ne vend plus Philips Hue (contrôle du 15 décembre 2026) ; le lien d’achat renvoie vers le même modèle sur Amazon.'],
     usage('Utilisée dans le réseau Zigbee2MQTT de Gérald (« Télécommande »), sans pont Hue.', 'Fonctionne bien comme commande d’éclairage ; aucun problème rencontré.'),
     { 'Modèle': spec('929002398602 (2e génération)', dimmerZ2m), 'Pile': spec('CR2032', dimmerZ2m), 'Boutons': spec('4', dimmerZ2m) },
     { 'Zigbee2MQTT': compatible('confirmed', dimmerZ2m) },
     ['zha-ou-zigbee2mqtt', 'interrupteur-zigbee-avec-ou-sans-neutre'],
-    [{ label: 'Zigbee2MQTT — Hue dimmer switch gen 2', url: dimmerZ2m }, { label: 'Domadoo — fiche Hue Dimmer Switch', url: dimmerShop }]
+    [{ label: 'Zigbee2MQTT — Hue dimmer switch gen 2', url: dimmerZ2m }]
   ),
   base(
     'philips-hue-white-color-e27', 'Philips Hue White and Color Ambiance E27', 'Philips Hue', 'Ampoule connectée',
@@ -206,18 +205,18 @@ experiencedProducts.push(
     'Avis personnel sur l’ampoule Philips Hue White and Color Ambiance E27 pilotée sans pont Hue par Zigbee2MQTT : couleurs, blancs, effets et limites.',
     'Ampoule E27 couleur et blancs réglables. Reliée directement à Zigbee2MQTT, elle expose luminosité, température de blanc, couleurs et effets.',
     'Pour un lampadaire ou une lampe d’ambiance pilotée par Home Assistant. Restez alimenté en permanence : un interrupteur coupé la rend injoignable.',
-    ['Couper l’alimentation au mur coupe aussi la radio : préférez une télécommande ou un module adapté.', 'La référence Domadoo (10 W) est une ancienne génération signalée indisponible ; les modèles actuels diffèrent.'],
+    ['Couper l’alimentation au mur coupe aussi la radio : préférez une télécommande ou un module adapté.', 'Le modèle 10 W utilisé ici n’est plus vendu ; le lien d’achat renvoie vers la génération actuelle, dont les caractéristiques diffèrent.'],
     usage('Installée dans le lampadaire de Gérald, reliée sans pont Hue à son réseau Zigbee2MQTT.', 'Rendu des couleurs et pilotage jugés excellents ; aucun problème rencontré.'),
     { 'Culot': spec('E27', bulbShop), 'Puissance': spec('10 W', bulbShop), 'Fonctions': spec('Luminosité, blancs réglables, couleurs, effets', bulbZ2m) },
     { 'Zigbee2MQTT': compatible('confirmed', bulbZ2m) },
     ['zha-ou-zigbee2mqtt', 'ameliorer-portee-reseau-zigbee'],
-    [{ label: 'Zigbee2MQTT — Hue White and Color Ambiance E27', url: bulbZ2m }, { label: 'Domadoo — fiche ampoule Hue E27', url: bulbShop }]
+    [{ label: 'Zigbee2MQTT — Hue White and Color Ambiance E27', url: bulbZ2m }]
   )
 )
 
 const usedProductOffers = [
-  ['lixee-zlinky-tic', zlinkyShop], ['nous-a7z', plugShop], ['philips-hue-motion-sensor', motionShop],
-  ['philips-hue-dimmer-switch', dimmerShop], ['philips-hue-white-color-e27', bulbShop]
+  // Hue retiré le 15/12/2026 : Domadoo ne vend plus Philips Hue, l'achat passe par Amazon (amazonOffers.js).
+  ['lixee-zlinky-tic', zlinkyShop], ['nous-a7z', plugShop]
 ].map(([slug, url]) => ({ editorialStatus: 'approved', productDocumentId: `local-${slug}`, merchantName: 'Domadoo', url: `${url}?domid=159`, active: true, checkedAt: '2026-11-27T12:00:00+01:00', expiresAt: '2027-05-27T10:00:00+02:00' }))
 
 const editorialSections = {
