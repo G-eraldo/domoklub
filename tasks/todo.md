@@ -15,9 +15,14 @@ les audits dans [`docs/seo/audits/`](../docs/seo/audits/).
 
 ## Maintenant
 
-- [ ] GA4 (interface, côté éditeur) : marquer `affiliate_click` comme événement clé ; créer les dimensions personnalisées `merchant`, `link_location`, `product_slug` (portée événement).
-- [ ] Nouveau guide : volets roulants Zigbee dans Home Assistant (retour d'usage des 12 MINI-ZBRBS). Besoin des notes et photos de Gérald.
-- [ ] Vérifier que l'ASIN B0F6CJ93GS correspond bien à la variante « G410 Select » achetée.
+- [x] GA4 : `affiliate_click` événement clé + dimensions Marchand, Emplacement du lien, Produit (portée événement), vérifié le 15/12. Premier clic marchand pas encore reçu.
+- [ ] Nouveau guide : volets roulants Zigbee dans Home Assistant (retour d'usage des 12 MINI-ZBRBS).
+  - Notes de Gérald (15/12) : depuis juillet 2026 ; moteurs d'origine, marque inconnue ; modules dans une boîte à côté du coffre, câblés par lui sans souci ; inters muraux à position fixe tous conservés ; étalonnage Z2M facile et fiable ; pilotage HomeKit/Siri via HomeKit Bridge ; scène « tout ouvrir / tout fermer ».
+  - Souci : 2 volets sur 12 (Petite fenêtre, Chambre) réagissent mal à l'inter, passent indisponibles, à réappairer parfois. Ce sont les 2 seuls en `external_trigger_mode: pulse` (les 10 autres en `edge`). Hypothèse : `pulse` attend un poussoir. Test : passer en `edge`, observer quelques jours.
+  - Photos : pas celles des avis Amazon (droits). Attendre des photos personnelles (module en place, réglage Z2M, carte réseau).
+  - Mettre à jour la fiche MINI-ZBRBS (« aucun problème ») une fois le test fait.
+- [x] ASIN G410 : la commande de Gérald est B0F6CJF9M9 (« G410 » gris), et non B0F6CJ93GS ; lien Amazon corrigé (branche `fix/g410-asin-and-notes`).
+- [ ] G410 ou G410 Select (CH-C09D, seule vendue chez Domadoo) : lire le modèle sur l'appareil ou dans Aqara Home, puis ajuster le nom de la fiche et garder ou retirer l'offre Domadoo.
 
 ## Mesure mi-janvier (ne pas retoucher ces pages avant)
 

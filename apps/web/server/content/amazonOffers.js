@@ -13,7 +13,7 @@ export const amazonOffers = [
   ['sonoff-zbmini-r2', 'B0D73LL1T3'],
   ['sonoff-orb-socket', 'B0GKNSSD4C'],
   ['nodon-sin-4-1-20', 'B09B7TBSP1'],
-  ['aqara-g410-select', 'B0F6CJ93GS'],
+  ['aqara-g410-select', 'B0F6CJF9M9'], // ASIN de la commande de Gérald (23/06/2026, G410 gris)
   ['sonoff-snzb-04p', 'B0C1G7W72B'],
   ['sonoff-mini-zbrbs', 'B0FDB663JN'],
   ['lixee-zlinky-tic', 'B0DKLDR69T'],
