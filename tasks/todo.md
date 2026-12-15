@@ -7,7 +7,7 @@ les audits dans [`docs/seo/audits/`](../docs/seo/audits/).
 ## État au 15 décembre
 
 - Site en ligne sur domoklub.fr (Dokploy, `www` → apex en 308, HTML compressé en Brotli).
-- 43 URL dans le sitemap : 12 guides, 1 comparatif, 16 fiches produits, 6 thèmes.
+- 44 URL dans le sitemap : 13 guides, 1 comparatif, 16 fiches produits, 6 thèmes (compté le 15/12 après le guide volets).
 - Search Console et GA4 (`G-HLR7Q9F5RZ`) branchés ; GA4 chargé après consentement, `affiliate_click` envoyé avec `merchant`, `link_location`, `product_slug`.
 - Newsletter Resend opérationnelle.
 - Offres : Domadoo, Amazon (identifiant via `AMAZON_PARTNER_TAG`), Shelly via Awin. Domadoo ne vend plus Philips Hue : les 3 fiches Hue passent par Amazon (15/12).
