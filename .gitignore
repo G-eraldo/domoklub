@@ -6,3 +6,6 @@ node_modules/
 !.env.example
 .DS_Store
 *.log
+
+# Outils locaux (aperçu Claude Code)
+.claude/
