@@ -47,6 +47,11 @@ export const faqs = {
     { q: 'Quelle installation de Home Assistant choisir ?', a: 'Home Assistant OS, recommandé pour la plupart des utilisateurs : il gère les mises à jour et les applications. Home Assistant Container convient si vous gérez déjà Docker.' },
     { q: 'Peut-on installer Home Assistant sur un Mac ou un PC Windows ?', a: 'Oui, dans une machine virtuelle, sur un ordinateur allumé en permanence. Sur un Mac Intel, on peut aussi remplacer macOS par Home Assistant OS, comme l’éditeur sur un Mac mini de 2012.' }
   ],
+  'volets-roulants-zigbee-home-assistant': [
+    { q: 'Peut-on garder l’interrupteur mural avec un module de volet Zigbee ?', a: 'Oui. Avec le SONOFF MINI-ZBRBS, l’interrupteur se branche sur les bornes S1 et S2 et continue de commander le volet, en plus de Home Assistant.' },
+    { q: 'Pourquoi un volet Zigbee réagit-il mal à son interrupteur ?', a: 'Vérifiez le mode de déclenchement externe du module : edge pour un interrupteur à position fixe, pulse pour un bouton poussoir. Chez l’éditeur, deux volets réglés en pulse avec un interrupteur fixe répondaient mal et se déconnectaient.' },
+    { q: 'Faut-il étalonner un module de volet roulant ?', a: 'Oui pour piloter la position en pourcentage. Zigbee2MQTT propose un étalonnage automatique ou manuel de la course du moteur.' }
+  ],
   'installer-zigbee2mqtt': [
     { q: 'Zigbee2MQTT a-t-il besoin d’un broker MQTT ?', a: 'Oui. Mosquitto est le broker recommandé par le projet ; sur Home Assistant OS, il s’installe comme application.' },
     { q: 'Quel dongle pour Zigbee2MQTT ?', a: 'Un adaptateur de la liste officielle de Zigbee2MQTT. Le SONOFF ZBDongle-P (zStack) fonctionne chez l’éditeur depuis juin 2025.' }

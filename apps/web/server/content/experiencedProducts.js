@@ -82,14 +82,14 @@ export const experiencedProducts = [
     [{ label: 'NodOn — fiche technique SIN-4-1-20', url: nodonDoc }, { label: 'Zigbee2MQTT — SIN-4-1-20', url: nodonZ2m }]
   ),
   base(
-    'aqara-g410-select', 'Aqara Doorbell Camera Hub G410 Select', 'Aqara', 'Sonnette vidéo',
+    'aqara-g410-select', 'Aqara Doorbell Camera Hub G410', 'Aqara', 'Sonnette vidéo',
     'Sonnette vidéo Aqara G410 : avis avec HomeKit · DomoKlub',
-    'Sonnette vidéo intelligente Aqara G410 Select au quotidien avec HomeKit : vidéo 2K, piles ou filaire, RTSP local, et la limite de portée du carillon observée vers 10 m.',
+    'Sonnette vidéo intelligente Aqara G410 au quotidien avec HomeKit : vidéo 2K, piles ou filaire, RTSP local, et la limite de portée du carillon observée vers 10 m.',
     'Sonnette vidéo 2K avec carillon et fonctions de hub. Gérald l’utilise avec HomeKit et signale une limite de distance dans son logement.',
     'Pour une entrée équipée de HomeKit. Prévoyez une position du carillon qui conserve une liaison fiable avec la sonnette.',
     ['Dans l’installation de Gérald, la liaison avec le carillon devient problématique vers 10 m ; ce n’est pas une portée maximale universelle.', 'Le flux RTSP annoncé par Aqara exige une alimentation filaire de la sonnette.', 'Les fonctions disponibles dans Home Assistant diffèrent de celles de HomeKit et dépendent du mode d’intégration.'],
     usage('Utilisée avec HomeKit ; distance évaluée dans son logement, sans protocole de mesure standardisé.', 'Fonctionnement jugé bon. Il a rencontré un problème de liaison entre la sonnette et le hub carillon lorsque leur distance approche 10 m dans son installation.', 'La distance observée dépend des murs, de l’emplacement et de l’environnement radio. Elle ne doit pas être lue comme une spécification Aqara.'),
-    { 'Modèle': spec('G410 Select, série CH-C09D', aqaraSpecs), 'Vidéo': spec('2K, angle de vue de 175° selon Aqara', aqaraProduct), 'Alimentation sonnette': spec('6 piles AA ou 12–24 V AC/DC', aqaraSpecs), 'Réseau du carillon': spec('Wi-Fi 2,4 ou 5 GHz', aqaraSpecs), 'Vidéo locale RTSP': spec('Alimentation filaire nécessaire', aqaraProduct) },
+    { 'Modèle': spec('G410, modèles CH-C09D / CH-C09E (Domadoo la vend sous le nom « G410 Select », CH-C09D)', aqaraSpecs), 'Vidéo': spec('2K, angle de vue de 175° selon Aqara', aqaraProduct), 'Alimentation sonnette': spec('6 piles AA ou 12–24 V AC/DC', aqaraSpecs), 'Réseau du carillon': spec('Wi-Fi 2,4 ou 5 GHz', aqaraSpecs), 'Vidéo locale RTSP': spec('Alimentation filaire nécessaire', aqaraProduct) },
     {}, ['matter-thread-zigbee-differences'],
     [{ label: 'Aqara — G410 : fonctions et limites', url: aqaraProduct }, { label: 'Aqara — caractéristiques G410', url: aqaraSpecs }]
   ),
@@ -113,10 +113,10 @@ export const experiencedProducts = [
     'Micromodule Zigbee pour motorisation de volet roulant. Zigbee2MQTT expose ouverture, fermeture et position après calibration.',
     'Pour piloter un volet motorisé avec Zigbee. Vérifiez le type de moteur, sa charge et la place disponible avant achat.',
     ['Commande de position en pourcentage : calibration du trajet nécessaire dans Zigbee2MQTT.', 'Charge moteur maximale de 1 A selon SONOFF.', 'Module secteur : installation électrique à réaliser selon la notice.'],
-    usage('Douze modules installés : ils pilotent tous les volets roulants de la maison de Gérald (chambre, cuisine, salon, bureau, salle de bain, cellier, baies et fenêtres coulissantes), sous Zigbee2MQTT.', 'Fonctionne bien dans son installation ; aucun problème rencontré à ce jour.'),
+    usage('Douze modules installés depuis juillet 2026 : ils pilotent tous les volets roulants de la maison de Gérald (chambre, cuisine, salon, bureau, salle de bain, cellier, baies et fenêtres coulissantes), sous Zigbee2MQTT, avec les interrupteurs muraux conservés.', 'Fonctionne bien dans son installation. Deux volets réagissaient mal à l’interrupteur et se déconnectaient : leur module était en mode « pulse » (bouton poussoir) au lieu de « edge » (interrupteur à position fixe). Corrigé le 15 décembre 2026.'),
     { 'Radio': spec('Zigbee 3.0', blindManual), 'Charge moteur': spec('1 A max.', blindManual), 'Dimensions': spec('39,5 × 33 × 16,8 mm', blindManual) },
     { 'Zigbee2MQTT': compatible('confirmed', blindZ2m) },
-    ['modules-zigbee-pour-debuter', 'interrupteur-zigbee-avec-ou-sans-neutre', 'zha-ou-zigbee2mqtt'],
+    ['volets-roulants-zigbee-home-assistant', 'modules-zigbee-pour-debuter', 'interrupteur-zigbee-avec-ou-sans-neutre', 'zha-ou-zigbee2mqtt'],
     [{ label: 'SONOFF — manuel MINI-ZBRBS', url: blindManual }, { label: 'Zigbee2MQTT — MINI-ZBRBS', url: blindZ2m }]
   ),
   base(
@@ -289,7 +289,7 @@ const editorialSections = {
       'Le module est compact, mais il faut aussi prendre en compte les conducteurs et l’espace dans la boîte. Comme pour tout équipement de volet alimenté sur secteur, l’installation doit suivre la notice du fabricant.'
     ] },
     { title: 'Ce que couvre l’avis', paragraphs: [
-      'Avec douze exemplaires installés, c’est l’appareil le plus représenté chez Gérald : tous ses volets roulants passent par un MINI-ZBRBS piloté par Zigbee2MQTT, sans incident signalé. Il lui attribue la note de 5/5. Les moteurs et la précision de position obtenue ne sont pas documentés.'
+      'Avec douze exemplaires installés, c’est l’appareil le plus représenté chez Gérald : tous ses volets roulants passent par un MINI-ZBRBS piloté par Zigbee2MQTT. Le seul souci venait d’un réglage : deux modules en mode « pulse » avec des interrupteurs à position fixe. Il lui attribue la note de 5/5. Les moteurs et la précision de position obtenue ne sont pas documentés.'
     ] }
   ],
   'lixee-zlinky-tic': [
@@ -354,7 +354,7 @@ experiencedProducts.find(product => product.slug === 'sonoff-zbdongle-p').update
 // (appareils visibles dans son installation Zigbee2MQTT). Orb Socket et Aqara G410 restent sans note.
 const ratings = {
   'sonoff-zbdongle-p': 'Coordinateur de tout le réseau depuis juin 2025, mise en service immédiate et aucun incident.',
-  'sonoff-mini-zbrbs': 'Douze volets pilotés au quotidien, sans incident signalé.',
+  'sonoff-mini-zbrbs': 'Douze volets pilotés au quotidien ; vérifier le mode d’interrupteur à la pose.',
   'sonoff-zbmini-r2': 'Quatre circuits d’éclairage pilotés au quotidien, sans incident signalé.',
   'sonoff-zbminil2-e': 'Éclairage du garage piloté sans neutre, sans incident signalé.',
   'nodon-sin-4-1-20': 'Commande du portail fiable, sans dysfonctionnement rapporté.',
