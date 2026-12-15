@@ -22,7 +22,7 @@ les audits dans [`docs/seo/audits/`](../docs/seo/audits/).
   - Photos : pas celles des avis Amazon (droits). Attendre des photos personnelles (module en place, réglage Z2M, carte réseau).
   - Mettre à jour la fiche MINI-ZBRBS (« aucun problème ») une fois le test fait.
 - [x] ASIN G410 : la commande de Gérald est B0F6CJF9M9 (« G410 » gris), et non B0F6CJ93GS ; lien Amazon corrigé (branche `fix/g410-asin-and-notes`).
-- [ ] G410 ou G410 Select (CH-C09D, seule vendue chez Domadoo) : lire le modèle sur l'appareil ou dans Aqara Home, puis ajuster le nom de la fiche et garder ou retirer l'offre Domadoo.
+- [x] G410 : Aqara Home indique « G410 » ; la page officielle Aqara liste les modèles CH-C09D / CH-C09E, et la « G410 Select » de Domadoo est la CH-C09D. Fiche renommée G410, offre Domadoo gardée (URL inchangée).
 
 ## Mesure mi-janvier (ne pas retoucher ces pages avant)
 

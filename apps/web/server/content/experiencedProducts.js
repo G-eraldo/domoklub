@@ -82,14 +82,14 @@ export const experiencedProducts = [
     [{ label: 'NodOn — fiche technique SIN-4-1-20', url: nodonDoc }, { label: 'Zigbee2MQTT — SIN-4-1-20', url: nodonZ2m }]
   ),
   base(
-    'aqara-g410-select', 'Aqara Doorbell Camera Hub G410 Select', 'Aqara', 'Sonnette vidéo',
+    'aqara-g410-select', 'Aqara Doorbell Camera Hub G410', 'Aqara', 'Sonnette vidéo',
     'Sonnette vidéo Aqara G410 : avis avec HomeKit · DomoKlub',
-    'Sonnette vidéo intelligente Aqara G410 Select au quotidien avec HomeKit : vidéo 2K, piles ou filaire, RTSP local, et la limite de portée du carillon observée vers 10 m.',
+    'Sonnette vidéo intelligente Aqara G410 au quotidien avec HomeKit : vidéo 2K, piles ou filaire, RTSP local, et la limite de portée du carillon observée vers 10 m.',
     'Sonnette vidéo 2K avec carillon et fonctions de hub. Gérald l’utilise avec HomeKit et signale une limite de distance dans son logement.',
     'Pour une entrée équipée de HomeKit. Prévoyez une position du carillon qui conserve une liaison fiable avec la sonnette.',
     ['Dans l’installation de Gérald, la liaison avec le carillon devient problématique vers 10 m ; ce n’est pas une portée maximale universelle.', 'Le flux RTSP annoncé par Aqara exige une alimentation filaire de la sonnette.', 'Les fonctions disponibles dans Home Assistant diffèrent de celles de HomeKit et dépendent du mode d’intégration.'],
     usage('Utilisée avec HomeKit ; distance évaluée dans son logement, sans protocole de mesure standardisé.', 'Fonctionnement jugé bon. Il a rencontré un problème de liaison entre la sonnette et le hub carillon lorsque leur distance approche 10 m dans son installation.', 'La distance observée dépend des murs, de l’emplacement et de l’environnement radio. Elle ne doit pas être lue comme une spécification Aqara.'),
-    { 'Modèle': spec('G410 Select, série CH-C09D', aqaraSpecs), 'Vidéo': spec('2K, angle de vue de 175° selon Aqara', aqaraProduct), 'Alimentation sonnette': spec('6 piles AA ou 12–24 V AC/DC', aqaraSpecs), 'Réseau du carillon': spec('Wi-Fi 2,4 ou 5 GHz', aqaraSpecs), 'Vidéo locale RTSP': spec('Alimentation filaire nécessaire', aqaraProduct) },
+    { 'Modèle': spec('G410, modèles CH-C09D / CH-C09E (Domadoo la vend sous le nom « G410 Select », CH-C09D)', aqaraSpecs), 'Vidéo': spec('2K, angle de vue de 175° selon Aqara', aqaraProduct), 'Alimentation sonnette': spec('6 piles AA ou 12–24 V AC/DC', aqaraSpecs), 'Réseau du carillon': spec('Wi-Fi 2,4 ou 5 GHz', aqaraSpecs), 'Vidéo locale RTSP': spec('Alimentation filaire nécessaire', aqaraProduct) },
     {}, ['matter-thread-zigbee-differences'],
     [{ label: 'Aqara — G410 : fonctions et limites', url: aqaraProduct }, { label: 'Aqara — caractéristiques G410', url: aqaraSpecs }]
   ),

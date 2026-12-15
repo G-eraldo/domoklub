@@ -28,7 +28,7 @@ export const productImages = {
     src: '/products/nodon-sin-4-1-20.webp', alt: 'Micromodule Zigbee NodOn SIN-4-1-20', credit: 'Photo du produit : NodOn (kit marketing officiel)',
     sourceUrl: 'https://support.nodon.fr/support/solutions/articles/150000207634-sin-4-1-20-zigbee-multifonction-module', width: 600, height: 600
   },
-  'aqara-g410-select': scene('aqara-g410-select', 'Sonnette vidéo Aqara G410 Select fixée au mur près d’une porte d’entrée'),
+  'aqara-g410-select': scene('aqara-g410-select', 'Sonnette vidéo Aqara G410 fixée au mur près d’une porte d’entrée'),
   'sonoff-snzb-04p': scene('sonoff-snzb-04p', 'Capteur d’ouverture SONOFF SNZB-04P et son aimant posés sur le cadre d’une fenêtre'),
   'sonoff-mini-zbrbs': ownPhoto('sonoff-mini-zbrbs', 'Micromodule SONOFF MINI-ZBRBS pour volet roulant, bornier Up et Down, photographié avec une boîte et une notice ZBMINIR2'),
   'sonoff-zbmini-r2': scene('sonoff-zbminir2', 'Micromodule SONOFF ZBMINIR2 et ses six bornes N, N, L Out, L In, S1 et S2 sur un meuble en bois'),
