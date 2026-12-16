@@ -24,6 +24,8 @@ les audits dans [`docs/seo/audits/`](../docs/seo/audits/).
 - [x] ASIN G410 : la commande de Gérald est B0F6CJF9M9 (« G410 » gris), et non B0F6CJ93GS ; lien Amazon corrigé (branche `fix/g410-asin-and-notes`).
 - [x] G410 : Aqara Home indique « G410 » ; la page officielle Aqara liste les modèles CH-C09D / CH-C09E, et la « G410 Select » de Domadoo est la CH-C09D. Fiche renommée G410, offre Domadoo gardée (URL inchangée).
 
+- [ ] Guide `/guides/smart-life-tuya-home-assistant` rédigé le 16/12 (branche `feat/guide-smart-life-tuya-home-assistant`, non commité) : à relire par Gérald, puis PR. Cible « smart life home assistant » (390/mois), « tuya home assistant » (210), « tuya local home assistant » (140), mots-clés enregistrés dans OpenSEO (tag `competitor-review-seo`). Documentaire : seul retour d'usage cité = prises NOUS A7Z sous Z2M. Lien entrant ajouté depuis la fiche NOUS A7Z. Mesure : mi-février.
+
 ## Mesure mi-janvier (ne pas retoucher ces pages avant)
 
 | Modifié le | Pages | Changement |

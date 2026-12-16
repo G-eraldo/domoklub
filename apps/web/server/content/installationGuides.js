@@ -195,5 +195,77 @@ export const installationGuides = [
       { label: 'Zigbee2MQTT — découverte Home Assistant', url: 'https://www.zigbee2mqtt.io/guide/usage/integrations/home_assistant.html' },
       { label: 'Home Assistant — HomeKit Bridge', url: 'https://www.home-assistant.io/integrations/homekit/' }
     ]
+  },
+  {
+    // Guide documentaire : l'éditeur n'utilise ni Smart Life ni Tuya Local. Seul retour d'usage cité :
+    // les prises NOUS A7Z (base Tuya, Zigbee) sous Zigbee2MQTT, déjà documentées dans experiencedProducts.js.
+    // Plaintes résumées d'après les avis Google Play de Smart Life (com.tuya.smartlife), oct. à déc. 2026.
+    documentId: 'local-guide-smart-life-tuya-home-assistant', editorialStatus: 'approved',
+    publishedAt: '2026-12-16T18:00:00+01:00', updatedAt: '2026-12-16T18:00:00+01:00', type: 'guide', topic: 'home-assistant', slug: 'smart-life-tuya-home-assistant',
+    title: 'Smart Life et Tuya dans Home Assistant : cloud, local ou Zigbee',
+    seoTitle: 'Smart Life et Tuya dans Home Assistant · DomoKlub',
+    excerpt: 'Reprendre vos appareils Smart Life ou Tuya dans Home Assistant : intégration officielle (cloud), Tuya Local sans cloud, ou passage au Zigbee, avec les limites de chacun.',
+    intro: 'Vos prises, ampoules ou radiateurs Smart Life peuvent passer dans Home Assistant sans être jetés. Trois chemins existent. L’intégration officielle Tuya est la plus simple, mais tout passe encore par le cloud de Tuya. Tuya Local commande les appareils Wi-Fi sur votre réseau, au prix d’une configuration plus fragile. Pour les appareils Zigbee, un coordinateur Zigbee remplace la passerelle Tuya et supprime le cloud. Le bon chemin dépend de la radio de chaque appareil.',
+    decisionTable: { title: 'Quel chemin pour vos appareils Tuya ?', columns: ['Votre situation', 'Chemin', 'À accepter'], rows: [
+      ['Appareils Wi-Fi, vous voulez tout récupérer en dix minutes', 'Intégration officielle Tuya de Home Assistant', 'Internet obligatoire ; quelques fonctions de l’application absentes'],
+      ['Appareils Wi-Fi, vous voulez qu’ils répondent sans Internet', 'Tuya Local, intégration communautaire', 'Clé locale à récupérer ; une seule connexion locale par appareil sur beaucoup de modèles'],
+      ['Appareils Zigbee reliés à une passerelle Tuya', 'Coordinateur Zigbee avec Zigbee2MQTT ou ZHA', 'Réappairer chaque appareil ; la passerelle Tuya ne sert plus'],
+      ['Vous rachetez du matériel', 'Zigbee ou Matter plutôt que Wi-Fi Tuya', 'Vérifier le modèle exact sur la liste de Zigbee2MQTT']
+    ] },
+    sections: [
+      { id: 'pourquoi', title: 'Pourquoi tant d’utilisateurs veulent quitter Smart Life', paragraphs: [
+        'Sur Google Play, les avis récents sur l’application Smart Life, d’octobre à décembre 2026, reviennent souvent sur les mêmes points : un assistant à intelligence artificielle mis en avant, des publicités sur l’écran d’accueil, des routines déplacées ou introuvables après une mise à jour, un compte obligatoire. D’autres avis décrivent une latence ou une programmation qui s’arrête quand le Wi-Fi ou Internet tombe.',
+        'Home Assistant ne règle pas tout d’un coup. Il rassemble les appareils dans une seule interface, sans publicité, et les automatisations restent celles que vous écrivez. Quant au cloud, tout dépend du chemin choisi ci-dessous.'
+      ] },
+      { id: 'identifier', title: 'Avant tout : Wi-Fi ou Zigbee ?', paragraphs: [
+        'Smart Life mélange plusieurs radios. Une prise ou une ampoule qui se connecte directement à votre box est un appareil Wi-Fi. Un capteur ou un interrupteur qui a demandé une passerelle Tuya pour être ajouté est le plus souvent un appareil Zigbee, parfois Bluetooth. La fiche du produit ou son emballage l’indique en général.',
+        'Le README de Tuya Local le rappelle : les appareils Zigbee de Tuya sont le plus souvent des appareils Zigbee standard, qui peuvent rejoindre ZHA ou Zigbee2MQTT à la place de la passerelle Tuya. C’est le chemin le plus propre pour eux. Les appareils Wi-Fi, eux, restent sur l’un des deux premiers chemins.'
+      ] },
+      { id: 'officielle', title: 'Chemin 1 : l’intégration officielle Tuya (cloud)', blocks: [
+        { type: 'p', parts: 'L’intégration Tuya fait partie de Home Assistant. Elle reprend les appareils déjà ajoutés aux applications Smart Life ou Tuya Smart. Il faut l’application, un compte et au moins un appareil.' },
+        { type: 'ol', items: [
+          'Dans l’application, ouvrez l’onglet « Moi », la roue crantée, puis « Compte et sécurité » : notez le « Code d’utilisateur ».',
+          'Dans Home Assistant, allez dans Paramètres, Appareils et services, puis ajoutez l’intégration Tuya et saisissez ce code.',
+          'Home Assistant affiche un QR code. Dans l’application, touchez « + », choisissez « Scanner » et scannez-le.',
+          'Les appareils apparaissent. Si vous en ajoutez plus tard dans l’application, rechargez l’intégration Tuya.'
+        ] },
+        { type: 'p', parts: 'La documentation de Home Assistant classe cette intégration en connectivité « Cloud » : Home Assistant parle au cloud de Tuya, pas aux appareils. Sans Internet, plus de commande. Elle s’appuie sur le kit officiel de Tuya, qui n’expose pas toutes les fonctions de Smart Life ; les serrures et les télécommandes ne sont pas prises en charge, et les appareils Bluetooth appairés au téléphone restent indisponibles sans passerelle Tuya. Une nouvelle authentification peut être demandée quand Tuya change ses conditions d’utilisation.' },
+        { type: 'p', parts: 'Gardez l’application installée : elle sert à ajouter de nouveaux appareils. Le quotidien, en revanche, peut se faire entièrement dans Home Assistant.' }
+      ] },
+      { id: 'local', title: 'Chemin 2 : Tuya Local, les appareils Wi-Fi sans cloud', blocks: [
+        { type: 'p', parts: 'Tuya Local est une intégration communautaire, à ajouter en plus de Home Assistant (procédure dans son README). Elle commande les appareils Wi-Fi à firmware Tuya directement sur votre réseau local. Son README annonce plus de mille modèles reconnus, listés dans le fichier DEVICES.md du projet.' },
+        { type: 'p', parts: 'Chaque appareil demande quatre informations : son adresse IP, son identifiant, sa clé locale et la version du protocole Tuya. Le plus simple est de laisser l’intégration se connecter une fois au cloud avec le compte Smart Life : elle récupère la liste des appareils, l’identifiant et la clé, puis cherche l’adresse sur votre réseau. La saisie manuelle reste possible.' },
+        { type: 'p', parts: 'Les limites, d’après le README :' },
+        { type: 'ul', items: [
+          'Beaucoup d’appareils Tuya n’acceptent qu’une connexion locale à la fois : une autre application locale sur le réseau peut provoquer des décrochages.',
+          'La clé locale change à chaque nouvel appairage dans l’application du fabricant : il faut alors la récupérer de nouveau.',
+          'Des appareils cessent de répondre s’ils ne joignent plus les serveurs de Tuya pendant longtemps, et les appareils continuent d’envoyer leur état au cloud.',
+          'Une mise à jour du firmware, ou une variante vendue sous le même nom, peut casser la prise en charge d’un modèle.',
+          'Si un appareil répond de façon irrégulière, fixez la version du protocole à la main plutôt qu’en détection automatique.'
+        ] },
+        { type: 'p', parts: 'Tuya Local sait aussi passer par une passerelle Tuya pour ses sous-appareils, mais le README parle d’une prise en charge limitée : une passerelle n’accepte souvent qu’une à trois connexions. Pour des appareils Zigbee, le chemin suivant est plus solide.' }
+      ] },
+      { id: 'zigbee', title: 'Chemin 3 : les appareils Zigbee sur votre propre coordinateur', blocks: [
+        { type: 'p', parts: [ 'Un coordinateur Zigbee branché sur Home Assistant remplace la passerelle Tuya. Avec ', { text: 'Zigbee2MQTT ou ZHA', to: '/guides/zha-ou-zigbee2mqtt' }, ', les appareils sont commandés localement, sans compte ni application. Il faut les réappairer un par un : remise à zéro de l’appareil, puis appairage depuis Home Assistant. Leurs routines Smart Life ne suivent pas.' ] },
+        { type: 'p', parts: [ 'Chez Gérald, plusieurs prises NOUS A7Z, fabriquées sur une base Tuya, fonctionnent ainsi sous Zigbee2MQTT avec un SONOFF ZBDongle-P : marche, arrêt et mesure de consommation dans Home Assistant, sans l’application NOUS et sans problème rencontré. Pour choisir le matériel, voir ', { text: 'quel coordinateur Zigbee pour Home Assistant', to: '/guides/choisir-coordinateur-zigbee-home-assistant' }, '.' ] },
+        { type: 'p', parts: 'Avant d’acheter ou de migrer, cherchez le modèle exact dans la liste des appareils de Zigbee2MQTT. Chez Tuya, un même aspect peut cacher plusieurs versions internes, et les fonctions exposées dépendent de la version du logiciel.' }
+      ] },
+      { id: 'routines', title: 'Recréer vos routines en automatisations', paragraphs: [
+        'Quel que soit le chemin, les scénarios Smart Life ne sont pas importés. Faites la liste de ceux que vous utilisez vraiment avant de migrer : un horaire de radiateur, une lumière au coucher du soleil, une alerte d’ouverture de porte.',
+        'Dans Home Assistant, chacun devient une automatisation : un déclencheur (une heure, le soleil, un état), d’éventuelles conditions, puis une action. Avec Tuya Local ou le Zigbee, ces automatisations tournent sur votre machine Home Assistant : une coupure d’Internet ne les arrête pas. Avec l’intégration officielle, elles tournent aussi chez vous, mais les commandes vers les appareils passent toujours par le cloud.'
+      ] },
+      { id: 'limites', title: 'Ce que ce guide ne couvre pas', paragraphs: [
+        'Ce guide s’appuie sur la documentation de Home Assistant et sur le README de Tuya Local, consultés le 16 décembre 2026. Gérald n’utilise ni l’application Smart Life ni Tuya Local : les deux premiers chemins n’ont pas été testés ici. Le seul retour d’usage concerne des prises Tuya en Zigbee sous Zigbee2MQTT. Les avis Google Play cités sont un échantillon récent, pas une mesure de satisfaction.'
+      ] }
+    ],
+    relatedProducts: ['nous-a7z', 'sonoff-zbdongle-p'],
+    relatedArticles: ['zha-ou-zigbee2mqtt', 'installer-zigbee2mqtt', 'choisir-coordinateur-zigbee-home-assistant', 'modules-zigbee-pour-debuter'],
+    sources: [
+      { label: 'Home Assistant — intégration Tuya (code utilisateur, QR code, limites)', url: 'https://www.home-assistant.io/integrations/tuya/' },
+      { label: 'Tuya Local — README (clé locale, protocoles, limites)', url: 'https://github.com/make-all/tuya-local' },
+      { label: 'Zigbee2MQTT — appareils pris en charge', url: 'https://www.zigbee2mqtt.io/supported-devices/' },
+      { label: 'Zigbee2MQTT — NOUS A7Z', url: 'https://www.zigbee2mqtt.io/devices/A7Z.html' },
+      { label: 'Google Play — avis sur l’application Smart Life', url: 'https://play.google.com/store/apps/details?id=com.tuya.smartlife&hl=fr' }
+    ]
   }
 ]
