@@ -241,10 +241,12 @@ export const choiceGuides = [
     ...base,
     documentId: 'local-guide-zha-ou-zigbee2mqtt', type: 'guide', topic: 'zigbee', slug: 'zha-ou-zigbee2mqtt',
     // Title, meta et chapeau réécrits le 07/12/2026 (lot SEO mois 1, GO Blaise) ; sources ZHA et Zigbee2MQTT relues le même jour.
-    updatedAt: '2026-12-07T12:00:00+01:00',
+    // 16/12/2026 : « vs » dans le title (70 recherches/mois contre 40 pour « ou », OpenSEO) ; sections Zigbee/Z2M et migration,
+    // questions affichées par Google sur ces requêtes. Mesure de l'effet à partir du 10/01/2027.
+    updatedAt: '2026-12-16T12:00:00+01:00',
     title: 'ZHA ou Zigbee2MQTT : lequel choisir pour Home Assistant ?',
-    seoTitle: 'ZHA ou Zigbee2MQTT : lequel choisir ? · DomoKlub',
-    excerpt: 'ZHA est intégré à Home Assistant ; Zigbee2MQTT ajoute MQTT et une interface dédiée. Lequel choisir avant d’acheter votre dongle Zigbee.',
+    seoTitle: 'ZHA vs Zigbee2MQTT (Z2M) : lequel choisir ? · DomoKlub',
+    excerpt: 'ZHA est intégré à Home Assistant, Zigbee2MQTT (Z2M) ajoute MQTT et une interface dédiée. Lequel choisir, avec quel dongle, et comment passer de l’un à l’autre.',
     intro: 'ZHA est intégré à Home Assistant : rien à installer, et c’est le choix le plus simple pour un premier réseau. Zigbee2MQTT ajoute un broker MQTT, une interface dédiée et davantage de réglages par appareil. La décision se prend avant l’achat du dongle : changer de logiciel ensuite oblige en général à réassocier tous les appareils.',
     decisionTable: { title: 'ZHA ou Zigbee2MQTT selon votre profil', columns: ['Votre situation', 'Logiciel conseillé', 'Pourquoi'], note: [
       'Vous créez votre premier réseau ? ',
@@ -264,6 +266,10 @@ export const choiceGuides = [
         'Les deux logiciels pilotent le même type de matériel : un coordinateur Zigbee branché sur la machine Home Assistant, et vos appareils Zigbee associés à ce coordinateur. La différence se situe dans la façon de gérer le réseau et la compatibilité des appareils.',
         'ZHA (Zigbee Home Automation) est l’intégration Zigbee native de Home Assistant. Zigbee2MQTT est un projet séparé qui traduit les messages Zigbee en messages MQTT ; Home Assistant les récupère ensuite grâce à son intégration MQTT. Un même dongle ne peut pas servir aux deux en même temps.'
       ] },
+      { id: 'zigbee-zigbee2mqtt', title: 'Zigbee, ZHA, Zigbee2MQTT : qui fait quoi ?', paragraphs: [
+        'Zigbee est le protocole radio : la langue que parlent vos capteurs, ampoules et modules. Il ne fait rien seul : il faut un coordinateur (le dongle USB) et un logiciel qui gère le réseau.',
+        'ZHA et Zigbee2MQTT sont deux logiciels qui jouent ce rôle. ZHA vit à l’intérieur de Home Assistant. Zigbee2MQTT (souvent abrégé Z2M) tourne à côté et publie chaque appareil sur un broker MQTT, que Home Assistant ou un autre système lit ensuite. Choisir entre les deux, c’est choisir le logiciel de gestion du réseau, pas le matériel Zigbee lui-même.'
+      ] },
       { id: 'zha', title: 'ZHA : l’option la plus simple à démarrer', paragraphs: [
         'ZHA s’ajoute comme n’importe quelle intégration. Home Assistant détecte en général le dongle, crée le réseau et vous propose d’associer les appareils depuis Paramètres, Appareils et services. Il n’y a ni broker MQTT ni second tableau de bord à maintenir.',
         'Pour les appareils qui ne respectent pas parfaitement le standard Zigbee, ZHA s’appuie sur des « quirks » (projet ZHA Device Handlers) qui corrigent leur comportement. Si un appareil n’est pas encore pris en charge, la documentation explique comment demander son ajout. ZHA propose aussi une procédure de migration vers un nouvel adaptateur, avec sauvegarde automatique, pour certains types de radio.'
@@ -282,9 +288,20 @@ export const choiceGuides = [
         'Vérifiez la liste officielle du logiciel choisi avant tout achat. Home Assistant recommande son Connect ZBT-2 pour un nouveau réseau ZHA. Côté Zigbee2MQTT, les adaptateurs Texas Instruments de type zStack, comme le SONOFF ZBDongle-P, figurent dans la documentation des adaptateurs pris en charge.',
         'Chez l’éditeur, le ZBDongle-P fonctionne avec Zigbee2MQTT depuis juin 2025 sans problème signalé. Ce retour d’usage ne vaut pas test comparatif : il confirme seulement une configuration réelle qui fonctionne.'
       ] },
-      { id: 'changer', title: 'Peut-on changer d’avis plus tard ?', paragraphs: [
-        'Oui, mais ce n’est pas transparent. La FAQ de Zigbee2MQTT détaille ce qui exige ou non une nouvelle association des appareils ; passer d’un logiciel à l’autre implique en pratique de reconstruire le réseau et de revoir les automatisations qui utilisent les noms d’entités.',
-        'Avec une dizaine d’appareils, l’opération reste gérable en une soirée. Avec cinquante, mieux vaut bien choisir dès le départ. Notre conseil : ZHA si vous débutez et utilisez des marques courantes, Zigbee2MQTT si vous savez déjà que vous aurez des appareils variés ou si vous voulez un contrôle fin.'
+      { id: 'changer', title: 'Passer de ZHA à Zigbee2MQTT (ou l’inverse)', blocks: [
+        { type: 'p', parts: [ 'C’est possible, mais ce n’est pas transparent. Aucune des deux documentations ne prévoit de bascule automatique entre les logiciels, et la FAQ de Zigbee2MQTT rappelle que changer la clé réseau ou l’identifiant de réseau (PAN ID) impose de réassocier tous les appareils. En pratique, on repart d’un nouveau réseau. La méthode la plus sûre :' ] },
+        { type: 'ol', items: [
+          [ 'Notez la liste de vos appareils et les automatisations qui utilisent leurs entités.' ],
+          [ 'Supprimez l’intégration ZHA dans Paramètres, Appareils et services, pour libérer le dongle : un seul logiciel peut le piloter.' ],
+          [ 'Installez le broker MQTT et Zigbee2MQTT en suivant ', { text: 'notre guide d’installation de Zigbee2MQTT', to: '/guides/installer-zigbee2mqtt' }, ', en indiquant le même dongle.' ],
+          [ 'Réinitialisez puis réassociez chaque appareil, en commençant par ceux qui sont sur secteur et proches du coordinateur : ils serviront de relais aux capteurs à pile.' ],
+          [ 'Redonnez aux entités leurs anciens noms pour que vos automatisations fonctionnent sans être réécrites.' ]
+        ] },
+        { type: 'p', parts: [ 'Le chemin inverse suit les mêmes étapes, en arrêtant Zigbee2MQTT avant d’ajouter ZHA. Avec une dizaine d’appareils, l’opération reste gérable en une soirée. Avec cinquante, mieux vaut bien choisir dès le départ.' ] }
+      ] },
+      { id: 'conseil', title: 'Notre conseil', blocks: [
+        { type: 'p', parts: [ 'ZHA si vous débutez et utilisez des marques courantes. Zigbee2MQTT si vous savez déjà que vous aurez des appareils variés, ou si vous voulez un contrôle fin de chaque appareil.' ] },
+        { type: 'p', parts: [ 'Chez l’éditeur, le réseau Zigbee tourne sous Zigbee2MQTT, y compris les douze modules de volets roulants décrits dans ', { text: 'notre guide des volets roulants Zigbee', to: '/guides/volets-roulants-zigbee-home-assistant' }, '.' ] }
       ] }
     ],
     relatedProducts: ['home-assistant-connect-zbt-2', 'sonoff-zbdongle-p', 'sonoff-dongle-pp10'],
