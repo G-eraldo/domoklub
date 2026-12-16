@@ -5,7 +5,8 @@ export const faqs = {
     { q: 'ZHA ou Zigbee2MQTT : lequel est le plus simple pour débuter ?', a: 'ZHA. Il est intégré à Home Assistant et se configure depuis l’interface, sans broker MQTT ni second logiciel à maintenir.' },
     { q: 'Zigbee2MQTT est-il compatible avec plus d’appareils que ZHA ?', a: 'Zigbee2MQTT publie une fiche par appareil pris en charge et dispose d’une base très fournie, notamment pour les marques Tuya et Aqara. ZHA couvre aussi beaucoup d’appareils grâce à ses « quirks ». Vérifiez toujours le modèle exact sur le site du logiciel choisi.' },
     { q: 'Peut-on utiliser ZHA et Zigbee2MQTT avec le même dongle ?', a: 'Pas en même temps. Un coordinateur Zigbee ne peut être piloté que par un seul logiciel à la fois.' },
-    { q: 'Peut-on passer de ZHA à Zigbee2MQTT plus tard ?', a: 'Oui, mais il faut en pratique reconstruire le réseau, réassocier les appareils et revoir les automatisations qui utilisent leurs noms. Mieux vaut choisir avant d’équiper toute la maison.' }
+    { q: 'Comment passer de ZHA à Zigbee2MQTT ?', a: 'Supprimez l’intégration ZHA pour libérer le dongle, installez le broker MQTT et Zigbee2MQTT sur le même dongle, puis réassociez chaque appareil en commençant par ceux sur secteur. Redonnez ensuite aux entités leurs anciens noms pour garder vos automatisations.' },
+    { q: 'Quelle est la différence entre Zigbee et Zigbee2MQTT ?', a: 'Zigbee est le protocole radio des appareils. Zigbee2MQTT est un logiciel qui gère un réseau Zigbee via un dongle et publie les appareils sur un broker MQTT, lu ensuite par Home Assistant.' }
   ],
   'home-assistant-green-raspberry-pi-ou-mini-pc': [
     { q: 'Home Assistant Green suffit-il pour une maison entière ?', a: 'Pour la plupart des foyers, oui : il embarque un processeur quadricœur, 4 Go de RAM et 32 Go de stockage selon Nabu Casa. Un mini PC devient utile pour la vidéo locale ou de nombreuses applications.' },
