@@ -170,7 +170,7 @@ experiencedProducts.push(
     usage('Plusieurs prises utilisées dans l’installation Zigbee2MQTT de Gérald.', 'Fonctionnent bien, avec la mesure de consommation disponible dans Home Assistant ; aucun problème rencontré.', 'La précision de la mesure d’énergie n’a pas été comparée à un appareil de référence.'),
     { 'Radio': spec('Zigbee 3.0', plugShop), 'Intensité maximale': spec('16 A', plugShop), 'Mesures': spec('Puissance, courant, tension, énergie', plugZ2m), 'Options Zigbee2MQTT': spec('Mémoire après coupure, verrouillage enfant, mises à jour OTA', plugZ2m) },
     { 'Zigbee2MQTT': compatible('confirmed', plugZ2m) },
-    ['suivre-consommation-electrique-home-assistant', 'ameliorer-portee-reseau-zigbee', 'modules-zigbee-pour-debuter', 'zha-ou-zigbee2mqtt'],
+    ['suivre-consommation-electrique-home-assistant', 'smart-life-tuya-home-assistant', 'ameliorer-portee-reseau-zigbee', 'zha-ou-zigbee2mqtt'],
     [{ label: 'Zigbee2MQTT — NOUS A7Z', url: plugZ2m }, { label: 'Domadoo — fiche NOUS A7Z', url: plugShop }]
   ),
   base(

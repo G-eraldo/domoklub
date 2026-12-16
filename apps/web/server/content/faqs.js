@@ -56,5 +56,11 @@ export const faqs = {
   'installer-zigbee2mqtt': [
     { q: 'Zigbee2MQTT a-t-il besoin d’un broker MQTT ?', a: 'Oui. Mosquitto est le broker recommandé par le projet ; sur Home Assistant OS, il s’installe comme application.' },
     { q: 'Quel dongle pour Zigbee2MQTT ?', a: 'Un adaptateur de la liste officielle de Zigbee2MQTT. Le SONOFF ZBDongle-P (zStack) fonctionne chez l’éditeur depuis juin 2025.' }
+  ],
+  'smart-life-tuya-home-assistant': [
+    { q: 'Quelle est la différence entre Tuya Smart et Smart Life ?', a: 'Ce sont deux applications de la même plateforme Tuya. L’intégration Tuya de Home Assistant accepte les comptes de l’une comme de l’autre.' },
+    { q: 'Les appareils Smart Life fonctionnent-ils sans Internet dans Home Assistant ?', a: 'Pas avec l’intégration officielle, qui passe par le cloud de Tuya. Les appareils Wi-Fi peuvent être commandés en local avec Tuya Local ; les appareils Zigbee, avec un coordinateur Zigbee et Zigbee2MQTT ou ZHA.' },
+    { q: 'Faut-il garder l’application Smart Life ?', a: 'Avec l’intégration officielle ou Tuya Local, oui : elle sert à ajouter les appareils et à récupérer les accès. Les appareils Zigbee passés sur votre propre coordinateur n’en ont plus besoin.' },
+    { q: 'Mes routines Smart Life sont-elles reprises dans Home Assistant ?', a: 'Non. Il faut les recréer en automatisations Home Assistant : un déclencheur, d’éventuelles conditions, puis une action.' }
   ]
 }

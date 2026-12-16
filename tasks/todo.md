@@ -24,6 +24,9 @@ les audits dans [`docs/seo/audits/`](../docs/seo/audits/).
 - [x] ASIN G410 : la commande de Gérald est B0F6CJF9M9 (« G410 » gris), et non B0F6CJ93GS ; lien Amazon corrigé (branche `fix/g410-asin-and-notes`).
 - [x] G410 : Aqara Home indique « G410 » ; la page officielle Aqara liste les modèles CH-C09D / CH-C09E, et la « G410 Select » de Domadoo est la CH-C09D. Fiche renommée G410, offre Domadoo gardée (URL inchangée).
 
+- [x] Guide `/guides/smart-life-tuya-home-assistant` publié le 16/12 (PR #41). Cible « smart life home assistant » (390/mois), « tuya home assistant » (210), « tuya local home assistant » (140), mots-clés enregistrés dans OpenSEO (tag `competitor-review-seo`). Documentaire : seul retour d'usage cité = prises NOUS A7Z sous Z2M. Lien entrant depuis la fiche NOUS A7Z.
+- [ ] Après déploiement : demander l'indexation du guide Tuya dans Search Console et l'envoyer via IndexNow. Mesure : mi-février.
+
 ## Mesure mi-janvier (ne pas retoucher ces pages avant)
 
 | Modifié le | Pages | Changement |
@@ -31,9 +34,10 @@ les audits dans [`docs/seo/audits/`](../docs/seo/audits/).
 | 13/12 | suivre-consommation, interrupteur sans neutre, portée Zigbee, Dongle-PP10 | titres et descriptions |
 | 14/12 | ZBDongle-P ; guide Green / Raspberry Pi / mini PC | titre + section P ou E ; retour Mac mini 2012 |
 | 15/12 | zlinky-ou-shelly-pro-3em, camera-tapo, aqara-g410-select | titres et descriptions (PR #35, indexation demandée) |
+| 16/12 | zha-ou-zigbee2mqtt | title, meta, section « qui fait quoi », migration en 5 étapes, FAQ (PR #39) ; mesurer à partir du 10/01 |
 
 - [ ] Mi-janvier : comparer clics, CTR et position de chaque lot à la période avant modification (données GSC jusqu'au 12/12 comme référence).
-- [ ] Ensuite seulement : zha-ou-zigbee2mqtt (tableau + FAQ), le trio « home assistant green » (choisir la page principale), pages thèmes (Matter, Home Assistant) à enrichir.
+- [ ] Ensuite seulement : le trio « home assistant green » (choisir la page principale), pages thèmes (Matter, Home Assistant) à enrichir.
 
 ## En attente d'un tiers ou d'un seuil
 
