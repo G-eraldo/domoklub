@@ -5,9 +5,9 @@ import { showProductPhotos } from '~/data/productImages.js'
 definePageMeta({ layout: 'default' })
 
 const description = 'DomoKlub aide à choisir sa maison connectée avec des guides sourcés et des fiches produits documentaires sur Home Assistant, Zigbee et Matter.'
-const { data: guideData, pending: guidesPending, error: guidesError } = await useAsyncData('home-guides', () => $fetch('/api/public/articles', { query: { type: 'guide' } }))
+const { data: guideData, pending: guidesPending, error: guidesError } = await useAsyncData('home-guides', () => $fetch('/api/public/articles', { query: { type: 'guide', pageSize: 3 } }))
 const featuredGuides = computed(() => guideData.value?.items?.slice(0, 3) || [])
-const { data: productData, pending: productsPending, error: productsError } = await useAsyncData('home-products', () => $fetch('/api/public/products'))
+const { data: productData, pending: productsPending, error: productsError } = await useAsyncData('home-products', () => $fetch('/api/public/products', { query: { pageSize: 3 } }))
 const featuredProducts = computed(() => productData.value?.items?.slice(0, 3) || [])
 useSeoMeta({
   title: 'Domotique Home Assistant et Zigbee · DomoKlub',

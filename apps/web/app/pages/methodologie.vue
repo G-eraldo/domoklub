@@ -2,8 +2,8 @@
 import { canonicalPath, publicRobots } from '~/data/site.js'
 definePageMeta({ layout: 'default' })
 
-const description = 'Comment DomoKlub recherche, vérifie, teste et compare les produits de la maison connectée.'
-useSeoMeta({ title: 'Notre méthode · DomoKlub', description, ogTitle: 'Notre méthode · DomoKlub', ogDescription: description, robots: publicRobots() })
+const description = 'Comment DomoKlub vérifie ses sources, sépare retours d’usage personnels et fiches documentaires, et encadre l’usage de l’IA avant publication.'
+useSeoMeta({ title: 'Méthode éditoriale et niveaux de preuve · DomoKlub', description, ogTitle: 'Méthode éditoriale et niveaux de preuve · DomoKlub', ogDescription: description, robots: publicRobots() })
 useHead({ link: [{ rel: 'canonical', href: canonicalPath('/methodologie') }] })
 </script>
 

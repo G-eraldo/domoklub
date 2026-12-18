@@ -73,7 +73,8 @@ export const installationGuides = [
   },
   {
     documentId: 'local-guide-installer-zigbee2mqtt', editorialStatus: 'approved',
-    publishedAt, updatedAt: '2026-12-10', type: 'guide', topic: 'zigbee', slug: 'installer-zigbee2mqtt',
+    publishedAt, updatedAt: '2026-12-10T14:12:00+01:00', type: 'guide', topic: 'zigbee', slug: 'installer-zigbee2mqtt',
+    ogImage: { src: '/guides/installer-zigbee2mqtt/z2m-parametres-mqtt.webp', width: 776, height: 374, alt: 'Paramètres MQTT de Zigbee2MQTT : sujet de base et serveur mqtt://core-mosquitto:1883.' },
     title: 'Installer Zigbee2MQTT : Home Assistant OS, Docker, Linux ou Windows',
     seoTitle: 'Installer Zigbee2MQTT : les méthodes · DomoKlub',
     excerpt: 'Application Home Assistant, Docker ou installation directe : choisissez le bon parcours, reliez MQTT et le coordinateur, puis associez un premier appareil.',
@@ -142,6 +143,7 @@ export const installationGuides = [
     // Retour d'usage de Gérald (12 MINI-ZBRBS depuis juillet 2026), recueilli le 15/12/2026 ; captures de son Zigbee2MQTT.
     documentId: 'local-guide-volets-roulants-zigbee-home-assistant', editorialStatus: 'approved',
     publishedAt: '2026-12-15T14:00:00+01:00', updatedAt: '2026-12-15T14:00:00+01:00', type: 'guide', topic: 'zigbee', slug: 'volets-roulants-zigbee-home-assistant',
+    ogImage: { src: '/guides/volets-roulants-zigbee-home-assistant/mini-zbrbs-boite-encastrement.webp', width: 1200, height: 1200, alt: 'Micromodule SONOFF MINI-ZBRBS câblé dans une boîte d’encastrement murale, voyant bleu allumé.' },
     title: 'Volets roulants Zigbee dans Home Assistant : 12 modules SONOFF chez moi',
     seoTitle: 'Volet roulant Zigbee et Home Assistant · DomoKlub',
     excerpt: 'Câblage, appairage, étalonnage et le réglage d’interrupteur qui faisait décrocher deux volets : retour sur 12 modules SONOFF MINI-ZBRBS sous Zigbee2MQTT.',

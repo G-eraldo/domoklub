@@ -12,9 +12,28 @@ const { data: catalog } = await useAsyncData('catalog-all', () => $fetch('/api/p
 const { data: guideList } = await useAsyncData('articles-all', () => $fetch('/api/public/articles', { query: { pageSize: 50 } }))
 const articlePath = articleSlug => { const item = guideList.value?.items?.find(entry => entry.slug === articleSlug); return `/${item?.section || 'guides'}/${articleSlug}` }
 const articleLabel = articleSlug => guideList.value?.items?.find(item => item.slug === articleSlug)?.title || articleSlug.replaceAll('-', ' ')
-// Maillage entre fiches : même catégorie d'abord, sinon d'autres produits du catalogue.
+// Maillage entre fiches : même catégorie d'abord, sinon affinité d'usage, puis catalogue.
+const productAffinity = {
+  'home-assistant-green': ['home-assistant-connect-zbt-2', 'sonoff-zbdongle-p', 'sonoff-dongle-pp10'],
+  'sonoff-zbminil2-e': ['sonoff-zbmini-r2', 'philips-hue-dimmer-switch', 'philips-hue-white-e27'],
+  'sonoff-zbmini-r2': ['sonoff-zbminil2-e', 'philips-hue-white-e27', 'nodon-sin-4-1-20'],
+  'philips-hue-white-e27': ['philips-hue-dimmer-switch', 'philips-hue-motion-sensor', 'sonoff-zbminil2-e'],
+  'philips-hue-dimmer-switch': ['philips-hue-white-e27', 'philips-hue-motion-sensor', 'sonoff-zbmini-r2'],
+  'philips-hue-motion-sensor': ['sonoff-snzb-04p', 'philips-hue-white-e27', 'philips-hue-dimmer-switch'],
+  'sonoff-orb-socket': ['nous-a7z', 'home-assistant-connect-zbt-2', 'sonoff-dongle-pp10'],
+  'nous-a7z': ['lixee-zlinky-tic', 'sonoff-orb-socket', 'sonoff-zbdongle-p'],
+  'lixee-zlinky-tic': ['nous-a7z', 'sonoff-zbdongle-p', 'home-assistant-green'],
+  'sonoff-mini-zbrbs': ['sonoff-zbmini-r2', 'nodon-sin-4-1-20', 'sonoff-zbdongle-p'],
+  'aqara-g410-select': ['sonoff-snzb-04p', 'philips-hue-motion-sensor', 'sonoff-orb-socket']
+}
 const sameCategory = computed(() => (catalog.value?.items || []).filter(item => item.slug !== slug && item.category && item.category === product.value?.category))
-const otherProducts = computed(() => (sameCategory.value.length ? sameCategory.value : (catalog.value?.items || []).filter(item => item.slug !== slug)).slice(0, 3))
+const otherProducts = computed(() => {
+  if (sameCategory.value.length) return sameCategory.value.slice(0, 3)
+  const items = catalog.value?.items || []
+  const byAffinity = (productAffinity[slug] || []).map(target => items.find(item => item.slug === target)).filter(Boolean)
+  const seen = new Set([slug, ...byAffinity.map(item => item.slug)])
+  return [...byAffinity, ...items.filter(item => !seen.has(item.slug))].slice(0, 3)
+})
 const comparePath = computed(() => sameCategory.value.length ? `/comparer?produits=${[slug, ...sameCategory.value.slice(0, 3).map(item => item.slug)].join(',')}` : '')
 
 // En-tête : première offre, plus le marchand relégué pour rupture de stock.

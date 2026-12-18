@@ -2,7 +2,7 @@
 import { canonicalPath, publicRobots } from '~/data/site.js'
 import { affiliatePrograms } from '~/data/affiliatePrograms.js'
 definePageMeta({ layout: 'default' })
-const description = 'Comment DomoKlub utilise les liens affiliés et sépare ses fiches documentaires des tests réels.'
+const description = 'Comment DomoKlub utilise ses liens affiliés (Domadoo, Amazon, Awin), signale chaque recommandation et sépare ses avis de la rémunération.'
 useSeoMeta({ title: 'Affiliation et indépendance · DomoKlub', description, ogTitle: 'Affiliation et indépendance · DomoKlub', ogDescription: description, robots: publicRobots() })
 useHead({ link: [{ rel: 'canonical', href: canonicalPath('/affiliation') }] })
 </script>

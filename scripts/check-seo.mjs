@@ -533,6 +533,15 @@ try {
   // Un guide sans image déclarée garde le visuel de partage par défaut du site.
   assert.equal(meta(await page('/guides/zha-ou-zigbee2mqtt'), 'og:image'), 'https://domoklub.fr/og-default.jpg', 'autre guide : og:image par défaut')
   for (const path of ['/newsletter', '/llms.txt', '/comparatifs', '/themes/zigbee', '/mentions-legales', '/confidentialite']) await page(path)
+  // Pages indexables hors articles/produits : titres et descriptions calibrés, og:type présent.
+  for (const path of ['/', '/guides', '/comparatifs', '/produits', '/themes/home-assistant', '/themes/zigbee', '/themes/matter', '/themes/securite', '/themes/eclairage', '/themes/energie', '/a-propos', '/methodologie', '/affiliation', '/newsletter']) {
+    const html = await page(path)
+    const hubTitle = html.match(/<title>([^<]+)<\/title>/i)?.[1] || ''
+    const hubDesc = meta(html, 'description')
+    assert.ok(hubTitle.length >= 25 && hubTitle.length <= 60, `${path}: title (${hubTitle.length})`)
+    assert.ok(hubDesc.length >= 100 && hubDesc.length <= 180, `${path}: description (${hubDesc.length})`)
+    assert.equal(meta(html, 'og:type'), 'website', `${path}: og:type website`)
+  }
   await page('/guides/page-inexistante', 404)
   const notFound = await (await fetch(base + '/page-inexistante', { headers: { accept: 'text/html' } })).text()
   checkAiDisclosure(notFound, '/page-inexistante', 0)

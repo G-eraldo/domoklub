@@ -12,6 +12,7 @@ const identity = safeJsonLd({
 })
 // Valeurs par défaut : chaque page peut les remplacer (og:image produit, etc.).
 useSeoMeta({
+  ogType: 'website',
   ogSiteName: 'DomoKlub',
   ogLocale: 'fr_FR',
   ogUrl: computed(() => absoluteUrl(route.path)),
