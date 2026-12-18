@@ -35,6 +35,7 @@ les audits dans [`docs/seo/audits/`](../docs/seo/audits/).
 | 14/12 | ZBDongle-P ; guide Green / Raspberry Pi / mini PC | titre + section P ou E ; retour Mac mini 2012 |
 | 15/12 | zlinky-ou-shelly-pro-3em, camera-tapo, aqara-g410-select | titres et descriptions (PR #35, indexation demandée) |
 | 16/12 | zha-ou-zigbee2mqtt | title, meta, section « qui fait quoi », migration en 5 étapes, FAQ (PR #39) ; mesurer à partir du 10/01 |
+| 18/12 | guides et comparatif (toutes les pages), fiches produits sans autre produit de leur catégorie, dont aqara-g410-select | liens internes seulement (thème, produits et guides associés) ; titres et descriptions des pages ci-dessus inchangés |
 
 - [ ] Mi-janvier : comparer clics, CTR et position de chaque lot à la période avant modification (données GSC jusqu'au 12/12 comme référence).
 - [ ] Après cette mesure : photos de Gérald dans `zlinky-ou-shelly-pro-3em`, `suivre-consommation-electrique-home-assistant` et `interrupteur-zigbee-avec-ou-sans-neutre` (adapter le nombre d’illustrations dans `check-seo.mjs`).

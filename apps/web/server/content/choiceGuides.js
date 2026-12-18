@@ -195,8 +195,8 @@ export const choiceGuides = [
     "relatedArticles": [
       "zlinky-ou-shelly-pro-3em"
     ],
-    "publishedAt": "2026-11-28",
-    "updatedAt": "2026-12-13",
+    "publishedAt": "2026-11-28T12:00:00+01:00",
+    "updatedAt": "2026-12-13T12:00:00+01:00",
     "ogImage": {"src": "/guides/suivre-consommation-electrique-home-assistant/og-conso-ha-1200x630.jpg", "width": 1200, "height": 630, "alt": "Cartes Home Assistant d’un compteur Linky relevé par un ZLinky : intensité, puissance apparente, option tarifaire, période en cours et courbe sur 24 heures."},
     "decisionTable": {
       "title": "1. Ce que chaque méthode mesure vraiment",
@@ -408,7 +408,7 @@ export const choiceGuides = [
         'Côté domotique, il vous faut un coordinateur Zigbee et Home Assistant (avec ZHA ou Zigbee2MQTT). Les deux modules SONOFF sont documentés sur le site de Zigbee2MQTT.'
       ] }
     ],
-    relatedProducts: ['sonoff-zbmini-r2', 'sonoff-zbminil2-e', 'philips-hue-dimmer-switch', 'sonoff-mini-zbrbs'],
+    relatedProducts: ['sonoff-zbmini-r2', 'sonoff-zbminil2-e', 'philips-hue-dimmer-switch', 'sonoff-mini-zbrbs', 'philips-hue-white-e27'],
     relatedArticles: ['modules-zigbee-pour-debuter', 'zha-ou-zigbee2mqtt', 'ameliorer-portee-reseau-zigbee'],
     sources: [
       { label: 'SONOFF — manuel ZBMINIR2', url: relayManual },
@@ -462,6 +462,8 @@ export const choiceGuides = [
   {
     ...base,
     documentId: 'local-comparatif-modules-zigbee', type: 'comparison', topic: 'zigbee', slug: 'modules-zigbee-pour-debuter',
+    updatedAt: '2026-12-18T12:00:00+01:00',
+    ogImage: { src: '/guides/modules-zigbee-pour-debuter/mini-zbrbs-boite-encastrement.webp', width: 1200, height: 1200, alt: 'Micromodule SONOFF MINI-ZBRBS câblé dans une boîte d’encastrement murale, voyant bleu allumé.' },
     title: 'Modules et capteurs Zigbee pour débuter avec Home Assistant : notre sélection',
     seoTitle: 'Modules Zigbee pour débuter : sélection · DomoKlub',
     excerpt: 'Éclairage, volets, portail, prises, compteur Linky, détecteurs : neuf appareils Zigbee utilisés chez l’éditeur, classés par usage, avec leurs limites.',
@@ -516,7 +518,7 @@ export const choiceGuides = [
         'Pour les modules raccordés au 230 V, coupez le disjoncteur et suivez la notice ; en cas de doute, confiez l’installation à un électricien.'
       ] }
     ],
-    relatedProducts: ['sonoff-zbdongle-p', 'sonoff-zbmini-r2', 'sonoff-zbminil2-e', 'sonoff-mini-zbrbs', 'nodon-sin-4-1-20', 'sonoff-snzb-04p', 'nous-a7z', 'philips-hue-motion-sensor', 'lixee-zlinky-tic'],
+    relatedProducts: ['sonoff-zbdongle-p', 'sonoff-zbmini-r2', 'sonoff-zbminil2-e', 'sonoff-mini-zbrbs', 'nodon-sin-4-1-20', 'sonoff-snzb-04p', 'nous-a7z', 'philips-hue-motion-sensor', 'lixee-zlinky-tic', 'philips-hue-white-e27'],
     relatedArticles: ['interrupteur-zigbee-avec-ou-sans-neutre', 'ameliorer-portee-reseau-zigbee', 'zha-ou-zigbee2mqtt'],
     sources: [
       { label: 'SONOFF — manuel ZBMINIR2', url: relayManual },
@@ -1841,8 +1843,8 @@ export const choiceGuides = [
         "em": true
       }
     ],
-    "publishedAt": "2026-12-11",
-    "updatedAt": "2026-12-11"
+    "publishedAt": "2026-12-11T12:00:00+01:00",
+    "updatedAt": "2026-12-11T12:00:00+01:00"
   }
   
 ]

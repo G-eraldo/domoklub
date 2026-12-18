@@ -171,34 +171,43 @@ function publicRating(rating) {
   return { value, best, motivation, ratedAt }
 }
 
-function asPublicProduct(item) {
+function asPublicProduct(item, detail = false) {
+  const experienced = item.evidenceLevel === 'experienced' && item.usageEvidenceApproved === true
+  const rawRating = experienced && item.personalReview ? publicRating(item.personalReview.rating) : null
+  const summary = {
+    id: cleanText(item.documentId, 100),
+    slug: cleanText(item.slug, 160),
+    name: cleanText(item.name, 180),
+    brand: cleanText(item.brand, 100),
+    category: cleanText(item.category, 100),
+    summary: cleanText(item.summary, 500),
+    evidenceLevel: experienced && item.personalReview ? 'experienced' : 'documentary',
+    personalReview: experienced && item.personalReview
+      ? (rawRating ? { rating: { value: rawRating.value, best: rawRating.best } } : {})
+      : null,
+    updatedAt: item.updatedAt || null,
+    editorialStatus: item.editorialStatus === 'review' ? 'review' : 'approved'
+  }
+  if (!detail) return summary
   const specs = verifiedValues(item.specs)
   const compatibilities = verifiedValues(item.compatibilities, true)
-  const experienced = item.evidenceLevel === 'experienced' && item.usageEvidenceApproved === true
   const review = experienced && item.personalReview ? {
     author: cleanText(item.personalReview.author, 100),
     context: cleanText(item.personalReview.context, 500),
     observations: Array.isArray(item.personalReview.observations) ? item.personalReview.observations.slice(0, 5).map(value => cleanText(value, 700)).filter(Boolean) : [],
     caveat: cleanText(item.personalReview.caveat, 500),
-    rating: publicRating(item.personalReview.rating)
+    rating: rawRating
   } : null
   return {
-    id: cleanText(item.documentId, 100),
-    slug: cleanText(item.slug, 160),
-    name: cleanText(item.name, 180),
+    ...summary,
     seoTitle: cleanText(item.seoTitle, 100),
     seoDescription: cleanText(item.seoDescription, 180),
-    brand: cleanText(item.brand, 100),
-    category: cleanText(item.category, 100),
-    summary: cleanText(item.summary, 500),
     evidenceLevel: review ? 'experienced' : 'documentary',
     personalReview: review,
     specs: specs.display,
     specSources: specs.sources,
     compatibilities: compatibilities.display,
     compatibilitySources: compatibilities.sources,
-    updatedAt: item.updatedAt || null,
-    editorialStatus: item.editorialStatus === 'review' ? 'review' : 'approved',
     buyerNote: cleanText(item.buyerNote, 1000),
     limitations: Array.isArray(item.limitations) ? item.limitations.slice(0, 12).map(value => cleanText(value, 500)).filter(Boolean) : [],
     editorialSections: Array.isArray(item.editorialSections) ? item.editorialSections.slice(0, 8).map(section => ({
@@ -226,12 +235,12 @@ export async function getProducts({ page = 1, pageSize = 24 } = {}) {
     const second = launchProductOrder.indexOf(b.slug)
     return (first < 0 ? 999 : first) - (second < 0 ? 999 : second) || a.name.localeCompare(b.name, 'fr')
   }), page, pageSize)
-  return { items: result.data.map(asPublicProduct).filter(item => item.slug && item.name), pagination: result.meta.pagination }
+  return { items: result.data.map(item => asPublicProduct(item, false)).filter(item => item.slug && item.name), pagination: result.meta.pagination }
 }
 
 export async function getProduct(slug) {
   const item = launchProducts.find(item => localVisible(item) && item.slug === slug)
-  return item ? asPublicProduct(item) : null
+  return item ? asPublicProduct(item, true) : null
 }
 
 // Lien Amazon.fr construit à la demande : l'identifiant Partenaire reste une variable d'environnement.
@@ -261,7 +270,7 @@ export async function getOffersForProduct(productDocumentId) {
 export async function searchProducts(query, category = '') {
   const q = cleanText(query, 80).toLowerCase()
   if (q.length < 2) return []
-  return launchProducts.filter(item => localVisible(item) && (!category || item.category.toLowerCase() === category.toLowerCase()) && `${item.name} ${item.brand} ${item.category}`.toLowerCase().includes(q)).slice(0, 20).map(asPublicProduct)
+  return launchProducts.filter(item => localVisible(item) && (!category || item.category.toLowerCase() === category.toLowerCase()) && `${item.name} ${item.brand} ${item.category}`.toLowerCase().includes(q)).slice(0, 20).map(item => asPublicProduct(item))
 }
 
 export async function searchPublished(query) {
@@ -269,7 +278,7 @@ export async function searchPublished(query) {
   if (q.length < 2) return { articles: [], products: [] }
   return {
     articles: launchArticles.filter(item => localVisible(item) && `${item.title} ${item.excerpt}`.toLowerCase().includes(q)).slice(0, 24).map(item => asPublicArticle(item)),
-    products: launchProducts.filter(item => localVisible(item) && `${item.name} ${item.brand}`.toLowerCase().includes(q)).slice(0, 24).map(asPublicProduct)
+    products: launchProducts.filter(item => localVisible(item) && `${item.name} ${item.brand}`.toLowerCase().includes(q)).slice(0, 24).map(item => asPublicProduct(item))
   }
 }
 

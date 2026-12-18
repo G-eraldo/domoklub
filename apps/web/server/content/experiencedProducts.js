@@ -65,7 +65,7 @@ export const experiencedProducts = [
     ['Il s’agit de Matter sur Wi-Fi, pas de Matter sur Thread.', 'Charge maximale de 16 A résistifs selon SONOFF ; la nature de la charge compte.', 'Installation sur secteur : respecter la notice et les règles électriques applicables.'],
     usage('Utilisée personnellement ; durée, contrôleur Matter et type de charge non communiqués.', 'Fonctionne bien dans son installation ; aucun problème rencontré à ce jour.'),
     { 'Modèle': spec('WS01TPE-E, prise de type E', socketManual), 'Connexion': spec('Matter sur Wi-Fi 2,4 GHz', socketManual), 'Charge': spec('16 A max. résistif', socketManual), 'Format': spec('86 × 86 × 39,3 mm', socketManual) },
-    {}, ['matter-thread-zigbee-differences'],
+    {}, ['camera-tapo-home-assistant-sans-abonnement', 'matter-thread-zigbee-differences'],
     [{ label: 'SONOFF — manuel Orb Socket WS01TPE-E', url: socketManual }]
   ),
   base(
@@ -90,7 +90,7 @@ export const experiencedProducts = [
     ['Dans l’installation de Gérald, la liaison avec le carillon devient problématique vers 10 m ; ce n’est pas une portée maximale universelle.', 'Le flux RTSP annoncé par Aqara exige une alimentation filaire de la sonnette.', 'Les fonctions disponibles dans Home Assistant diffèrent de celles de HomeKit et dépendent du mode d’intégration.'],
     usage('Utilisée avec HomeKit ; distance évaluée dans son logement, sans protocole de mesure standardisé.', 'Fonctionnement jugé bon. Il a rencontré un problème de liaison entre la sonnette et le hub carillon lorsque leur distance approche 10 m dans son installation.', 'La distance observée dépend des murs, de l’emplacement et de l’environnement radio. Elle ne doit pas être lue comme une spécification Aqara.'),
     { 'Modèle': spec('G410, modèles CH-C09D / CH-C09E (Domadoo la vend sous le nom « G410 Select », CH-C09D)', aqaraSpecs), 'Vidéo': spec('2K, angle de vue de 175° selon Aqara', aqaraProduct), 'Alimentation sonnette': spec('6 piles AA ou 12–24 V AC/DC', aqaraSpecs), 'Réseau du carillon': spec('Wi-Fi 2,4 ou 5 GHz', aqaraSpecs), 'Vidéo locale RTSP': spec('Alimentation filaire nécessaire', aqaraProduct) },
-    {}, ['matter-thread-zigbee-differences'],
+    {}, ['camera-tapo-home-assistant-sans-abonnement', 'matter-thread-zigbee-differences'],
     [{ label: 'Aqara — G410 : fonctions et limites', url: aqaraProduct }, { label: 'Aqara — caractéristiques G410', url: aqaraSpecs }]
   ),
   base(
@@ -140,7 +140,6 @@ const zlinkyDoc = 'https://github.com/fairecasoimeme/Zlinky_TIC'
 const zlinkyShop = 'https://www.domadoo.fr/fr/eco-energie/7492-lixee-module-tic-vers-zigbee-30-pour-compteur-linky-v2-zlinky-v4000-0014-3770014375179.html'
 const dimmerZ2m = 'https://www.zigbee2mqtt.io/devices/929002398602.html'
 const motionZ2m = 'https://www.zigbee2mqtt.io/devices/9290012607.html'
-const motionShop = 'https://www.domadoo.fr/fr/objets-communicants/3889-philips-detecteur-de-mouvement-intelligent-hue-motion-sensor-8718696595190.html'
 // Ampoule corrigée le 18/12/2026 : Gérald a une Hue White (étiquette 9290024692A), pas une White and Color.
 const bulbZ2m = 'https://www.zigbee2mqtt.io/devices/929002469202.html'
 const bulbCheckedAt = '2026-12-18T12:00:00+01:00'
@@ -157,7 +156,7 @@ experiencedProducts.push(
     'Pour suivre sa consommation électrique dans Home Assistant sans pince ni électricien : le module se clipse sur le compteur et s’alimente par la téléinformation.',
     ['Le compteur doit être accessible et à portée du réseau Zigbee ; un compteur en limite de propriété est souvent trop loin.', 'Les données disponibles dépendent du mode TIC du compteur (historique ou standard).', 'Si la LED reste éteinte après une mise à jour du Linky ou une coupure, LiXee conseille de débrancher le module au moins 30 minutes.'],
     usage('Branché sur le compteur Linky de Gérald et intégré à son réseau Zigbee2MQTT, où il apparaît sous le nom « Compteur ».', 'Les données du compteur remontent dans Home Assistant sans problème rencontré.', 'Aucune comparaison avec les index de la facture ni mesure de fréquence de remontée n’a été fournie.'),
-    { 'Radio': spec('Zigbee 3.0', zlinkyShop), 'Alimentation': spec('Par la téléinformation du compteur, sans pile', zlinkyDoc), 'Modes TIC': spec('Historique et standard', zlinkyDoc), 'Rôle Zigbee': spec('Routeur par défaut à partir du firmware V7 (5 appareils au plus)', zlinkyDoc) },
+    { 'Radio': spec('Zigbee 3.0', zlinkyDoc), 'Alimentation': spec('Par la téléinformation du compteur, sans pile', zlinkyDoc), 'Modes TIC': spec('Historique et standard', zlinkyDoc), 'Rôle Zigbee': spec('Routeur par défaut à partir du firmware V7 (5 appareils au plus)', zlinkyDoc) },
     { 'Zigbee2MQTT': compatible('confirmed', zlinkyZ2m) },
     ['suivre-consommation-electrique-home-assistant', 'zlinky-ou-shelly-pro-3em', 'ameliorer-portee-reseau-zigbee', 'zha-ou-zigbee2mqtt'],
     [{ label: 'LiXee — documentation ZLinky TIC', url: zlinkyDoc }, { label: 'Zigbee2MQTT — ZLinky_TIC', url: zlinkyZ2m }, { label: 'Domadoo — fiche ZLinky V2', url: zlinkyShop }]
@@ -183,7 +182,7 @@ experiencedProducts.push(
     'Pour allumer automatiquement une pièce de passage comme un garage ou un couloir, avec un seuil de luminosité pour éviter d’éclairer en plein jour.',
     ['Usage intérieur selon le marchand.', 'Fonctionne sur deux piles AAA ; leur autonomie n’a pas été mesurée ici.', 'Ce modèle n’est plus vendu chez Domadoo, qui ne propose plus Philips Hue (contrôle du 15 décembre 2026) ; le lien d’achat renvoie vers la génération actuelle.'],
     usage('Installé dans le garage de Gérald (« Détecteur garage » dans Zigbee2MQTT), relié directement à son coordinateur, sans pont Hue.', 'Détection fiable pour l’éclairage du garage ; aucun problème rencontré.'),
-    { 'Modèle': spec('9290012607', motionZ2m), 'Piles': spec('2 × AAA', motionZ2m), 'Mesures': spec('Mouvement, luminosité, température', motionZ2m), 'Usage': spec('Intérieur', motionShop) },
+    { 'Modèle': spec('9290012607', motionZ2m), 'Piles': spec('2 × AAA', motionZ2m), 'Mesures': spec('Mouvement, luminosité, température', motionZ2m) },
     { 'Zigbee2MQTT': compatible('confirmed', motionZ2m) },
     ['zha-ou-zigbee2mqtt', 'ameliorer-portee-reseau-zigbee'],
     [{ label: 'Zigbee2MQTT — Hue motion sensor 9290012607', url: motionZ2m }]
@@ -353,6 +352,9 @@ const editorialSections = {
 for (const product of experiencedProducts) product.editorialSections = editorialSections[product.slug] || []
 // Section P ou E ajoutée le 14/12/2026 (requêtes Search Console « zbdongle-p vs zbdongle-e »).
 experiencedProducts.find(product => product.slug === 'sonoff-zbdongle-p').updatedAt = '2026-12-14T12:00:00+01:00'
+experiencedProducts.find(product => product.slug === 'sonoff-snzb-04p').updatedAt = '2026-12-13T12:00:00+01:00'
+experiencedProducts.find(product => product.slug === 'sonoff-mini-zbrbs').updatedAt = '2026-12-18T12:00:00+01:00'
+experiencedProducts.find(product => product.slug === 'aqara-g410-select').updatedAt = '2026-12-18T12:00:00+01:00'
 experiencedProducts.find(product => product.slug === 'philips-hue-white-e27').updatedAt = bulbCheckedAt
 
 // Notes personnelles attribuées par Gérald François le 27 novembre 2026, motivées par son usage réel

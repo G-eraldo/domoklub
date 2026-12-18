@@ -15,7 +15,7 @@ const { data, pending, error } = await useAsyncData(
   { watch: [page] }
 )
 
-const description = section.description
+const description = section.seoDescription || section.description
 useSeoMeta({
   title: section.seoTitle || `${section.title} · DomoKlub`, description,
   ogTitle: section.seoTitle || `${section.title} · DomoKlub`, ogDescription: description,

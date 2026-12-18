@@ -13,10 +13,11 @@ const { data, pending, error } = await useAsyncData(
   () => $fetch('/api/public/articles', { query: { topic: topic.slug } })
 )
 const items = computed(() => (data.value?.items || []).filter(item => item.topic === topic.slug))
+const metaDescription = topic.seoDescription || topic.description
 useSeoMeta({
   title: `${topic.name} : guides et repères · DomoKlub`,
-  description: topic.description,
-  ogTitle: `${topic.name} · DomoKlub`, ogDescription: topic.description,
+  description: metaDescription,
+  ogTitle: `${topic.name} : guides et repères · DomoKlub`, ogDescription: metaDescription,
   robots: computed(() => siteLive && items.value.length > 0 ? 'index,follow' : 'noindex,follow')
 })
 useHead({ link: [{ rel: 'canonical', href: canonicalPath(route.path) }] })

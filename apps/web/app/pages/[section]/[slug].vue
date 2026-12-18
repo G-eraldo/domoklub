@@ -1,5 +1,5 @@
 <script setup>
-import { sections, canonicalPath, publicRobots, safeJsonLd, breadcrumbJsonLd, defaultOgImage, useAbsoluteUrl } from '~/data/site.js'
+import { sections, topics, canonicalPath, publicRobots, safeJsonLd, breadcrumbJsonLd, defaultOgImage, useAbsoluteUrl } from '~/data/site.js'
 
 definePageMeta({ layout: 'default' })
 
@@ -49,6 +49,15 @@ useSeoMeta({
   robots: computed(() => article.value?.editorialStatus === 'review' ? 'noindex,follow' : approvedRobots)
 })
 const canonicalUrl = canonicalPath(route.path)
+const articleTopic = computed(() => topics.find(item => item.slug === article.value?.topic))
+const topicLinkLabel = {
+  'home-assistant': 'Tous les guides sur Home Assistant',
+  zigbee: 'Tous les guides sur Zigbee',
+  matter: 'Tous les guides sur Matter et Thread',
+  securite: 'Tous les guides sur la sécurité',
+  eclairage: 'Tous les guides sur l’éclairage connecté',
+  energie: 'Tous les guides sur l’énergie et Linky'
+}
 // Seul guide avec des liens Shelly, dont les conditions demandent un contenu IA clairement identifié.
 const aiDisclosureInHero = computed(() => article.value?.slug === 'zlinky-ou-shelly-pro-3em')
 const authorUrl = canonicalPath('/a-propos')
@@ -126,7 +135,7 @@ useHead(() => ({ link: [{ rel: 'canonical', href: canonicalUrl }], script: artic
         <AiDisclosure v-if="!aiDisclosureInHero" />
         <section class="related-block" aria-labelledby="newsletter-inline"><h2 id="newsletter-inline">Recevoir les prochains guides</h2><p>Un ou deux e-mails par mois avec les nouveaux guides et retours d’usage.</p><NewsletterForm v-if="newsletterStatus?.enabled" compact /><p v-else><NuxtLink to="/newsletter" class="text-link">S’inscrire à la newsletter</NuxtLink></p></section>
       </article>
-      <aside v-if="article" class="detail-aside"><h2>À propos de cet article</h2><NuxtLink v-if="article.topic === 'eclairage'" to="/themes/eclairage">Tous les guides sur l’éclairage connecté</NuxtLink><NuxtLink to="/methodologie">Comment nous travaillons</NuxtLink><NuxtLink to="/affiliation">Liens affiliés et indépendance</NuxtLink><NuxtLink :to="`/${route.params.section}`">Retour aux {{ section.title.toLowerCase() }}</NuxtLink></aside>
+      <aside v-if="article" class="detail-aside"><h2>À propos de cet article</h2><NuxtLink v-if="articleTopic" :to="`/themes/${articleTopic.slug}`">{{ topicLinkLabel[articleTopic.slug] || `Tous les guides ${articleTopic.name}` }}</NuxtLink><NuxtLink to="/methodologie">Comment nous travaillons</NuxtLink><NuxtLink to="/affiliation">Liens affiliés et indépendance</NuxtLink><NuxtLink :to="`/${route.params.section}`">Retour aux {{ section.title.toLowerCase() }}</NuxtLink></aside>
     </div>
   </div>
 </template>

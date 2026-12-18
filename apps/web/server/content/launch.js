@@ -65,7 +65,8 @@ export const launchArticles = [
     title: 'Quel coordinateur Zigbee choisir pour Home Assistant ?',
     seoTitle: 'Quel dongle Zigbee pour Home Assistant ? · DomoKlub',
     excerpt: 'Pour créer un réseau Zigbee, il faut une radio compatible et choisir son logiciel. Les critères qui comptent avant de comparer les dongles.',
-    updatedAt: contentUpdatedAt,
+    updatedAt: '2026-12-18T12:00:00+01:00',
+    ogImage: { src: '/guides/choisir-coordinateur-zigbee-home-assistant/zbdongle-p-contenu-boite.webp', width: 1000, height: 1000, alt: 'Clé SONOFF ZBDongle-P noire, son antenne, sa notice et sa boîte posées à plat.' },
     intro: 'Un coordinateur Zigbee relie vos appareils radio à Home Assistant. Le nom du dongle ne suffit pas : il faut aussi vérifier le logiciel choisi, le firmware, la portée réelle chez vous et la possibilité de maintenir le réseau.',
     decisionTable: { title: 'Quel dongle selon votre configuration ?', columns: ['Configuration', 'Produit à examiner', 'Vérification décisive'], rows: [
       ['Premier réseau ZHA', { text: 'Home Assistant Connect ZBT-2', to: '/produits/home-assistant-connect-zbt-2' }, 'Firmware Zigbee et procédure officielle Home Assistant'],
@@ -222,7 +223,7 @@ export const launchProducts = [
     slug: 'sonoff-dongle-pp10', name: 'SONOFF Dongle-PP10', seoTitle: 'SONOFF Dongle-PP10 : Zigbee ou Thread ? · DomoKlub',
     seoDescription: 'SONOFF Dongle-PP10 (CC2674P10) : compatibilité Home Assistant et Zigbee2MQTT, firmware Zigbee ou Thread, différences avec le ZBDongle-P et limites connues.', brand: 'SONOFF', category: 'Coordinateur Zigbee',
     summary: 'Dongle USB à puce CC2674P10 présenté par SONOFF pour Zigbee ou Thread. Vérifier le firmware et le logiciel prévus avant l’achat.',
-    evidenceLevel: 'documentary', updatedAt: checkedAt,
+    evidenceLevel: 'documentary', updatedAt: '2026-12-13T12:00:00+01:00',
     buyerNote: 'Une option à examiner pour Home Assistant ou Zigbee2MQTT si vous acceptez de vérifier la configuration et le firmware requis.',
     limitations: ['Les fonctions exactes dépendent du firmware et du logiciel choisi.', 'Aucun essai de compatibilité ou de portée DomoKlub à ce jour.'],
     specs: {
