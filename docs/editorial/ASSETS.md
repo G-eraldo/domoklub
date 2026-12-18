@@ -12,18 +12,24 @@ fiche qui perd son lien Domadoo, sort de cet accord.
 
 Douze fiches et le visuel d’accueil (Home Assistant Green) utilisent les photos des fiches Domadoo,
 WebP 800 × 800 dans `apps/web/public/products/domadoo/`, crédit « Photo du produit : Domadoo ». Fichiers repris de
-l’historique Git (commits `f15da51` et `0742677`) ; URL sources dans les tableaux « Historique » plus bas, et :
+l’historique Git (commits `f15da51` et `0742677`), sauf `nous-a7z`, téléchargée le 18 décembre 2026 (fond transparent mis en blanc) ; URL sources dans les tableaux « Historique » plus bas, et :
 
 | Fiche | Source Domadoo |
 | --- | --- |
 | `lixee-zlinky-tic` | https://www.domadoo.fr/30796-large_default/lixee-module-tic-vers-zigbee-30-pour-compteur-linky-v2-zlinky-v4000-0014.jpg |
-| `nous-a7z` | https://www.domadoo.fr/34734-large_default/nous-a7z-prise-zigbee-tuya-16a-avec-mesure-de-consommation.jpg |
+| `nous-a7z` | https://www.domadoo.fr/34739-large_default/nous-a7z-prise-zigbee-tuya-16a-avec-mesure-de-consommation.jpg |
 
 Fiches hors accord :
 
 - `nodon-sin-4-1-20` : absent de la demande, garde le visuel du kit marketing officiel NodOn ;
 - `philips-hue-motion-sensor` et `philips-hue-dimmer-switch` : plus de lien Domadoo (offres Amazon), gardent les photos personnelles ;
 - `philips-hue-white-e27` : même raison, et la photo Domadoo montre la White and Color ; garde la photo personnelle.
+
+**Règle de l’éditeur (18 décembre 2026) :** couverture = photo Domadoo du produit ; avis et guides = photos personnelles.
+Les photos des avis sont déclarées dans `reviewPhotos` (`productImages.js`). Celles des guides sont copiées dans le dossier
+de chaque guide (règle de `server/utils/figures.js`) : `modules-zigbee-pour-debuter`, `choisir-coordinateur-zigbee-home-assistant`.
+À ajouter après la mesure SEO de mi-janvier (voir `tasks/todo.md`) : `zlinky-ou-shelly-pro-3em`,
+`suivre-consommation-electrique-home-assistant` et `interrupteur-zigbee-avec-ou-sans-neutre`.
 
 Les photos personnelles, scènes et visuels génériques remplacés restent dans le dépôt.
 

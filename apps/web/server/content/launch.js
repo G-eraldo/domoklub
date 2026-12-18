@@ -82,10 +82,13 @@ export const launchArticles = [
         'ZHA est l’intégration Zigbee de Home Assistant. Sa documentation explique les adaptateurs compatibles, la création du réseau et les conseils contre les interférences. Home Assistant recommande son adaptateur Connect ZBT-2 pour un nouveau réseau ZHA.',
         'Zigbee2MQTT est une autre voie. Avant de choisir un dongle pour cette configuration, consultez sa liste officielle des adaptateurs supportés et la procédure de migration éventuelle. Une compatibilité générale Zigbee ne garantit pas les mêmes fonctions ou la même facilité de mise à jour dans chaque logiciel.'
       ] },
-      { id: 'comparaison', title: 'Trois dongles à distinguer', paragraphs: [
-        'Home Assistant Connect ZBT-2 est conçu par l’équipe Home Assistant. Il prend en charge Zigbee 3.0 ou Thread selon le firmware et le mode choisi. Il ne fait pas fonctionner ces deux protocoles en même temps. Sa page officielle décrit aussi un câble USB et une antenne externe.',
-        'SONOFF Dongle-PP10 utilise une puce CC2674P10. La documentation SONOFF le présente pour Home Assistant, Zigbee2MQTT et OpenThread Border Router. Vérifiez la version du firmware et le guide du logiciel retenu avant de l’acheter.',
-        'SONOFF ZBDongle-P utilise une puce CC2652P et figure dans la liste des adaptateurs zStack de Zigbee2MQTT. Gérald l’utilise avec ce logiciel depuis juin 2025 et décrit une installation simple sans problème rencontré. Ce retour ne mesure pas la portée et ne constitue pas une comparaison directe avec les deux autres dongles.'
+      { id: 'comparaison', title: 'Trois dongles à distinguer', blocks: [
+        { type: 'p', parts: 'Home Assistant Connect ZBT-2 est conçu par l’équipe Home Assistant. Il prend en charge Zigbee 3.0 ou Thread selon le firmware et le mode choisi. Il ne fait pas fonctionner ces deux protocoles en même temps. Sa page officielle décrit aussi un câble USB et une antenne externe.' },
+        { type: 'p', parts: 'SONOFF Dongle-PP10 utilise une puce CC2674P10. La documentation SONOFF le présente pour Home Assistant, Zigbee2MQTT et OpenThread Border Router. Vérifiez la version du firmware et le guide du logiciel retenu avant de l’acheter.' },
+        { type: 'p', parts: 'SONOFF ZBDongle-P utilise une puce CC2652P et figure dans la liste des adaptateurs zStack de Zigbee2MQTT. Gérald l’utilise avec ce logiciel depuis juin 2025 et décrit une installation simple sans problème rencontré. Ce retour ne mesure pas la portée et ne constitue pas une comparaison directe avec les deux autres dongles.' },
+        { type: 'figure', src: '/guides/choisir-coordinateur-zigbee-home-assistant/zbdongle-p-contenu-boite.webp', width: 1000, height: 1000,
+          alt: 'Clé SONOFF ZBDongle-P noire, son antenne, sa notice et sa boîte posées à plat',
+          caption: 'Le ZBDongle-P de Gérald avec son antenne, sa notice et sa boîte. Photo : Gérald François.' }
       ] },
       { id: 'installation', title: 'Les critères qui évitent les mauvaises surprises', paragraphs: [
         'Vérifiez le support exact de l’adaptateur dans votre logiciel, la procédure de mise à jour du firmware et la disponibilité d’une méthode de sauvegarde ou de migration. Prévoyez un emplacement qui éloigne la radio des sources d’interférences, notamment les ports USB 3.0 et les équipements Wi-Fi proches, comme l’explique Home Assistant.',

@@ -37,6 +37,7 @@ les audits dans [`docs/seo/audits/`](../docs/seo/audits/).
 | 16/12 | zha-ou-zigbee2mqtt | title, meta, section « qui fait quoi », migration en 5 étapes, FAQ (PR #39) ; mesurer à partir du 10/01 |
 
 - [ ] Mi-janvier : comparer clics, CTR et position de chaque lot à la période avant modification (données GSC jusqu'au 12/12 comme référence).
+- [ ] Après cette mesure : photos de Gérald dans `zlinky-ou-shelly-pro-3em`, `suivre-consommation-electrique-home-assistant` et `interrupteur-zigbee-avec-ou-sans-neutre` (adapter le nombre d’illustrations dans `check-seo.mjs`).
 - [ ] Ensuite seulement : le trio « home assistant green » (choisir la page principale), pages thèmes (Matter, Home Assistant) à enrichir.
 
 ## En attente d'un tiers ou d'un seuil
