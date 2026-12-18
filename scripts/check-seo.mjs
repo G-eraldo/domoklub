@@ -105,12 +105,14 @@ function imageSize(file) {
   return null
 }
 
-function checkAiDisclosure(html, path) {
-  const mentions = [...html.matchAll(/<p class="container ai-disclosure"[^>]*>([\s\S]*?)<\/p>/g)]
-  assert.equal(mentions.length, 1, `${path}: une seule mention IA`)
-  const [mention] = mentions
-  assert.ok(mention.index < html.indexOf('<main id="main-content"'), `${path}: mention IA avant le contenu`)
-  assert.match(mention[1], /Rédigé avec l(?:'|&#39;)aide d(?:'|&#39;)une IA, relu et validé par Gérald\.\s*<a[^>]*href="\/methodologie"[^>]*>Notre méthode<\/a>/, `${path}: texte et lien de la mention IA`)
+// Mention IA : une fois par contenu, en bas, sauf le guide aux liens Shelly qui l’affiche dès l’en-tête.
+function checkAiDisclosure(html, path, expected = 1) {
+  const main = html.slice(html.indexOf('<main id="main-content"'), html.indexOf('</main>'))
+  assert.equal(html.split('Rédigé avec l’aide d’une IA').length - 1, expected, `${path}: ${expected} mention IA`)
+  if (!expected) return
+  assert.match(main, /Rédigé avec l’aide d’une IA, relu et validé par Gérald\.[^/]*(?:<!--[^>]*-->[^<]*)*<a[^>]*href="\/methodologie#ia"[^>]*>Notre méthode<\/a>/, `${path}: texte et lien de la mention IA`)
+  assert.equal(main.indexOf('Rédigé avec l’aide d’une IA') < main.indexOf('</header>'), path === '/guides/zlinky-ou-shelly-pro-3em', `${path}: place de la mention IA`)
+  assert.equal(main.includes('Le retour d’usage s’appuie sur ses notes.'), main.includes('id="personal-review-heading"'), `${path}: retour d’usage cité seulement s’il existe`)
 }
 
 // Le corps peut contenir des div imbriqués (tableaux, FAQ).
@@ -528,16 +530,17 @@ try {
   for (const path of ['/newsletter', '/llms.txt', '/comparatifs', '/themes/zigbee', '/mentions-legales', '/confidentialite']) await page(path)
   await page('/guides/page-inexistante', 404)
   const notFound = await (await fetch(base + '/page-inexistante', { headers: { accept: 'text/html' } })).text()
-  checkAiDisclosure(notFound, '/page-inexistante')
+  checkAiDisclosure(notFound, '/page-inexistante', 0)
   assert.ok(notFound.includes('Cette page n’existe pas') && notFound.includes('href="/guides"'), '404 HTML avec navigation')
   if (!showProductPhotos) assert.ok(!/<img[^>]+\/products\//.test(await page('/')), 'accueil : aucun visuel produit affiché')
   assert.ok(meta(await page('/'), 'robots') === 'index,follow' && (await page('/')).includes('og:image" content="https://domoklub.fr/og-default.jpg'), 'accueil : image de partage')
   assert.ok(sitemap.includes('/themes/zigbee</loc>'), 'thème avec contenus dans le sitemap')
   for (const path of ['/', '/a-propos', '/confidentialite', '/affiliation', '/methodologie', '/guides', '/comparatifs', '/tutoriels', '/produits', '/themes/zigbee', '/recherche', '/comparer']) {
-    checkAiDisclosure(await page(path), path)
+    checkAiDisclosure(await page(path), path, 0)
   }
   const methodology = await page('/methodologie')
   assert.ok(methodology.includes('Usage de l’intelligence artificielle') && methodology.includes('Toutes les pages de DomoKlub sont rédigées avec l’aide d’une intelligence artificielle.'), '/methodologie : usage de l’IA expliqué')
+  assert.ok(methodology.includes('id="ia"'), '/methodologie : ancre de la mention IA')
   for (const path of ['/affiliation', '/confidentialite']) {
     const policy = await page(path)
     assert.ok(policy.includes('Tout lien affilié publié sur DomoKlub est signalé comme tel.'), `${path}: règle de signalement`)

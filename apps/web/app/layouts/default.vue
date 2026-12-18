@@ -40,9 +40,6 @@ watch(() => route.fullPath, () => { menuOpen.value = false })
         <NuxtLink to="/recherche">Rechercher <span aria-hidden="true">↗</span></NuxtLink>
       </nav>
     </header>
-    <p class="container ai-disclosure">
-      Rédigé avec l'aide d'une IA, relu et validé par Gérald. <NuxtLink to="/methodologie" class="text-link">Notre méthode</NuxtLink>
-    </p>
     <main id="main-content"><slot /></main>
     <footer class="site-footer">
       <div class="container footer-main">
@@ -59,16 +56,3 @@ watch(() => route.fullPath, () => { menuOpen.value = false })
     <ClientOnly><ConsentBanner /></ClientOnly>
   </div>
 </template>
-
-<style scoped>
-.ai-disclosure {
-  padding-block: .35rem;
-  font-size: .875rem;
-  line-height: 1.4;
-}
-
-.ai-disclosure a {
-  font-size: inherit;
-  text-decoration: underline;
-}
-</style>
