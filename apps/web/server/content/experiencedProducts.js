@@ -220,6 +220,8 @@ const usedProductOffers = [
   // Hue retiré le 15/12/2026 : Domadoo ne vend plus Philips Hue, l'achat passe par Amazon (amazonOffers.js).
   ['lixee-zlinky-tic', zlinkyShop], ['nous-a7z', plugShop]
 ].map(([slug, url]) => ({ editorialStatus: 'approved', productDocumentId: `local-${slug}`, merchantName: 'Domadoo', url: `${url}?domid=159`, active: true, checkedAt: '2026-11-27T12:00:00+01:00', expiresAt: '2027-05-27T10:00:00+02:00' }))
+// Rupture constatée chez Domadoo le 18/12/2026 : leur lien passe après Amazon jusqu'à la date de réapprovisionnement annoncée.
+usedProductOffers.find(offer => offer.productDocumentId === 'local-nous-a7z').outOfStockUntil = '2027-01-22'
 
 const editorialSections = {
   'sonoff-zbdongle-p': [

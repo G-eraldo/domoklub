@@ -481,11 +481,17 @@ export const choiceGuides = [
       { id: 'coordinateur', title: '1. Le coordinateur : SONOFF ZBDongle-P', paragraphs: [
         'Rien ne fonctionne sans coordinateur. Le ZBDongle-P (puce Texas Instruments CC2652P, antenne externe) est utilisé par l’éditeur avec Zigbee2MQTT depuis juin 2025, avec une mise en service jugée « plug and play ». Le Home Assistant Connect ZBT-2, recommandé par Home Assistant pour ZHA, est l’autre option à considérer.'
       ] },
-      { id: 'eclairage', title: '2. L’éclairage : ZBMINIR2 ou ZBMINIL2-E', paragraphs: [
-        'Le choix dépend du fil neutre dans la boîte d’interrupteur. Avec neutre, le ZBMINIR2 (10 A résistifs) se glisse derrière l’interrupteur existant et sert aussi de routeur Zigbee. Sans neutre, le ZBMINIL2-E remplace l’interrupteur ; prévoyez au moins 3 W de charge pour éviter le scintillement des petites LED.'
+      { id: 'eclairage', title: '2. L’éclairage : ZBMINIR2 ou ZBMINIL2-E', blocks: [
+        { type: 'p', parts: 'Le choix dépend du fil neutre dans la boîte d’interrupteur. Avec neutre, le ZBMINIR2 (10 A résistifs) se glisse derrière l’interrupteur existant et sert aussi de routeur Zigbee. Sans neutre, le ZBMINIL2-E remplace l’interrupteur ; prévoyez au moins 3 W de charge pour éviter le scintillement des petites LED.' },
+        { type: 'figure', src: '/guides/modules-zigbee-pour-debuter/zbminir2.webp', width: 1000, height: 1000,
+          alt: 'Micromodule SONOFF ZBMINIR2 vu de face, avec ses six bornes N, N, L Out, L In, S1 et S2',
+          caption: 'Un ZBMINIR2 de Gérald, avant la pose. Photo : Gérald François.' }
       ] },
-      { id: 'volets', title: '3. Les volets : SONOFF MINI-ZBRBS', paragraphs: [
-        'Ce micromodule commande un moteur de volet roulant jusqu’à 1 A selon SONOFF. Dans Zigbee2MQTT, il expose ouverture, fermeture et position en pourcentage après une calibration du trajet. Vérifiez la place disponible derrière l’interrupteur de volet.'
+      { id: 'volets', title: '3. Les volets : SONOFF MINI-ZBRBS', blocks: [
+        { type: 'p', parts: 'Ce micromodule commande un moteur de volet roulant jusqu’à 1 A selon SONOFF. Dans Zigbee2MQTT, il expose ouverture, fermeture et position en pourcentage après une calibration du trajet. Vérifiez la place disponible derrière l’interrupteur de volet.' },
+        { type: 'figure', src: '/guides/modules-zigbee-pour-debuter/mini-zbrbs-boite-encastrement.webp', width: 1200, height: 1200,
+          alt: 'Micromodule SONOFF MINI-ZBRBS câblé dans une boîte d’encastrement murale, voyant bleu allumé',
+          caption: 'Un des douze MINI-ZBRBS de Gérald, câblé dans sa boîte. Photo : Gérald François.' }
       ] },
       { id: 'contact-sec', title: '4. Portail, chaudière ou VMC : NodOn SIN-4-1-20', paragraphs: [
         'Ce module NodOn fournit un contact sec, c’est-à-dire un simple interrupteur sans tension que l’équipement interprète comme un ordre. Il convient aux portails, chaudières ou VMC qui disposent d’une entrée de commande prévue pour cela : vérifiez la notice de l’équipement avant d’acheter.'
@@ -493,11 +499,17 @@ export const choiceGuides = [
       { id: 'capteur', title: '5. Les ouvertures : SONOFF SNZB-04P', paragraphs: [
         'Ce capteur à pile CR2477 détecte l’ouverture d’une porte ou d’une fenêtre et signale aussi le sabotage selon Zigbee2MQTT. C’est la base d’automatisations simples : couper le chauffage fenêtre ouverte, allumer l’entrée, recevoir une alerte. Comme tout appareil à pile, il ne relaie pas le signal Zigbee.'
       ] },
-      { id: 'prises', title: '6. Les prises et la consommation : NOUS A7Z et LiXee ZLinky', paragraphs: [
-        'La prise NOUS A7Z (16 A) mesure la consommation de l’appareil branché et renforce le maillage, comme tout appareil Zigbee sur secteur. Pour la consommation de toute la maison, le LiXee ZLinky se branche sur la téléinformation du compteur Linky et alimente le tableau de bord Énergie de Home Assistant. Gérald utilise les deux sans problème rencontré.'
+      { id: 'prises', title: '6. Les prises et la consommation : NOUS A7Z et LiXee ZLinky', blocks: [
+        { type: 'p', parts: 'La prise NOUS A7Z (16 A) mesure la consommation de l’appareil branché et renforce le maillage, comme tout appareil Zigbee sur secteur. Pour la consommation de toute la maison, le LiXee ZLinky se branche sur la téléinformation du compteur Linky et alimente le tableau de bord Énergie de Home Assistant. Gérald utilise les deux sans problème rencontré.' },
+        { type: 'figure', src: '/guides/modules-zigbee-pour-debuter/zlinky-compteur-linky.webp', width: 1000, height: 1000,
+          alt: 'Module LiXee ZLinky branché sur les bornes I1, I2 et A de la prise TIC du compteur Linky de Gérald',
+          caption: 'Le ZLinky branché sur le compteur Linky de Gérald. Photo : Gérald François.' }
       ] },
-      { id: 'presence', title: '7. La présence : Philips Hue Motion Sensor', paragraphs: [
-        'Les produits Hue sont des appareils Zigbee : le détecteur de mouvement Hue fonctionne avec Zigbee2MQTT sans pont Hue et remonte aussi luminosité et température. Gérald l’utilise pour éclairer son garage.'
+      { id: 'presence', title: '7. La présence : Philips Hue Motion Sensor', blocks: [
+        { type: 'p', parts: 'Les produits Hue sont des appareils Zigbee : le détecteur de mouvement Hue fonctionne avec Zigbee2MQTT sans pont Hue et remonte aussi luminosité et température. Gérald l’utilise pour éclairer son garage.' },
+        { type: 'figure', src: '/guides/modules-zigbee-pour-debuter/hue-motion-sensor-garage.webp', width: 1000, height: 1000,
+          alt: 'Détecteur Philips Hue Motion Sensor blanc fixé sur un rail au plafond du garage de Gérald',
+          caption: 'Le détecteur Hue au plafond du garage de Gérald. Photo : Gérald François.' }
       ] },
       { id: 'ordre', title: 'Dans quel ordre équiper la maison ?', paragraphs: [
         'Commencez par le coordinateur et deux ou trois modules sur secteur répartis dans le logement : ils forment l’ossature du maillage. Ajoutez ensuite les capteurs à pile. Cet ordre évite la plupart des problèmes de portée décrits dans notre guide dédié.',

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
 import { existsSync, readFileSync } from 'node:fs'
 import { launchArticles, launchProducts, launchOffers } from '../apps/web/server/content/launch.js'
-import { productImages, showProductPhotos } from '../apps/web/app/data/productImages.js'
+import { productImages, reviewPhotos, showProductPhotos } from '../apps/web/app/data/productImages.js'
 import { affiliatePrograms } from '../apps/web/app/data/affiliatePrograms.js'
 import { affiliateLinkRules, auditAffiliateLinks, announcedAffiliateCount, isMerchantHref } from '../apps/web/server/utils/affiliateLinks.js'
 import { auditFigures } from '../apps/web/server/utils/figures.js'
@@ -450,6 +450,11 @@ try {
       const imageResponse = await fetch(`${base}${photo.src}`)
       assert.equal(imageResponse.status, 200, `${path}: photo servie (conservée pour restauration)`)
       assert.ok(imageResponse.headers.get('content-type')?.startsWith('image/'), `${path}: vrai fichier image`)
+      const usage = reviewPhotos[product.slug]
+      if (usage && showProductPhotos) {
+        assert.ok(html.includes(`src="${usage.src}"`), `${path}: photo de l’éditeur dans l’avis`)
+        assert.deepEqual({ width: usage.width, height: usage.height }, imageSize(resolve(root, `apps/web/public${usage.src}`)), `${path}: dimensions de la photo de l’avis`)
+      }
       if (product.personalReview) {
         if (product.personalReview.rating) {
           assert.ok(html.includes(`Note de ${product.personalReview.author} : ${product.personalReview.rating.value}/5`), `${path}: note visible`)

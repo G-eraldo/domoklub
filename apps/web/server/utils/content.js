@@ -253,9 +253,9 @@ export async function getOffersForProduct(productDocumentId) {
     try {
       const url = new URL(item.asin ? amazonUrl(item.asin) : item.url)
       if (url.protocol !== 'https:' || url.username || url.password) return []
-      return [{ merchantName, url: url.toString(), checkedAt, expiresAt, note: cleanText(item.note, 300) }]
+      return [{ merchantName, url: url.toString(), checkedAt, expiresAt, note: cleanText(item.note, 300), outOfStock: Date.parse(item.outOfStockUntil) > now }]
     } catch { return [] }
-  })
+  }).sort((a, b) => a.outOfStock - b.outOfStock)
 }
 
 export async function searchProducts(query, category = '') {
