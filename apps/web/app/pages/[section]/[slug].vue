@@ -49,6 +49,8 @@ useSeoMeta({
   robots: computed(() => article.value?.editorialStatus === 'review' ? 'noindex,follow' : approvedRobots)
 })
 const canonicalUrl = canonicalPath(route.path)
+// Seul guide avec des liens Shelly, dont les conditions demandent un contenu IA clairement identifié.
+const aiDisclosureInHero = computed(() => article.value?.slug === 'zlinky-ou-shelly-pro-3em')
 const authorUrl = canonicalPath('/a-propos')
 const authorId = canonicalPath('/a-propos#gerald-francois')
 const publisherId = canonicalPath('/#organization')
@@ -76,7 +78,7 @@ useHead(() => ({ link: [{ rel: 'canonical', href: canonicalUrl }], script: artic
 
 <template>
   <div>
-    <header class="page-hero"><div class="container"><nav class="breadcrumbs" aria-label="Fil d’Ariane"><NuxtLink to="/">Accueil</NuxtLink><span class="separator">/</span><NuxtLink :to="`/${route.params.section}`">{{ section.title }}</NuxtLink><span class="separator">/</span><span aria-current="page">{{ article?.title || 'Article' }}</span></nav><span class="eyebrow">{{ section.eyebrow }}</span><h1>{{ article?.title || 'Article' }}</h1><p>{{ article?.excerpt }}</p><p v-if="article?.disclosureInHero" class="affiliate-disclosure"><template v-if="article.heroDisclosure">{{ article.heroDisclosure }}</template><template v-else>Aucun lien affilié dans ce guide. La fiche DomoKlub vers laquelle il renvoie en contient : un achat depuis cette fiche peut rémunérer DomoKlub, sans surcoût pour vous.</template> <NuxtLink to="/affiliation">Politique d’affiliation</NuxtLink>.</p></div></header>
+    <header class="page-hero"><div class="container"><nav class="breadcrumbs" aria-label="Fil d’Ariane"><NuxtLink to="/">Accueil</NuxtLink><span class="separator">/</span><NuxtLink :to="`/${route.params.section}`">{{ section.title }}</NuxtLink><span class="separator">/</span><span aria-current="page">{{ article?.title || 'Article' }}</span></nav><span class="eyebrow">{{ section.eyebrow }}</span><h1>{{ article?.title || 'Article' }}</h1><p>{{ article?.excerpt }}</p><p v-if="article?.disclosureInHero" class="affiliate-disclosure"><template v-if="article.heroDisclosure">{{ article.heroDisclosure }}</template><template v-else>Aucun lien affilié dans ce guide. La fiche DomoKlub vers laquelle il renvoie en contient : un achat depuis cette fiche peut rémunérer DomoKlub, sans surcoût pour vous.</template> <NuxtLink to="/affiliation">Politique d’affiliation</NuxtLink>.</p><AiDisclosure v-if="aiDisclosureInHero" class="affiliate-disclosure" /></div></header>
     <div class="container page-body detail-layout">
       <div v-if="pending" role="status">Chargement de l’article…</div>
       <div v-else-if="error" class="notice" role="alert">Cet article est temporairement indisponible.</div>
@@ -121,7 +123,7 @@ useHead(() => ({ link: [{ rel: 'canonical', href: canonicalUrl }], script: artic
         <section v-if="article.relatedArticles?.length" class="related-block" aria-labelledby="related-articles"><h2 id="related-articles">Continuer la lecture</h2><div class="related-links"><NuxtLink v-for="relatedSlug in article.relatedArticles" :key="relatedSlug" :to="articlePath(relatedSlug)">{{ articleLabel(relatedSlug) }} <span aria-hidden="true">↗</span></NuxtLink></div></section>
         <p v-if="article.finalNote?.length" class="final-note"><RichText :parts="article.finalNote" /></p>
         <section v-if="article.sources?.length" class="sources-block" aria-labelledby="sources-heading"><h2 id="sources-heading">Sources consultées</h2><p>{{ article.sourcesNote || 'Les faits techniques viennent de ces documentations. Leur contenu peut évoluer.' }}</p><ul><li v-for="source in article.sources" :key="source.url"><a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label || source.url }}</a><template v-if="source.note"> : {{ source.note }}</template></li></ul><p v-if="article.closingNote?.length"><RichText :parts="article.closingNote" /></p></section>
-        <AiDisclosure />
+        <AiDisclosure v-if="!aiDisclosureInHero" />
         <section class="related-block" aria-labelledby="newsletter-inline"><h2 id="newsletter-inline">Recevoir les prochains guides</h2><p>Un ou deux e-mails par mois avec les nouveaux guides et retours d’usage.</p><NewsletterForm v-if="newsletterStatus?.enabled" compact /><p v-else><NuxtLink to="/newsletter" class="text-link">S’inscrire à la newsletter</NuxtLink></p></section>
       </article>
       <aside v-if="article" class="detail-aside"><h2>À propos de cet article</h2><NuxtLink v-if="article.topic === 'eclairage'" to="/themes/eclairage">Tous les guides sur l’éclairage connecté</NuxtLink><NuxtLink to="/methodologie">Comment nous travaillons</NuxtLink><NuxtLink to="/affiliation">Liens affiliés et indépendance</NuxtLink><NuxtLink :to="`/${route.params.section}`">Retour aux {{ section.title.toLowerCase() }}</NuxtLink></aside>

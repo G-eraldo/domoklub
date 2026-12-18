@@ -105,12 +105,13 @@ function imageSize(file) {
   return null
 }
 
-// Mention IA : une fois en bas de chaque contenu, jamais en bandeau global.
+// Mention IA : une fois par contenu, en bas, sauf le guide aux liens Shelly qui l’affiche dès l’en-tête.
 function checkAiDisclosure(html, path, expected = 1) {
   const main = html.slice(html.indexOf('<main id="main-content"'), html.indexOf('</main>'))
   assert.equal(html.split('Rédigé avec l’aide d’une IA').length - 1, expected, `${path}: ${expected} mention IA`)
   if (!expected) return
   assert.match(main, /Rédigé avec l’aide d’une IA, relu et validé par Gérald\.[^/]*(?:<!--[^>]*-->[^<]*)*<a[^>]*href="\/methodologie#ia"[^>]*>Notre méthode<\/a>/, `${path}: texte et lien de la mention IA`)
+  assert.equal(main.indexOf('Rédigé avec l’aide d’une IA') < main.indexOf('</header>'), path === '/guides/zlinky-ou-shelly-pro-3em', `${path}: place de la mention IA`)
   assert.equal(main.includes('Le retour d’usage s’appuie sur ses notes.'), main.includes('id="personal-review-heading"'), `${path}: retour d’usage cité seulement s’il existe`)
 }
 
