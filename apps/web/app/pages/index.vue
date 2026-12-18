@@ -10,9 +10,9 @@ const featuredGuides = computed(() => guideData.value?.items?.slice(0, 3) || [])
 const { data: productData, pending: productsPending, error: productsError } = await useAsyncData('home-products', () => $fetch('/api/public/products'))
 const featuredProducts = computed(() => productData.value?.items?.slice(0, 3) || [])
 useSeoMeta({
-  title: 'DomoKlub · La maison connectée, simplement',
+  title: 'Domotique Home Assistant et Zigbee · DomoKlub',
   description,
-  ogTitle: 'DomoKlub · La maison connectée, simplement',
+  ogTitle: 'Domotique Home Assistant et Zigbee · DomoKlub',
   ogDescription: description,
   ogType: 'website',
   robots: publicRobots()
@@ -56,7 +56,7 @@ const formats = [
     <section id="themes" class="section topics-section" aria-labelledby="topics-heading">
       <div class="container">
         <div class="section-header"><div><span class="eyebrow">Les grands sujets</span><h2 id="topics-heading" class="section-heading" style="margin-top:1rem">Commencer par le bon sujet.</h2><p class="section-copy">Un chemin clair dans un univers qui change vite. Choisissez le sujet qui répond à votre question du moment.</p></div><NuxtLink to="/recherche" class="text-link">Rechercher sur le site <span aria-hidden="true">↗</span></NuxtLink></div>
-        <div class="topic-grid"><TopicCard v-for="topic in topics.slice(0, 3)" :key="topic.slug" :topic="topic" /></div>
+        <div class="topic-grid"><TopicCard v-for="topic in topics" :key="topic.slug" :topic="topic" /></div>
       </div>
     </section>
 
