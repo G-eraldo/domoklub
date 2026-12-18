@@ -1,5 +1,32 @@
 # Photos produits
 
+## Situation actuelle : photos Domadoo (18 décembre 2026)
+
+**Accord écrit :** ticket Domadoo n° 99204613, demande du 27 novembre 2026, réponse de Bruno (Domadoo) le 18 décembre 2026 :
+« Nos fabricants actuellement n'ont pas de restriction à notre connaissance, sur l'usage des photos. Vous pouvez donc les
+utiliser. » Cette section remplace les statuts « non confirmé » plus bas pour les produits cités dans la demande.
+
+Engagements pris dans la demande, à respecter : photos réservées à la présentation de ces produits sur DomoKlub, avec un lien
+affilié vers Domadoo ; aucune retouche hors redimensionnement ; retrait immédiat sur demande. Un nouveau produit, ou une
+fiche qui perd son lien Domadoo, sort de cet accord.
+
+Douze fiches et le visuel d’accueil (Home Assistant Green) utilisent les photos des fiches Domadoo,
+WebP 800 × 800 dans `apps/web/public/products/domadoo/`, crédit « Photo du produit : Domadoo ». Fichiers repris de
+l’historique Git (commits `f15da51` et `0742677`) ; URL sources dans les tableaux « Historique » plus bas, et :
+
+| Fiche | Source Domadoo |
+| --- | --- |
+| `lixee-zlinky-tic` | https://www.domadoo.fr/30796-large_default/lixee-module-tic-vers-zigbee-30-pour-compteur-linky-v2-zlinky-v4000-0014.jpg |
+| `nous-a7z` | https://www.domadoo.fr/34734-large_default/nous-a7z-prise-zigbee-tuya-16a-avec-mesure-de-consommation.jpg |
+
+Fiches hors accord :
+
+- `nodon-sin-4-1-20` : absent de la demande, garde le visuel du kit marketing officiel NodOn ;
+- `philips-hue-motion-sensor` et `philips-hue-dimmer-switch` : plus de lien Domadoo (offres Amazon), gardent les photos personnelles ;
+- `philips-hue-white-e27` : même raison, et la photo Domadoo montre la White and Color ; garde la photo personnelle.
+
+Les photos personnelles, scènes et visuels génériques remplacés restent dans le dépôt.
+
 ## Situation au 27 novembre 2026 : visuels génériques
 
 Les quinze photos Domadoo ont été retirées du site faute d’accord écrit
