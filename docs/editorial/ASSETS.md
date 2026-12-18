@@ -30,9 +30,25 @@ fond d’origine conservé), WebP 800 × 800 (Orb Socket : 335 × 335, résoluti
 `home-assistant-green`, `sonoff-zbdongle-p`, `sonoff-orb-socket`, `sonoff-zbmini-r2`,
 `philips-hue-motion-sensor`, `philips-hue-dimmer-switch`. Crédit affiché : « Photo : Gérald François, DomoKlub ».
 
+## Nouvelles photos personnelles (18 décembre 2026)
+
+Photos prises par Gérald François, recadrées sans retouche du produit, WebP 1000 × 1000 (G410 : 750 × 1000, portrait) :
+`sonoff-zbmini-r2`, `lixee-zlinky-tic`, `sonoff-orb-socket`, `aqara-g410-select`, `philips-hue-motion-sensor`,
+`philips-hue-dimmer-switch`, `philips-hue-white-e27`. Elles remplacent les mises en situation IA et les visuels génériques
+de ces fiches ; les fichiers du même nom dans `apps/web/public/products/` ont été écrasés (versions précédentes dans
+l’historique git, commit `339a7b9`). Guide volets roulants : `guides/volets-roulants-zigbee-home-assistant/mini-zbrbs-boite-encastrement.webp`
+(module câblé dans sa boîte, 1200 × 1200). Affichage des photos réactivé (`showProductPhotos = true`).
+
+La photo de l’ampoule a montré une Hue White (étiquette 9290024692A, Zigbee2MQTT 929002469202), pas une White and Color :
+la fiche est devenue `philips-hue-white-e27` (301 depuis l’ancienne URL, `server/middleware/legacy-redirects.js`) et l’offre
+Amazon de la White and Color a été retirée.
+
+Non utilisées pour l’instant : prise Matter Wi-Fi « Smart Socket A8M » (aucune fiche), interrupteur mural (module non
+identifié), deux vues supplémentaires du ZBMINIR2 (règle, étiquette).
+
 ## Source de vérité des images produit
 
-> **8 décembre 2026 : photos produit masquées** à la demande de l’éditeur. `showProductPhotos = false` dans
+> **8 décembre 2026 : photos produit masquées** à la demande de l’éditeur (réaffichées le 18 décembre). `showProductPhotos = false` dans
 > `apps/web/app/data/productImages.js` retire les photos (réelles, synthétiques, génériques) des cartes produit, des fiches,
 > de l’`og:image` et du JSON-LD des fiches et des guides ; le visuel de partage générique `/og-default.jpg` s’applique.
 > Fichiers et associations conservés : remettre `true` restaure l’affichage précédent. Les illustrations des guides ne

@@ -141,8 +141,10 @@ const zlinkyShop = 'https://www.domadoo.fr/fr/eco-energie/7492-lixee-module-tic-
 const dimmerZ2m = 'https://www.zigbee2mqtt.io/devices/929002398602.html'
 const motionZ2m = 'https://www.zigbee2mqtt.io/devices/9290012607.html'
 const motionShop = 'https://www.domadoo.fr/fr/objets-communicants/3889-philips-detecteur-de-mouvement-intelligent-hue-motion-sensor-8718696595190.html'
-const bulbZ2m = 'https://www.zigbee2mqtt.io/devices/9290012573A.html'
-const bulbShop = 'https://www.domadoo.fr/fr/objets-communicants/3991-philips-ampoule-philips-hue-white-and-color-10w-e27-8718696592984.html'
+// Ampoule corrigée le 18/12/2026 : Gérald a une Hue White (étiquette 9290024692A), pas une White and Color.
+const bulbZ2m = 'https://www.zigbee2mqtt.io/devices/929002469202.html'
+const bulbCheckedAt = '2026-12-18T12:00:00+01:00'
+const bulbSpec = value => ({ value, sourceUrl: bulbZ2m, checkedAt: bulbCheckedAt })
 const plugZ2m = 'https://www.zigbee2mqtt.io/devices/A7Z.html'
 const plugShop = 'https://www.domadoo.fr/fr/produits-zigbee/8059-nous-a7z-prise-zigbee-tuya-16a-avec-mesure-de-consommation-5905072800891.html'
 
@@ -200,17 +202,17 @@ experiencedProducts.push(
     [{ label: 'Zigbee2MQTT — Hue dimmer switch gen 2', url: dimmerZ2m }]
   ),
   base(
-    'philips-hue-white-color-e27', 'Philips Hue White and Color Ambiance E27', 'Philips Hue', 'Ampoule connectée',
-    'Ampoule Hue E27 couleur : avis Zigbee2MQTT · DomoKlub',
-    'Avis personnel sur l’ampoule Philips Hue White and Color Ambiance E27 pilotée sans pont Hue par Zigbee2MQTT : couleurs, blancs, effets et limites.',
-    'Ampoule E27 couleur et blancs réglables. Reliée directement à Zigbee2MQTT, elle expose luminosité, température de blanc, couleurs et effets.',
-    'Pour un lampadaire ou une lampe d’ambiance pilotée par Home Assistant. Restez alimenté en permanence : un interrupteur coupé la rend injoignable.',
-    ['Couper l’alimentation au mur coupe aussi la radio : préférez une télécommande ou un module adapté.', 'Le modèle 10 W utilisé ici n’est plus vendu ; le lien d’achat renvoie vers la génération actuelle, dont les caractéristiques diffèrent.'],
-    usage('Installée dans le lampadaire de Gérald, reliée sans pont Hue à son réseau Zigbee2MQTT.', 'Rendu des couleurs et pilotage jugés excellents ; aucun problème rencontré.'),
-    { 'Culot': spec('E27', bulbShop), 'Puissance': spec('10 W', bulbShop), 'Fonctions': spec('Luminosité, blancs réglables, couleurs, effets', bulbZ2m) },
-    { 'Zigbee2MQTT': compatible('confirmed', bulbZ2m) },
+    'philips-hue-white-e27', 'Philips Hue White E27', 'Philips Hue', 'Ampoule connectée',
+    'Ampoule Hue White E27 sans pont Hue : avis · DomoKlub',
+    'Avis personnel sur l’ampoule Philips Hue White E27 pilotée sans pont Hue par Zigbee2MQTT : blanc chaud, variation de luminosité et limites.',
+    'Ampoule E27 en blanc chaud, sans couleurs. Reliée directement à Zigbee2MQTT, elle s’allume, s’éteint et varie en luminosité depuis Home Assistant.',
+    'Pour un lampadaire ou une lampe que l’on veut allumer et graduer depuis Home Assistant, sans besoin de couleur. Restez alimenté en permanence : un interrupteur coupé la rend injoignable.',
+    ['Couper l’alimentation au mur coupe aussi la radio : préférez une télécommande ou un module adapté.', 'Blanc chaud fixe : ni couleurs ni blanc réglable. Pour cela, il faut une Hue White Ambiance ou White and Color Ambiance.'],
+    usage('Installée dans le lampadaire de Gérald, reliée sans pont Hue à son réseau Zigbee2MQTT.', 'Pilotage jugé excellent ; aucun problème rencontré.'),
+    { 'Modèle': bulbSpec('929002469202 (étiquette : 9290024692A)'), 'Culot': bulbSpec('E27, format A60'), 'Flux lumineux': bulbSpec('1050 lm'), 'Fonctions': bulbSpec('Marche/arrêt, luminosité'), 'Radio': bulbSpec('Zigbee et Bluetooth') },
+    { 'Zigbee2MQTT': { ...compatible('confirmed', bulbZ2m), checkedAt: bulbCheckedAt } },
     ['zha-ou-zigbee2mqtt', 'ameliorer-portee-reseau-zigbee'],
-    [{ label: 'Zigbee2MQTT — Hue White and Color Ambiance E27', url: bulbZ2m }]
+    [{ label: 'Zigbee2MQTT — Hue white A60 E27 1050 lm', url: bulbZ2m }]
   )
 )
 
@@ -326,13 +328,13 @@ const editorialSections = {
       'Gérald l’utilise sans pont Hue, sans problème rencontré, et lui attribue la note de 5/5.'
     ] }
   ],
-  'philips-hue-white-color-e27': [
+  'philips-hue-white-e27': [
     { title: 'Une ampoule Hue sans pont Hue', paragraphs: [
       'Les ampoules Hue sont des appareils Zigbee : elles peuvent rejoindre directement un réseau Zigbee2MQTT ou ZHA. Branchées en permanence, elles servent aussi de routeur pour les appareils voisins.',
       'Une ampoule déjà associée à un pont Hue doit être réinitialisée avant de rejoindre un autre réseau ; Zigbee2MQTT décrit plusieurs méthodes de réinitialisation.'
     ] },
     { title: 'Ce que couvre l’avis', paragraphs: [
-      'Gérald l’utilise dans son lampadaire et lui attribue la note de 5/5. Son retour porte sur l’usage quotidien, pas sur une mesure du flux lumineux ou de la fidélité des couleurs.'
+      'Gérald l’utilise dans son lampadaire et lui attribue la note de 5/5. Son retour porte sur l’usage quotidien, pas sur une mesure du flux lumineux.'
     ] }
   ],
   'sonoff-zbmini-r2': [
@@ -349,6 +351,7 @@ const editorialSections = {
 for (const product of experiencedProducts) product.editorialSections = editorialSections[product.slug] || []
 // Section P ou E ajoutée le 14/12/2026 (requêtes Search Console « zbdongle-p vs zbdongle-e »).
 experiencedProducts.find(product => product.slug === 'sonoff-zbdongle-p').updatedAt = '2026-12-14T12:00:00+01:00'
+experiencedProducts.find(product => product.slug === 'philips-hue-white-e27').updatedAt = bulbCheckedAt
 
 // Notes personnelles attribuées par Gérald François le 27 novembre 2026, motivées par son usage réel
 // (appareils visibles dans son installation Zigbee2MQTT). Orb Socket et Aqara G410 restent sans note.
@@ -363,7 +366,7 @@ const ratings = {
   'nous-a7z': 'Plusieurs prises fiables avec mesure de consommation, sans incident.',
   'philips-hue-motion-sensor': 'Détection fiable dans le garage, sans pont Hue.',
   'philips-hue-dimmer-switch': 'Commande physique simple et fiable, sans pont Hue.',
-  'philips-hue-white-color-e27': 'Rendu des couleurs et pilotage excellents dans le lampadaire.'
+  'philips-hue-white-e27': 'Pilotage fiable dans le lampadaire, sans pont Hue.'
 }
 for (const product of experiencedProducts) {
   if (ratings[product.slug]) product.personalReview.rating = { value: 5, best: 5, motivation: ratings[product.slug], ratedAt: '2026-11-27T12:00:00+01:00' }

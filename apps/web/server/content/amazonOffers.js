@@ -18,12 +18,12 @@ export const amazonOffers = [
   ['sonoff-mini-zbrbs', 'B0FDB663JN'],
   ['lixee-zlinky-tic', 'B0DKLDR69T'],
   ['philips-hue-dimmer-switch', 'B08PKMT2DV'], // modèle 929002398602 confirmé sur la fiche Amazon
+  ['philips-hue-white-e27', 'B0DP2JPJ4F'], // lien fourni par Gérald le 18/12/2026 ; titre Amazon non revérifié
   ['nous-a7z', 'B0FB4ZSW3D'] // lot de 2 (A7Z-2) : pas d'offre unitaire trouvée
 ].map(([slug, asin]) => ({ editorialStatus: 'approved', productDocumentId: `local-${slug}`, merchantName: 'Amazon', asin, active: true, checkedAt, expiresAt }))
 
 // Générations actuelles qui remplacent un modèle utilisé par l'éditeur et devenu introuvable.
 // La fiche reste celle du modèle de Gérald ; la note est affichée à côté du bouton.
 export const amazonReplacementOffers = [
-  ['philips-hue-motion-sensor', 'B09CV78GV1', 'Modèle qui remplace celui de Gérald : Hue Motion Sensor 929003067501, nouvelle génération (pris en charge par Zigbee2MQTT sous la référence 9290030675).'],
-  ['philips-hue-white-color-e27', 'B0FJ8TQFGP', 'Modèle qui remplace celui de Gérald : Hue White & Color A60 E27 1100 lm (929003853501), Zigbee et Matter. Sa prise en charge par Zigbee2MQTT n’était pas confirmée dans la liste officielle au 27 novembre 2026.']
+  ['philips-hue-motion-sensor', 'B09CV78GV1', 'Modèle qui remplace celui de Gérald : Hue Motion Sensor 929003067501, nouvelle génération (pris en charge par Zigbee2MQTT sous la référence 9290030675).']
 ].map(([slug, asin, note]) => ({ editorialStatus: 'approved', productDocumentId: `local-${slug}`, merchantName: 'Amazon', asin, note, active: true, checkedAt, expiresAt }))
